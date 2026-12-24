@@ -89,7 +89,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
 /* 橫式：字格佔滿整個螢幕高度並靠左，剩下的寬度才給工具 */
 @media (orientation:landscape) and (min-width:560px){
  #app,#app.gd{grid-template-columns:minmax(0,1fr) max(236px,calc(100vw - 100dvh - env(safe-area-inset-left) - env(safe-area-inset-right)));grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"stage top" "stage tray" "stage guide" "stage strip" "stage dock"}
- #top{padding:12px 14px 8px}#tray{height:116px;border-top:1px solid var(--line)}#app.gd #tray{visibility:visible}
+ #top{padding:12px 14px 8px}#tray{height:clamp(116px,22vh,180px);border-top:1px solid var(--line)}#app.gd #tray{visibility:visible}
  #dock{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:none}#openSheet{grid-column:span 2}
  #dock button{background:var(--card);border-radius:10px;min-height:68px}#dock button.on{background:var(--card2)}#dock button.on:before{left:0;right:auto;top:22%;bottom:22%;width:3px;height:auto;border-radius:2px}
  #sheet{left:auto;top:0;bottom:0;height:auto;width:min(680px,92vw);border:0;border-left:1px solid var(--line);border-radius:0;transform:translateX(105%);grid-template-columns:176px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 0}
@@ -97,7 +97,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
  #hubNav{flex-direction:column;overflow:auto;border:0;border-right:1px solid var(--line);padding:10px 0;gap:2px}#hubNav button{flex:0 0 auto;justify-content:flex-start;min-height:48px;padding:0 18px;gap:12px;border:0;border-left:3px solid transparent}#hubNav button.on{border-left-color:var(--gold);background:var(--card)}
 }
 @media (orientation:landscape) and (min-width:560px) and (max-height:520px){
- #top{padding:6px 10px}#tray{height:76px}#dock{gap:4px;padding:6px;grid-template-columns:repeat(7,minmax(0,1fr))}#openSheet{grid-column:auto}#dock button{min-height:50px;font-size:11px;gap:2px;border-radius:8px}#dock .ic{width:20px;height:20px}#dock button.on:before{display:none}
+ #top{padding:6px 10px}#tray{height:clamp(76px,calc(100vh - 246px),130px)}#dock{gap:4px;padding:6px;grid-template-columns:repeat(7,minmax(0,1fr))}#openSheet{grid-column:auto}#dock button{min-height:50px;font-size:11px;gap:2px;border-radius:8px}#dock .ic{width:20px;height:20px}#dock button.on:before{display:none}
  #app.gd #tray{display:none}#app.gd{grid-template-rows:auto 0 minmax(0,1fr) auto auto}#strip span{min-height:40px;line-height:38px}#sheet{grid-template-columns:148px minmax(0,1fr)}#hubNav button{min-height:44px;padding:0 12px}
 }
 #free{position:fixed;inset:0;z-index:15;background:#0d0e10;display:none}#free{outline:none}#free.show{display:block}
@@ -210,7 +210,7 @@ function store(){try{localStorage.setItem(key(idx),JSON.stringify(strokes));loca
  strokes.length?done.add(idx):done.delete(idx);localStorage.setItem('lt_done',JSON.stringify([...done]))}catch(e){}}
 function resize(){if(FR.on)return;const st=$('stage'),w=st.clientWidth,h=st.clientHeight;dpr=window.devicePixelRatio||1;
  S=Math.max(120,Math.floor(Math.min(w,h)));box.style.width=box.style.height=S+'px';box.style.left=Math.round((w-S)/2)+'px';box.style.top=Math.round((h-S)/2)+'px';   // 字格永遠取最大，兩側不放東西
- const tr=$('tray'),yc=$('yan'),th=tr.clientHeight,yh=Math.round(Math.min(104,th-12)),off=yh<46;tr.classList.toggle('off',off);if(!off){const yw=Math.round(Math.min(yh*2.1,tr.clientWidth*.56));yc.style.width=yw+'px';yc.style.height=yh+'px';yc.width=Math.round(yw*dpr);yc.height=Math.round(yh*dpr);YAN.w=yw;YAN.h=yh;drawYan()}
+ const tr=$('tray'),yc=$('yan'),th=tr.clientHeight,yh=Math.round(Math.min(172,th-10,tr.clientWidth*.56/YAN.A)),off=yh<46;tr.classList.toggle('off',off);if(!off){const yw=Math.round(yh*YAN.A);yc.style.width=yw+'px';yc.style.height=yh+'px';yc.width=Math.round(yw*dpr);yc.height=Math.round(yh*dpr);YAN.w=yw;YAN.h=yh;drawYan()}
  const b3=$('b3d'),ap=$('app');b3.width=Math.round(ap.clientWidth*dpr);b3.height=Math.round(ap.clientHeight*dpr);b3Req&&b3Req();
  const cw=Math.round(S*dpr);if(ink.width===cw&&bg.width===cw&&ink.height===cw){drawBg();return}for(const c of[bg,ink]){c.width=c.height=cw}drawBg();redraw()}
 function drawBg(){const g=bx,w=bg.width;g.setTransform(1,0,0,1,0,0);g.fillStyle='#f3ead6';g.fillRect(0,0,w,w);
@@ -398,7 +398,7 @@ function penP(e,c,q,W){const raw=e.pressure||0;if(raw===PST.v)PST.c++;else{if(PS
 const CD={tip:.08,thick:1.15,cons:1,wet:.6,tail:1};
 function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 let inkLevel=+(localStorage.getItem('lt_inkL')||1);
-function inkUI(){if(typeof drawYan==='function'&&YAN.el)drawYan();const m=$('inkm');if(!m)return;const v=Math.max(0,Math.min(1,inkLevel));m.querySelector('i').style.height=(v*100)+'%';m.title='墨量 '+Math.round(v*100)+'%（點一下蘸墨）'}
+function inkUI(){const m=$('inkm');if(!m)return;const v=Math.max(0,Math.min(1,inkLevel));m.querySelector('i').style.height=(v*100)+'%';m.title='墨量 '+Math.round(v*100)+'%（點一下蘸墨）'}
 function saveInk(){try{localStorage.setItem('lt_inkL',inkLevel)}catch(_){}inkUI()}
 function dip(){inkLevel=P().load;saveInk()}
 // ---- brush ----（v10 像素墨韻引擎：每筆自有「深度／著墨／停留」三層緩衝，依紙纖維上色；墨分濃淡・飛白・暈・出鋒）
@@ -687,31 +687,111 @@ function exInit(){$('save').onclick=openExport;$('exClose').onclick=()=>$('expor
 // ===== 墨硯・筆位校正 =====
 let CAL={dx:0,dy:0,hx:0,hy:0,pmin:0,pmax:1,hover:null};try{Object.assign(CAL,JSON.parse(localStorage.getItem('lt_cal')||'{}'))}catch(_){}
 function calP(p){if(!(CAL.pmax>CAL.pmin+.05))return p;const lo=CAL.pmin*.5;return Math.max(0,Math.min(1,(p-lo)/(CAL.pmax-lo)))}
-const YAN={el:null,g:null,w:0,h:0,rip:[],down:null,anim:0};
+// ---- 端硯：高度場 3D 模型（木座、硯唇、硯堂、墨池）。GPU 算一次光影後快取，平時不重畫；墨面與濕墨痕疊在上面 ----
+const YAN={el:null,g:null,w:0,h:0,rip:[],down:null,anim:0,A:1.46,gl:null,no:0,key:'',film:null,fa:0,ft:0};
+const YG_TH=.52,YG_S=Math.sin(YG_TH),YG_C=Math.cos(YG_TH);
+const YG_COM=`// 座標：x 向右（硯長）、y 向觀者、z 向上；硯石半長 = 1
+const float ZI=.183,TH=.52,ED=7.,SX=1.245;            // 墨面高度、俯視傾角、鏡頭距離、半畫面寬
+float sdS(vec2 p){float b=.74*(1.+.12*p.x);vec2 q=vec2(abs(p.x),abs(p.y)/b)+1e-5;float a=pow(q.x,1.7),c=pow(q.y,1.7),f=pow(a*q.x+c*q.y,1./2.7),k=pow(f,-1.7);return(f-1.)/length(vec2(a,c/b)*k);}
+float arc(vec2 p){float t=p.y/.65;return(-.47+.27*t*t-p.x)/sqrt(1.+.69*t*t);}          // >0 在墨池側
+float qr(float x){x=clamp(x,0.,1.);return sqrt(x*(2.-x));}
+float hgt(vec2 p,out float d){d=sdS(p);
+ if(d>0.){float e=.19-d;if(e<0.)return 0.;return(.115*qr(e/.055)+.022*smoothstep(.082,.094,e)-.016*smoothstep(.012,.0,abs(e-.078))-.012*smoothstep(.13,.165,e))*smoothstep(.004,.02,d);}
+ float s=arc(p),i=-d,fl=.205+.010*(1.-p.x*p.x)-.018*smoothstep(-.16,.03,s)*.6-.138*smoothstep(-.075,.25,s);
+ float z=mix(.300,fl,smoothstep(.040,.125,i)*.75+.25*smoothstep(.03,.2,i));
+ return z-.045*(1.-qr(i/.032));}
+float hgt(vec2 p){float d;return hgt(p,d);}
+void cam(vec2 s,out vec3 ro,out vec3 rd){vec3 T=vec3(.0,.072,.09),f=vec3(0.,sin(TH),cos(TH)),u=vec3(0.,-cos(TH),sin(TH));ro=T+f*ED;rd=normalize(T+vec3(s.x,0,0)+u*s.y-ro);}
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return ns(p)*.5+ns(p*2.03+7.1)*.25+ns(p*4.1+3.7)*.125+ns(p*8.3+1.9)*.0625;}
+vec3 tone(vec3 c){c=c*(1.+c*.12)/(1.+c*.62);return pow(max(c,0.),vec3(.4545));}
+`,YG_BAKE=`uniform vec2 R;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;
+const vec3 L=vec3(-.44,-.56,.70);
+vec3 env(vec3 r){float w=smoothstep(.45,.95,dot(r,normalize(vec3(-.35,-.75,.56))));return vec3(.05,.055,.065)+vec3(1.,.96,.9)*w*1.5+vec3(.30,.32,.36)*smoothstep(-.1,1.,r.z)*.35;}
+void main(){vec3 C=vec3(0);float A=0.;vec4 sub=vec4(1);float fm=0.,wd=0.;vec3 nn=vec3(0);
+ for(int k=0;k<4;k++){vec2 j=k==0?vec2(-.125,-.375):k==1?vec2(.375,-.125):k==2?vec2(.125,.375):vec2(-.375,.125);
+  vec2 s=(gl_FragCoord.xy+j-.5*R)*2.*SX/R.x;vec3 ro,rd;cam(s,ro,rd);
+  float t0=(.302-ro.z)/rd.z,t1=(0.-ro.z)/rd.z;vec2 g=(ro+rd*t1).xy;if(min(sdS(g),sdS((ro+rd*t0).xy))>.42)continue;
+  float a=t0,b=t1,dt=(t1-t0)/30.;bool hit=false;for(int i=0;i<30;i++){float t=t0+dt*float(i+1);vec3 q=ro+rd*t;if(q.z<=hgt(q.xy)){b=t;a=t-dt;hit=true;break;}}
+  for(int i=0;i<6;i++){float m=.5*(a+b);vec3 q=ro+rd*m;if(q.z<=hgt(q.xy))b=m;else a=m;}
+  vec3 p=ro+rd*b;float d,z=hgt(p.xy,d);
+  if(d>=.188){float f=sdS(p.xy-vec2(.035,.05))-.16;float al=.62*exp(-max(f,0.)*17.);A+=al;continue;}                    // 落在桌面的影子
+  const float e=.0045;vec3 n=normalize(vec3(hgt(p.xy-vec2(e,0))-hgt(p.xy+vec2(e,0)),hgt(p.xy-vec2(0,e))-hgt(p.xy+vec2(0,e)),2.*e));
+  float sh=1.;for(int i=1;i<=14;i++){float t=.012+.026*float(i);vec3 q=p+n*.006+L*t;sh=min(sh,1.+(q.z-hgt(q.xy))*7./(t+.03));}sh=clamp(sh,0.,1.);sh=sh*sh*(3.-2.*sh);
+  float ao=0.;for(int i=0;i<8;i++){float an=float(i)*.785+.4,r=i%2==0?.07:.17;ao+=clamp((hgt(p.xy+r*vec2(cos(an),sin(an)))-z)/r,0.,1.2);}ao=exp(-ao*.27);
+  float nl=max(dot(n,L),0.);vec3 v=-rd,hv=normalize(L+v),r=reflect(rd,n);float fr=pow(1.-max(dot(n,v),0.),5.);vec3 c;
+  if(d>0.){ // 紅木座：亮漆、順長向的木紋
+   float w=fbm(vec2(p.x*1.3+3.,p.y*21.+fbm(p.xy*2.)*2.5)),pore=smoothstep(.62,.8,ns(vec2(p.x*9.,p.y*95.)));
+   vec3 al=mix(vec3(.030,.0055,.0025),vec3(.130,.027,.0085),smoothstep(.15,.8,w))*(1.-.4*pore);
+   c=al*(nl*sh*2.7+.5*ao)+env(r)*vec3(1.,.86,.74)*(.011+.45*fr)*ao*mix(.3,1.,sh)+vec3(1.,.93,.82)*pow(max(dot(n,hv),0.),150.)*.8*sh;
+   if(d<.02)c*=.25;
+  }else{ // 端石：紫褐、細膩、半啞光
+   float q=fbm(p.xy*2.6+11.),q2=ns(p.xy*70.),s0=arc(p.xy);vec3 al=mix(vec3(.062,.034,.0365),vec3(.090,.0535,.056),smoothstep(.2,.75,q))*(.955+.09*q2);
+   al=mix(al,vec3(.112,.074,.075),.40*smoothstep(.16,.03,length(p.xy-vec2(.36,.27))));                                // 石上淡斑
+   al*=mix(1.,.50,smoothstep(-.17,.05,s0+.05*(fbm(p.xy*9.)-.45))*smoothstep(.03,.12,-d));                            // 池口常年的墨痕
+   c=al*(nl*sh*2.15+.62*ao)+vec3(1.,.95,.92)*(pow(max(dot(n,hv),0.),12.)*.075*sh+.05*fr*ao);
+   c+=vec3(.9,.82,.8)*.17*smoothstep(.02,.0,abs(-d-.022))*max(dot(n,normalize(vec3(-.3,-.7,.6))),0.)*sh;
+  }
+  C+=c;A+=1.;wd+=d>0.?1.:0.;
+  if(d<-.03)sub[k]=clamp((z-ZI)/.06+.5,0.,1.);if(d<-.10&&arc(p.xy)<.05)fm+=smoothstep(.10,.15,-d);
+ }
+ float cv=max(A,1e-4);vec3 c=tone(C/cv);o0=vec4(c*A*.25,A*.25);o1=sub;o2=vec4(fm*.25,0,0,1);}`,YG_DRAW=`uniform vec2 R;uniform sampler2D T0,T1,T2,TF;uniform vec4 rp[8];uniform int nr;out vec4 o;
+float md(ivec2 i){return dot(texelFetch(T1,clamp(i,ivec2(0),ivec2(R)-1),0),vec4(.25));}
+float mx(ivec2 i){vec4 a=texelFetch(T1,clamp(i,ivec2(0),ivec2(R)-1),0);return max(max(a.x,a.y),max(a.z,a.w));}
+void main(){ivec2 I=ivec2(gl_FragCoord.xy);vec4 b=texelFetch(T0,I,0);vec4 h=texelFetch(T1,I,0);
+ vec2 uv=gl_FragCoord.xy/R,s=(gl_FragCoord.xy-.5*R)*2.*SX/R.x;vec3 ro,rd;cam(s,ro,rd);
+ // 硯堂上的濕墨痕
+ float fm=texelFetch(T2,I,0).r,f=0.;if(fm>0.){f=texture(TF,vec2(uv.x,1.-uv.y)).r*fm;if(f>.004){vec2 q=(ro+rd*((.212-ro.z)/rd.z)).xy;f*=.80+.30*fbm(q*vec2(9.,9.))+.12*ns(q*90.);f=smoothstep(.06,.80,f);
+  float gl=smoothstep(.50,.0,length((q-vec2(-.05,-.34))*vec2(.55,1.)));b.rgb=mix(b.rgb,b.rgb*.13,f*.95)+vec3(.62,.64,.68)*gl*gl*.16*smoothstep(.1,.7,f);}}
+ vec4 cv=smoothstep(vec4(.5),vec4(.47),h);float c=dot(cv,vec4(.25));
+ if(c>0.){vec2 p=(ro+rd*((ZI-ro.z)/rd.z)).xy;vec2 g=vec2(0);
+  for(int i=0;i<8;i++){if(i>=nr)break;vec4 w=rp[i];vec2 d=p-w.xy;float l=length(d)+1e-4,x=(l-.62*w.z)/.055;g+=d/l*w.w*exp(-2.6*w.z)*exp(-x*x*.5)*sin(x*2.6+.6);}
+  float px=R.x/(2.*SX);int e=max(1,int(px*.012));vec2 m=vec2(md(I+ivec2(e,0))-md(I-ivec2(e,0)),md(I-ivec2(0,e))-md(I+ivec2(0,e)));   // 池緣的彎月面
+  float ed=smoothstep(.34,.49,md(I))*step(max(max(max(mx(I+ivec2(e,0)),mx(I-ivec2(e,0))),max(mx(I+ivec2(0,e)),mx(I-ivec2(0,e)))),mx(I)),.9);m*=.3*ed/(length(m)+1e-4);vec3 n=normalize(vec3(-g*.55-m*.55,1.)),r=reflect(rd,n);
+  vec2 q=p+r.xy*(2.4/max(r.z,.15));float w=smoothstep(.36,.10,abs(q.x+1.02+.10*q.y+.16))*smoothstep(.40,.16,abs(q.y+1.62))*(.7+.3*smoothstep(-2.,-1.3,-3.2-q.y));                       // 天光窗影
+  float fr=.035+.965*pow(1.-max(dot(n,-rd),0.),5.);vec3 k=vec3(.0012,.0010,.0013)+vec3(.80,.86,1.)*(w*.17+.05*smoothstep(-2.6,-.9,q.y)*fr)+vec3(1.,.95,.9)*ed*.030*max(0.,dot(n,normalize(vec3(-.5,-.7,.5))));
+  k+=vec3(.9,.95,1.)*clamp(dot(g,vec2(-.6,-.8)),0.,1.)*.22;
+  b.rgb=mix(b.rgb,tone(k),c);}
+ o=b;}`;
+// 與著色器同一套幾何：畫面座標 → 高度 z 平面上的硯面座標
+function yanP(x,y,z){const sx=(x/YAN.w-.5)*2.49,sy=(.5-y/YAN.h)*2.49*YAN.h/YAN.w,E=[0,.072+YG_S*7,.09+YG_C*7],D=[sx,.072-YG_C*sy-E[1],.09+YG_S*sy-E[2]],t=(z-E[2])/D[2];return[D[0]*t,E[1]+D[1]*t]}
+function yanXY(u,v,z){const X=u,Y=v-.072,Z=z-.09,q=7/(7-(Y*YG_S+Z*YG_C)),sx=X*q,sy=(-Y*YG_C+Z*YG_S)*q;return[(sx/2.49+.5)*YAN.w,(.5-sy/2.49*YAN.w/YAN.h)*YAN.h]}
+function yanSd(u,v){const b=.74*(1+.12*u),x=Math.abs(u)+1e-5,y=Math.abs(v)/b+1e-5,a=x**1.7,c=y**1.7,f=(a*x+c*y)**(1/2.7);return(f-1)/(Math.hypot(a,c/b)*f**-1.7)}
+function yanArc(u,v){const t=v/.65;return(-.47+.27*t*t-u)/Math.sqrt(1+.69*t*t)}
+function inPool(x,y){const[u,v]=yanP(x,y,.183);return yanSd(u,v)<.03&&yanArc(u,v)>-.03}
+function inTang(x,y){const[u,v]=yanP(x,y,.212);return yanSd(u,v)<-.05&&!inPool(x,y)}
+function yanGL(){if(YAN.gl||YAN.no>2)return YAN.gl;const cv=document.createElement('canvas');let g=null;try{g=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,preserveDrawingBuffer:true})}catch(_){}
+ if(!g){YAN.no=9;return null}
+ const pr=f=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,'#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[g.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;precision highp int;\n'+YG_COM+f]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);g.attachShader(p,h)}g.bindAttribLocation(p,0,'p');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){if(!g.isContextLost())console.warn('yan',g.getProgramInfoLog(p),...g.getAttachedShaders(p).map(s=>g.getShaderInfoLog(s)));return null}return p};
+ const A=pr(YG_BAKE),B=pr(YG_DRAW);if(!A||!B){YAN.no=9;return null}
+ g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();YAN.gl=null;YAN.key='';YAN.no++;drawYan()});cv.addEventListener('webglcontextrestored',()=>drawYan());
+ return YAN.gl={g,cv,A,B,tx:null}}
+function yanTex(g,w,h,lin){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);const f=lin?g.LINEAR:g.NEAREST;g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,f);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,f);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);if(w)g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);return t}
+function yanBake(){const G=yanGL(),c=YAN.el,k=c.width+'x'+c.height;if(!G)return null;if(YAN.key===k)return G;const{g,cv}=G,w=cv.width=c.width,h=cv.height=c.height;
+ if(G.tx)G.tx.forEach(t=>g.deleteTexture(t));if(G.fb)g.deleteFramebuffer(G.fb);G.fb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,G.fb);
+ G.tx=[0,1,2].map(i=>{const t=yanTex(g,w,h);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0+i,g.TEXTURE_2D,t,0);return t});G.tx.push(yanTex(g,0,0,true));
+ g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1,g.COLOR_ATTACHMENT2]);g.viewport(0,0,w,h);g.disable(g.BLEND);g.useProgram(G.A);g.uniform2f(g.getUniformLocation(G.A,'R'),w,h);g.drawArrays(g.TRIANGLES,0,3);g.bindFramebuffer(g.FRAMEBUFFER,null);
+ YAN.key=k;YAN.fd=true;return G}
+function drawYan(){const c=YAN.el;if(!c||!YAN.w)return;const g=YAN.g,w=c.width,h=c.height,now=performance.now();YAN.rip=YAN.rip.filter(r=>now-r.t<1500).slice(-8);
+ const G=yanBake();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);if(!G||G.g.isContextLost()){yanFlat(g,w/YAN.w)}
+ else{const q=G.g,U=n=>q.getUniformLocation(G.B,n);q.viewport(0,0,w,h);q.useProgram(G.B);G.tx.forEach((t,i)=>{q.activeTexture(q.TEXTURE0+i);q.bindTexture(q.TEXTURE_2D,t);q.uniform1i(U(['T0','T1','T2','TF'][i]),i)});
+  if(YAN.fd||!YAN.film){q.texImage2D(q.TEXTURE_2D,0,q.RGBA8,q.RGBA,q.UNSIGNED_BYTE,yanFilm());YAN.fd=false}
+  q.uniform2f(U('R'),w,h);const a=new Float32Array(32);YAN.rip.forEach((r,i)=>{const[u,v]=yanP(r.x,r.y,.183);a.set([u,v,(now-r.t)/1000,r.a||.5],i*4)});q.uniform4fv(U('rp'),a);q.uniform1i(U('nr'),YAN.rip.length);q.drawArrays(q.TRIANGLES,0,3);g.drawImage(G.cv,0,0)}
+ if(YAN.rip.length){cancelAnimationFrame(YAN.anim);YAN.anim=requestAnimationFrame(drawYan)}}
+// 濕墨痕：掭筆時留在硯堂上，約 12 秒乾透
+function yanFilm(){if(!YAN.film){const f=YAN.film=document.createElement('canvas');f.width=320;f.height=Math.round(320/YAN.A);const g=f.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,f.width,f.height)}return YAN.film}
+function yanWipe(a,b,p){const f=yanFilm(),g=f.getContext('2d'),k=f.width/YAN.w,W=f.width*(.035+.05*p),l=Math.max(.15,Math.min(1,inkLevel));g.lineCap='round';g.globalCompositeOperation='lighten';
+ for(const[m,o]of[[1.5,.14],[1.3,.28],[1.12,.44],[.95,.6],[.78,.76],[.6,.9],[.4,1]]){const s=Math.round(255*o*(.45+.55*l));g.strokeStyle=`rgb(${s},${s},${s})`;g.lineWidth=W*m;g.beginPath();g.moveTo(a.x*k,a.y*k);g.lineTo(b.x*k+.01,b.y*k);g.stroke()}
+ g.globalCompositeOperation='source-over';YAN.fd=true;YAN.fa=12;if(!YAN.ft)YAN.ft=setTimeout(yanDry,250)}
+function yanDry(){YAN.ft=0;if(YAN.fa<=0)return;if(!YAN.down){YAN.fa-=.25;const f=yanFilm(),g=f.getContext('2d');g.fillStyle=YAN.fa<=0?'#000':'rgba(0,0,0,.07)';g.fillRect(0,0,f.width,f.height);YAN.fd=true;if(!cur&&!FR.on)drawYan()}if(YAN.fa>0)YAN.ft=setTimeout(yanDry,250)}
+// 沒有 WebGL2 時的平面畫法（同一套外形）
+function yanFlat(g,k){g.setTransform(k,0,0,k,0,0);const ring=(o,z)=>{g.beginPath();for(let i=0;i<72;i++){const a=i/36*Math.PI,c=Math.cos(a),s=Math.sin(a);let r=1;for(let n=0;n<8;n++)r-=yanSd(c*r,s*r)-o;const[x,y]=yanXY(c*r,s*r,z);i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()},lg=(a,b)=>{const q=g.createLinearGradient(0,0,YAN.w*.3,YAN.h);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+ ring(.18,.1);g.fillStyle=lg('#8a4426','#3d1a0e');g.fill();ring(.01,.12);g.fillStyle='#120807';g.fill();ring(-.005,.29);g.fillStyle=lg('#8d7476','#4b3a3c');g.fill();ring(-.085,.21);g.fillStyle=lg('#5d4a4d','#76626a');g.fill();
+ g.save();g.clip();g.beginPath();for(let i=0;i<=20;i++){const v=-.8+i*.08,t=v/.65,[x,y]=yanXY(-.47+.27*t*t-.05,v,.183);i?g.lineTo(x,y):g.moveTo(x,y)}g.lineTo(-9,YAN.h);g.lineTo(-9,0);g.closePath();g.fillStyle='#08070a';g.fill();g.restore()}
 function boxOff(){if(FR.on)return{x:FR.el.offsetLeft,y:FR.el.offsetTop};const a=$('app').getBoundingClientRect(),b=box.getBoundingClientRect();return{x:b.left-a.left,y:b.top-a.top}}
 function stageXY(e,hover){const r=(FR.on?$('frStage'):$('app')).getBoundingClientRect();const h=hover&&CAL.hover;return{x:(e.clientX-r.left+(h?CAL.hx:CAL.dx))*dpr,y:(e.clientY-r.top+(h?CAL.hy:CAL.dy))*dpr}}
-function yanZones(){const w=YAN.w,h=YAN.h;return{pool:{cx:w*.21,cy:h*.5,rx:w*.14,ry:h*.33},tang:{x:w*.4,y:h*.15,w:w*.5,h:h*.7}}}
-function drawYan(){const c=YAN.el;if(!c)return;const g=YAN.g,w=c.width,h=c.height,k=w/YAN.w;g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,YAN.w,YAN.h);const W=YAN.w,H=YAN.h,Z=yanZones();
- // 硯身
- const rr=H*.18;g.save();
- let gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#45434a');gr.addColorStop(.5,'#2a292e');gr.addColorStop(1,'#18171a');g.fillStyle=gr;g.beginPath();g.roundRect(2,2,W-4,H-4,rr);g.fill();g.restore();
- g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1.5;g.beginPath();g.roundRect(3,3,W-6,H-6,rr);g.stroke();
- // 硯堂（研磨面）
- gr=g.createLinearGradient(0,Z.tang.y,0,Z.tang.y+Z.tang.h);gr.addColorStop(0,'#1c1b1f');gr.addColorStop(1,'#2f2d33');g.fillStyle=gr;g.beginPath();g.roundRect(Z.tang.x,Z.tang.y,Z.tang.w,Z.tang.h,H*.1);g.fill();
- g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;g.stroke();
- const wet=Math.max(0,Math.min(1,inkLevel));gr=g.createRadialGradient(Z.tang.x+Z.tang.w*.3,H*.5,2,Z.tang.x+Z.tang.w*.3,H*.5,Z.tang.w*.6);gr.addColorStop(0,`rgba(5,4,4,${.55})`);gr.addColorStop(1,'rgba(5,4,4,0)');g.fillStyle=gr;g.fillRect(Z.tang.x,Z.tang.y,Z.tang.w,Z.tang.h);
- // 墨池
- const P=Z.pool;g.save();g.beginPath();g.ellipse(P.cx,P.cy,P.rx,P.ry,0,0,7);g.clip();
- gr=g.createRadialGradient(P.cx,P.cy+P.ry*.3,1,P.cx,P.cy,P.rx);gr.addColorStop(0,'#050404');gr.addColorStop(1,'#141215');g.fillStyle=gr;g.fillRect(P.cx-P.rx,P.cy-P.ry,P.rx*2,P.ry*2);
- g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.ellipse(P.cx-P.rx*.35,P.cy-P.ry*.35,P.rx*.35,P.ry*.18,-.2,0,7);g.fill();
- const now=performance.now();YAN.rip=YAN.rip.filter(r=>now-r.t<900);for(const r of YAN.rip){const a=(now-r.t)/900;g.strokeStyle=`rgba(200,200,210,${.35*(1-a)})`;g.lineWidth=1.2;g.beginPath();g.ellipse(r.x,r.y,P.rx*.12+a*P.rx*.7,(P.ry*.12+a*P.ry*.7),0,0,7);g.stroke()}
- g.restore();g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=2;g.beginPath();g.ellipse(P.cx,P.cy,P.rx,P.ry,0,0,7);g.stroke();
- g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=1;g.beginPath();g.ellipse(P.cx,P.cy+1.5,P.rx+1.5,P.ry+1.5,0,.1,Math.PI-.1);g.stroke();
- // 筆上墨量（硯側刻度）
- g.fillStyle='rgba(255,255,255,.12)';g.fillRect(W-10,H*.15,4,H*.7);g.fillStyle='#d8b878';const lv=Math.max(0,Math.min(1,inkLevel));g.fillRect(W-10,H*.15+H*.7*(1-lv),4,H*.7*lv);
- if(YAN.rip.length){cancelAnimationFrame(YAN.anim);YAN.anim=requestAnimationFrame(drawYan)}}
-function inPool(x,y){const P=yanZones().pool;return((x-P.cx)/P.rx)**2+((y-P.cy)/P.ry)**2<=1}
-function inTang(x,y){const T=yanZones().tang;return x>=T.x&&x<=T.x+T.w&&y>=T.y&&y<=T.y+T.h}
 function yanLocal(e){const r=YAN.el.getBoundingClientRect();return{x:e.clientX-r.left+CAL.dx,y:e.clientY-r.top+CAL.dy}}
 function yanPen(e,contact,dir){const pen=B3.pen,q=stageXY(e,!contact);pen.x=q.x;pen.y=q.y;pen.vis=true;const ti=tiltInfo(e);pen.alt=ti.alt;pen.az=ti.az;
  pen.contact=contact?Math.max(.25,Math.min(.9,calP(e.pressure||.5))):0;pen.D=dir||{x:Math.cos(pen.az),y:Math.sin(pen.az)};pen.L=0;pen.ink=inkLevel;b3Req()}
@@ -723,8 +803,8 @@ function yanInit(){const c=$('yan');YAN.el=c;YAN.g=c.getContext('2d');
  c.addEventListener('pointermove',e=>{const q=yanLocal(e),d=YAN.down;
   if(!d){if(e.pointerType!=='touch')yanPen(e,false);return}
   const dt=Math.max(1,e.timeStamp-d.t),dist=Math.hypot(q.x-d.last.x,q.y-d.last.y),lim=P().load,p=calP(e.pressure||.5);let dir=null;
-  if(inPool(q.x,q.y)){inkLevel=Math.min(lim,inkLevel+dt*.0011*(.4+p));if(Math.random()<.25)YAN.rip.push({x:q.x,y:q.y,t:performance.now()})}
-  else if(inTang(q.x,q.y)&&dist>.5){inkLevel=Math.max(lim*.55,inkLevel-dist*.0025);dir=dist>0?{x:-(q.x-d.last.x)/dist,y:-(q.y-d.last.y)/dist}:null}
+  if(inPool(q.x,q.y)){inkLevel=Math.min(lim,inkLevel+dt*.0011*(.4+p));if(dist>YAN.w*.012||performance.now()-(YAN.rt||0)>420){YAN.rt=performance.now();YAN.rip.push({x:q.x,y:q.y,t:YAN.rt,a:.22+.3*p})}}
+  else if(inTang(q.x,q.y)&&dist>.5){inkLevel=Math.max(lim*.55,inkLevel-dist*.0025);yanWipe(d.last,q,p);dir=dist>0?{x:-(q.x-d.last.x)/dist,y:-(q.y-d.last.y)/dist}:null}
   d.t=e.timeStamp;d.last=q;inkUI();drawYan();yanPen(e,true,dir)});
  const up=e=>{if(!YAN.down)return;const z=YAN.down.zone;YAN.down=null;inkUI();drawYan();yanPen(e,false);if(z!=='edge')toast((z==='pool'?'蘸墨':'掭筆')+' '+Math.round(inkLevel*100)+'%')};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('pointerleave',()=>{if(!YAN.down){B3.pen.vis=false;b3Req()}});c.addEventListener('contextmenu',e=>e.preventDefault())}
