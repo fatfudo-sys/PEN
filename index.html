@@ -1,132 +1,152 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#1b1712">
+<meta name="theme-color" content="#0d0e10">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no"><title>蘭亭序 S Pen 臨帖</title>
 <style>
-:root{--paper:#f3ead6;--ink:#1a1410;--red:#b3261e;--bar:#1b1712;--bar2:#231d16;--line:#4a3f32;--fg:#efe6d2;--gold:#e8c58a}
+/* ---- ProArt Hub 風格：炭黑底、細線、平面卡片、線條圖示；金色只用在「目前選取」 ---- */
+:root{--paper:#f3ead6;--ink:#1a1410;--red:#b3261e;--bar:#0d0e10;--bar2:#141518;--card:#1d1f23;--card2:#272a2f;--line:#32353b;--fg:#f1f2f4;--mut:#9ba0a8;--gold:#d8b878;--serif:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif;--sans:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%;margin:0;height:100%;background:var(--bar);color:var(--fg);font-family:"Noto Serif TC","Noto Serif CJK TC",serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-button,select{background:#2c251d;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:inherit;font-size:15px;min-height:44px;touch-action:manipulation}
-button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-button.on{background:var(--red);border-color:var(--red);color:#fff}
-#app{height:100%;height:100dvh;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto auto;
- grid-template-areas:"top" "stage" "guide" "strip" "dock";padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#top{grid-area:top;display:flex;gap:8px;align-items:center;padding:6px 8px}
-#ref{font-size:34px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--ink);border-radius:8px;flex:0 0 auto}
-#refc{width:48px;height:48px;border-radius:8px;background:var(--paper);display:none;flex:0 0 auto}
-#inkm{width:22px;min-width:22px!important;height:48px;padding:2px!important;display:flex;align-items:flex-end;border-radius:6px;background:#2c251d}#inkm i{display:block;width:100%;background:linear-gradient(#3a2f25,#0d0a08);border-radius:3px;transition:height .3s}
-#info{font-size:13px;opacity:.85;flex:1;min-width:0;line-height:1.3}
-#top button{min-width:48px;padding:8px 10px;font-size:18px}
+html,body{-webkit-touch-callout:none;-webkit-text-size-adjust:100%;margin:0;height:100%;background:var(--bar);color:var(--fg);font-family:var(--sans);overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button,select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;min-height:44px;touch-action:manipulation}
+button:active{background:var(--card2)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+button.on{background:var(--card2);border-color:var(--gold);color:var(--gold)}
+select{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(-45deg,transparent 50%,var(--mut) 50%);background-size:6px 6px;background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-repeat:no-repeat;text-overflow:ellipsis}
+option{background:var(--card);color:var(--fg)}
+input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;flex:0 0 auto}
+/* 直式：字格左右撐滿，工具只放在上下方 */
+#app{position:relative;height:100%;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,100vw) minmax(0,1fr) auto auto auto;
+ grid-template-areas:"top" "stage" "tray" "guide" "strip" "dock";padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app.gd{grid-template-rows:auto minmax(0,100vw) 0 minmax(110px,1fr) auto auto}#app.gd #tray{visibility:hidden}
+#top{grid-area:top;display:flex;gap:10px;align-items:center;padding:6px 10px;min-width:0}
+#brand{flex:0 0 auto;display:flex;align-items:center;color:#fff}#brand svg{width:66px;height:auto;display:block}#brand path{fill:currentColor}
+#ref{font:32px var(--serif);width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--ink);border-radius:6px;flex:0 0 auto}
+#refc{width:44px;height:44px;border-radius:6px;background:var(--paper);display:none;flex:0 0 auto}
+#info{font-size:12px;color:var(--mut);flex:1;min-width:0;line-height:1.35;white-space:nowrap;overflow:hidden}#info b{color:var(--fg);font-weight:600}
+#top button{min-width:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:0 0 auto}#top #inkm{width:14px;min-width:14px;height:44px;padding:2px;align-items:flex-end;border-radius:7px;background:var(--card);position:relative;overflow:visible}#inkm:before{content:'';position:absolute;inset:0 -9px 0 -21px}#inkm i{display:block;width:100%;background:var(--gold);border-radius:5px;transition:height .3s}
+@media (max-width:379px){#brand svg{width:52px}#top{gap:7px;padding:6px 8px}}
 #stage{grid-area:stage;display:block;position:relative;min-height:0;min-width:0;overflow:hidden}
-#box{position:absolute;touch-action:none}
-#yan{position:absolute;touch-action:none;z-index:2;cursor:crosshair}
+#box{position:absolute;touch-action:none}#box canvas{position:absolute;inset:0;width:100%;height:100%}
+#tray{grid-area:tray;contain:strict;min-height:0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 12px}#tray.off{visibility:hidden}
+#yan{display:block;touch-action:none;cursor:crosshair;flex:0 0 auto}
 #b3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-#ang{position:absolute;z-index:2;display:none;align-items:center;gap:8px;padding:6px 12px 6px 6px;background:rgba(35,29,22,.88);border:1px solid var(--line);border-radius:12px;pointer-events:none;font-size:13px;line-height:1.25}#ang.show{display:flex}#ang.col{flex-direction:column;padding:6px;text-align:center;gap:4px}
-#ang svg{width:52px;height:52px;flex:0 0 auto;fill:none;stroke:#8a7a64;stroke-width:2}#ang .in{stroke-dasharray:4 5;stroke-width:1.5}#angM{stroke:#efe6d2;stroke-width:3;stroke-dasharray:7 5;visibility:hidden}#angP line{stroke:var(--gold);stroke-width:7;stroke-linecap:round}#angP circle{fill:var(--gold);stroke:none}#ang b{display:block;font-size:18px;font-weight:600}#ang span{display:block;white-space:nowrap}
-#ang.c0 span{color:#9fd08a}#ang.c1 span{color:var(--gold)}#ang.c2 span{color:#ff8a78}
-#calov{position:absolute;inset:0;z-index:6;display:none;background:rgba(10,8,6,.45);touch-action:none}#calov.show{display:block}
-#calmsg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(35,29,22,.95);border:1px solid #4a3f32;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;pointer-events:none}
+#ang{display:flex;visibility:hidden;min-width:112px;contain:layout;margin-right:auto;align-items:center;gap:10px;pointer-events:none;font-size:13px;line-height:1.3}#ang.show{visibility:inherit}
+#ang svg{width:52px;height:52px;flex:0 0 auto;fill:none;stroke:#4b4f57;stroke-width:2}#ang .in{stroke-dasharray:4 5;stroke-width:1.5}#angM{stroke:#f1f2f4;stroke-width:3;stroke-dasharray:7 5;visibility:hidden}#angP line{stroke:var(--gold);stroke-width:7;stroke-linecap:round}#angP circle{fill:var(--gold);stroke:none}#ang b{display:block;font-size:18px;font-weight:600}#ang span{display:block;white-space:nowrap}
+#ang.c0 span{color:#8fd19e}#ang.c1 span{color:var(--gold)}#ang.c2 span{color:#ff8a78}
+#calov{position:absolute;inset:0;z-index:6;display:none;background:rgba(8,9,10,.45);touch-action:none}#calov.show{display:block}
+#calmsg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(20,21,24,.95);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;pointer-events:none}
 #caltg{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:none;pointer-events:none}
 #caltg:before,#caltg:after{content:'';position:absolute;background:#ff5a4a}#caltg:before{left:21px;top:0;width:2px;height:44px}#caltg:after{top:21px;left:0;height:2px;width:44px}
-#calCancel{position:absolute;right:8px;top:8px;min-height:36px}
-#box canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px}
-#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:6px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+#calCancel{position:absolute;right:8px;top:8px}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(13,14,16,.86);color:#fff;padding:7px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;z-index:4}
 #toast.show{opacity:1}
-#strip{grid-area:strip;display:flex;overflow-x:auto;gap:2px;padding:4px 8px;font-size:22px;scrollbar-width:none;direction:rtl;-webkit-overflow-scrolling:touch}
+#strip{grid-area:strip;contain:layout paint;display:flex;overflow-x:auto;gap:2px;padding:2px 8px;font:21px var(--serif);scrollbar-width:none;direction:rtl;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line)}
 #strip::-webkit-scrollbar{display:none}
-#strip span{flex:0 0 auto;width:38px;min-height:40px;line-height:40px;text-align:center;border-radius:6px;cursor:pointer;opacity:.55}
-#strip span.done{opacity:1;color:var(--gold)}
-#strip span.cur{background:var(--red);opacity:1;color:#fff}
-#dock{grid-area:dock;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:6px 8px 8px;background:var(--bar2);border-top:1px solid var(--line)}
-#dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;min-height:54px;font-size:13px}
-#dock button b{font-size:20px;font-weight:400;line-height:1.1}
-#gpanel{grid-area:guide;display:none;max-height:38vh;overflow:auto;padding:6px 12px 10px;background:var(--bar2);border-top:1px solid var(--line);font-size:14px;line-height:1.6;user-select:text;-webkit-user-select:text;overscroll-behavior:contain}
+#strip span{flex:0 0 auto;width:40px;min-height:44px;line-height:42px;text-align:center;cursor:pointer;color:#7d828a;border-bottom:2px solid transparent}
+#strip span.done{color:var(--fg)}#strip span.cur{color:var(--gold);border-bottom-color:var(--gold)}
+#dock{grid-area:dock;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--bar2);border-top:1px solid var(--line)}
+#dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 0 7px;min-height:58px;font-size:12px;background:none;border:0;border-radius:0;color:var(--mut);white-space:nowrap;position:relative}
+#dock button:active{background:var(--card2)}#dock button.on{color:var(--gold)}#dock button.on:before{content:'';position:absolute;top:-1px;left:22%;right:22%;height:2px;background:var(--gold)}
+#gpanel{grid-area:guide;display:none;min-height:0;overflow:auto;padding:8px 14px 12px;background:var(--bar2);border-top:1px solid var(--line);font-size:14px;line-height:1.65;user-select:text;-webkit-user-select:text;overscroll-behavior:contain}
 #gpanel.show{display:block}
-#gpanel h4{margin:8px 0 2px;color:var(--gold)}#gpanel ul{margin:0;padding-left:18px}
-.occ{display:flex;flex-wrap:wrap;gap:6px}.occ button{padding:3px;min-height:0;display:flex;flex-direction:column;align-items:center}.occ img{width:44px;height:44px;object-fit:contain;filter:invert(1) sepia(.3);background:#000;border-radius:4px}.occ button.cur{outline:2px solid var(--red)}.occ span{font-size:11px}
+#gpanel h4{margin:10px 0 2px;color:var(--gold);font-weight:600}#gpanel ul{margin:0;padding-left:18px}
+.occ{display:flex;flex-wrap:wrap;gap:6px}.occ button{padding:3px;min-height:0;display:flex;flex-direction:column;align-items:center}.occ img{width:44px;height:44px;object-fit:contain;filter:invert(1);background:#000;border-radius:4px}.occ button.cur{outline:2px solid var(--gold)}.occ span{font-size:11px}
 .sc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sc canvas{width:130px;height:130px;background:var(--paper);border-radius:6px}.big{font-size:26px;margin:0;color:var(--gold)}.sc p{margin:2px 0}.lg i{display:inline-block;width:10px;height:10px;margin:0 3px 0 8px}
 #doscore{margin:8px 0;width:100%}
-#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #scrim.show{opacity:1;pointer-events:auto}
-#sheet{position:fixed;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;background:var(--bar2);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:6px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease;z-index:10;overscroll-behavior:contain}
-#sheet.show{transform:none}
-#sheet .grab{width:40px;height:5px;border-radius:3px;background:#5a4d3d;margin:4px auto 8px}
-#sheet h3{margin:12px 0 6px;font-size:14px;color:var(--gold);font-weight:600}
-#sheet .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-#sheet label{display:grid;grid-template-columns:3.5em 1fr 2.5em;align-items:center;gap:8px;font-size:14px;min-height:44px}
-#sheet label output{text-align:right;opacity:.8;font-size:13px}
-#sheet select{width:100%}
-input[type=range]{width:100%;height:32px;accent-color:var(--red)}
-#sheetClose{position:absolute;right:10px;top:8px;min-height:36px;padding:4px 12px}
-#adj{display:none;position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8;gap:6px;padding:8px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:13px;background:rgba(35,29,22,.95);border:1px solid var(--line);border-radius:12px}
+/* 設定：Hub 視窗（分頁導覽＋卡片） */
+#sheet{position:fixed;left:0;right:0;bottom:0;height:min(76dvh,640px);background:var(--bar2);border-top:1px solid var(--line);border-radius:14px 14px 0 0;display:grid;grid-template-rows:auto auto minmax(0,1fr);transform:translateY(105%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;z-index:10}
+#sheet.show{transform:none;visibility:visible;transition:transform .22s ease}
+.hubH{display:flex;align-items:center;gap:12px;padding:8px 10px 6px 16px}.hubH svg{width:64px;height:auto}.hubH path{fill:#fff}.hubH b{flex:1;font-size:15px;font-weight:600;border-left:1px solid var(--line);padding-left:12px}
+#hubNav{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);padding:0 8px}#hubNav::-webkit-scrollbar{display:none}
+#hubNav button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 12px;background:none;border:0;border-radius:0;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}#hubNav button.on{color:var(--fg);border-bottom-color:var(--gold)}#hubNav .ic{width:20px;height:20px}#hubNav button.on .ic{color:var(--gold)}
+@media (max-width:559px){#hubNav{padding:0}#hubNav button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:6px 0;min-height:54px;font-size:12px}}
+#hubBody{overflow:auto;overscroll-behavior:contain;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+.hubS{display:none;gap:10px;grid-template-columns:minmax(0,1fr)}.hubS.on{display:grid}
+.card{background:var(--card);border-radius:10px;padding:12px 14px}.card h3{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--fg)}
+.card button,.card select{background-color:var(--card2);border-color:transparent}.card button.on{border-color:var(--gold)}.card select{width:100%}
+.card p{font-size:12px;line-height:1.6;color:var(--mut);margin:8px 0 0}.card p:empty{display:none}
+#sheet .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}.card h3+.row{margin-top:0!important}#sheet .row span{font-size:12px;color:var(--mut);align-self:center}
+#sheet label{display:grid;grid-template-columns:4em 1fr 2.4em;align-items:center;gap:8px;font-size:14px;min-height:44px}
+#sheet label output{text-align:right;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+#smPrev{width:100%;height:64px;display:block;border-radius:6px;background:#f3ead6;margin:2px 0}
+#adj{display:none;position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8;gap:6px;padding:8px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:13px;background:rgba(20,21,24,.96);border:1px solid var(--line);border-radius:10px}
 #adj.show{display:flex}#adj button{padding:6px 12px}
 #file,#hrfile{display:none}
-#smPrev{width:100%;height:64px;display:block;border-radius:6px;background:#f3ead6;margin:2px 0}
-.panel{position:fixed;inset:0;z-index:20;background:#1b1712;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.panel.show{display:flex}
-.panel header{display:flex;gap:6px;align-items:center;padding:6px 8px;flex-wrap:wrap;border-bottom:1px solid #4a3f32}.panel header b{flex:1;min-width:120px}
-.smpBody{overflow:auto;padding:8px;overscroll-behavior:contain}.smpRow{display:grid;grid-template-columns:4.5em repeat(auto-fit,minmax(70px,1fr));gap:6px;align-items:center;margin-bottom:6px}
-.smpHead span{font-size:13px;color:#e8c58a;text-align:center}.smpName{font-size:13px}.smpCell{width:100%;aspect-ratio:1;background:#f3ead6;border-radius:6px}
-.smpRefWrap{margin-bottom:10px;font-size:13px;color:#e8c58a}#smpRef{display:grid;grid-template-columns:repeat(2,minmax(70px,140px));gap:6px;margin-top:4px}.note{font-size:12px;opacity:.65}
-.exBody{flex:1;display:flex;flex-direction:column;padding:8px;gap:8px;min-height:0}.exOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.exOpts label{display:flex;flex-direction:column;font-size:12px;gap:3px}.exOpts label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;min-height:44px}.exOpts input[type=checkbox]{width:22px;height:22px;accent-color:#b3261e}
-#exPv{flex:1;min-height:200px;width:100%;background:repeating-conic-gradient(#2a241d 0 25%,#221d17 0 50%) 0 0/20px 20px;border-radius:8px}
-#ptStat{padding:6px 10px;font-size:13px;line-height:1.5;min-height:3em}.ptCharts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px}.ptCharts span{font-size:11px;opacity:.7}.ptCharts canvas{width:100%;height:110px;border-radius:6px;display:block}
-#ptPad{flex:1;margin:8px;border-radius:8px;touch-action:none;min-height:180px;width:calc(100% - 16px)}
+.panel{position:fixed;inset:0;z-index:20;background:var(--bar);display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.panel.show{display:flex}
+.panel header{display:flex;gap:8px;align-items:center;padding:8px 10px;flex-wrap:wrap;background:var(--bar2);border-bottom:1px solid var(--line)}.panel header b{flex:1;min-width:120px;font-weight:600}
+.smpBody{overflow:auto;padding:10px;overscroll-behavior:contain}.smpRow{display:grid;grid-template-columns:4.5em repeat(auto-fit,minmax(70px,1fr));gap:6px;align-items:center;margin-bottom:6px}
+.smpHead span{font-size:13px;color:var(--mut);text-align:center}.smpName{font-size:13px}.smpCell{width:100%;aspect-ratio:1;background:#f3ead6;border-radius:6px}
+.smpRefWrap{margin-bottom:10px;font-size:13px;color:var(--mut)}#smpRef{display:grid;grid-template-columns:repeat(2,minmax(70px,140px));gap:6px;margin-top:4px}.note{font-size:12px;color:var(--mut)}
+.exBody{flex:1;display:flex;flex-direction:column;padding:10px;gap:8px;min-height:0}.exOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.exOpts label{display:flex;flex-direction:column;font-size:12px;gap:4px;color:var(--mut)}.exOpts label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;min-height:44px;color:var(--fg)}.exOpts input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+#exPv{flex:1;min-height:200px;width:100%;background:repeating-conic-gradient(#1d1f23 0 25%,#141518 0 50%) 0 0/20px 20px;border-radius:8px}
+#ptStat{padding:8px 12px;font-size:13px;line-height:1.5;min-height:3em}.ptCharts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px}.ptCharts span{font-size:11px;color:var(--mut)}.ptCharts canvas{width:100%;height:110px;border-radius:6px;display:block}
+#ptPad{flex:1;margin:10px;border-radius:8px;touch-action:none;min-height:180px;width:calc(100% - 20px)}
 @media (max-width:520px){.ptCharts{grid-template-columns:1fr}.ptCharts canvas{height:80px}}
-/* 橫向：畫布在左，工具在右 */
-@media (orientation:landscape) and (min-width:640px){
- #app{grid-template-columns:1fr minmax(260px,32vw);grid-template-rows:auto 1fr auto auto;grid-template-areas:"stage top" "stage guide" "stage strip" "stage dock"}
- #gpanel{max-height:none;border-top:0;border-left:1px solid var(--line)}
- #gpanel:not(.show)+#strip{align-self:end}
- #dock{grid-template-columns:repeat(4,1fr)}#openSheet{grid-column:span 2}
- #sheet{left:auto;width:min(420px,90vw);top:0;max-height:none;border-radius:16px 0 0 16px;transform:translateX(105%)}
- #sheet.show{transform:none}
+@media (min-width:700px) and (orientation:portrait){#dock button{min-height:66px;font-size:13px}#sheet{left:auto;right:auto;width:100%}.hubS{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+/* 橫式：字格佔滿整個螢幕高度並靠左，剩下的寬度才給工具 */
+@media (orientation:landscape) and (min-width:560px){
+ #app,#app.gd{grid-template-columns:minmax(0,1fr) max(236px,calc(100vw - 100dvh - env(safe-area-inset-left) - env(safe-area-inset-right)));grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"stage top" "stage tray" "stage guide" "stage strip" "stage dock"}
+ #top{padding:12px 14px 8px}#tray{height:116px;border-top:1px solid var(--line)}#app.gd #tray{visibility:visible}
+ #dock{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:none}#openSheet{grid-column:span 2}
+ #dock button{background:var(--card);border-radius:10px;min-height:68px}#dock button.on{background:var(--card2)}#dock button.on:before{left:0;right:auto;top:22%;bottom:22%;width:3px;height:auto;border-radius:2px}
+ #sheet{left:auto;top:0;bottom:0;height:auto;width:min(680px,92vw);border:0;border-left:1px solid var(--line);border-radius:0;transform:translateX(105%);grid-template-columns:176px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 0}
+ .hubH{grid-column:1/-1;padding:12px 14px 12px 20px;border-bottom:1px solid var(--line)}
+ #hubNav{flex-direction:column;overflow:auto;border:0;border-right:1px solid var(--line);padding:10px 0;gap:2px}#hubNav button{flex:0 0 auto;justify-content:flex-start;min-height:48px;padding:0 18px;gap:12px;border:0;border-left:3px solid transparent}#hubNav button.on{border-left-color:var(--gold);background:var(--card)}
 }
-#free{position:fixed;inset:0;z-index:15;background:#0e0c0a;display:none}#free{outline:none}#free.show{display:block}
+@media (orientation:landscape) and (min-width:560px) and (max-height:520px){
+ #top{padding:6px 10px}#tray{height:76px}#dock{gap:4px;padding:6px;grid-template-columns:repeat(7,minmax(0,1fr))}#openSheet{grid-column:auto}#dock button{min-height:50px;font-size:11px;gap:2px;border-radius:8px}#dock .ic{width:20px;height:20px}#dock button.on:before{display:none}
+ #app.gd #tray{display:none}#app.gd{grid-template-rows:auto 0 minmax(0,1fr) auto auto}#strip span{min-height:40px;line-height:38px}#sheet{grid-template-columns:148px minmax(0,1fr)}#hubNav button{min-height:44px;padding:0 12px}
+}
+#free{position:fixed;inset:0;z-index:15;background:#0d0e10;display:none}#free{outline:none}#free.show{display:block}
 #frStage{position:absolute;inset:0;overflow:hidden}
 #frPage{position:absolute;touch-action:none;box-shadow:0 0 40px rgba(0,0,0,.6)}#frPage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#frHdr{pointer-events:none;visibility:hidden}#frHdr.on{visibility:visible}
 /* 左上角 LOGO：唯一常駐的介面，跟著紙的左上角（--px/--py 由 frLayout 設定） */
-#frLogo{--w:88px;position:absolute;z-index:7;left:calc(max(var(--px,0px),env(safe-area-inset-left)) + 6px);top:calc(max(var(--py,0px),env(safe-area-inset-top)) + 4px);min-width:0;min-height:48px;padding:10px 12px;background:none;border:0;border-radius:12px;box-shadow:none;color:#15120f;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .25s,visibility 0s}
+#frLogo{--w:88px;position:absolute;z-index:7;left:calc(max(var(--px,0px),env(safe-area-inset-left)) + 6px);top:calc(max(var(--py,0px),env(safe-area-inset-top)) + 4px);min-width:0;min-height:48px;padding:10px 12px;background:none;border:0;border-radius:8px;box-shadow:none;color:#15120f;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .25s,visibility 0s}
 #frLogo svg{width:var(--w);height:auto;display:block;overflow:visible;filter:drop-shadow(0 0 1px var(--pc)) drop-shadow(0 0 1.5px var(--pc)) drop-shadow(0 0 2px var(--pc));pointer-events:none;transition:opacity .5s}#frLogo path{fill:currentColor}#frLogo.gold path{fill:url(#frLgG)}#frLogo.prs svg{opacity:.35}#frLogo:focus-visible{outline:2px solid currentColor;outline-offset:-4px}#frLogo.gold:focus-visible{outline-color:#e8c36a}
 #free.pure #frLogo{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}#free.wr #frLogo{pointer-events:none}
-#frPop{--pw:min(560px,calc(100vw - 16px));position:absolute;z-index:6;background:rgba(30,25,19,.95);border:1px solid var(--line);border-radius:18px;left:max(8px,min(calc(max(var(--px,0px),env(safe-area-inset-left)) + 8px),calc(100vw - var(--pw) - 8px)));top:calc(max(var(--py,0px),env(safe-area-inset-top)) + 56px);width:var(--pw);max-height:calc(100dvh - max(var(--py,0px),env(safe-area-inset-top)) - 66px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;padding:12px;display:none}#frPop.show{display:block}
-#frBar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#frBar button{min-width:0;min-height:48px;padding:4px 6px;font-size:14px;border-radius:12px;white-space:nowrap}
-#frPureB{width:100%;min-height:48px;margin-top:8px;border-radius:12px;font-size:15px;color:var(--gold);border-color:var(--gold)}
+#frPop{--pw:min(560px,calc(100vw - 16px));position:absolute;z-index:6;background:rgba(20,21,24,.97);border:1px solid var(--line);border-radius:14px;left:max(8px,min(calc(max(var(--px,0px),env(safe-area-inset-left)) + 8px),calc(100vw - var(--pw) - 8px)));top:calc(max(var(--py,0px),env(safe-area-inset-top)) + 56px);width:var(--pw);max-height:calc(100dvh - max(var(--py,0px),env(safe-area-inset-top)) - 66px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;padding:12px;display:none}#frPop.show{display:block}
+#frBar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#frBar button{min-width:0;min-height:48px;padding:4px 6px;font-size:14px;border-radius:8px;white-space:nowrap}
+#frPureB{width:100%;min-height:48px;margin-top:8px;border-radius:8px;font-size:15px;color:var(--gold);border-color:var(--gold)}
 #frSzL{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 2px 8px}#frSize{flex:1;min-width:0;height:48px}#frSizeN{min-width:1.6em;text-align:right;opacity:.8}
 #frOpt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #frPrev{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(127,127,127,.35);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);opacity:0;transition:opacity .2s;pointer-events:none;z-index:8}#frPrev.show{opacity:1}
 #frDot{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}#frDot i{display:block;border-radius:50%;background:var(--fg)}
-#frPop h3{margin:2px 0 8px;font-size:14px;color:var(--gold);font-weight:600}
+#frPop h3{margin:2px 0 8px;font-size:13px;color:var(--mut);font-weight:600}
 .frG{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:10px}
-.frG button{padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:0;border-radius:12px;font-size:13px}.frG button canvas{width:100%;height:56px;display:block}.frG button span{padding:5px 2px 6px;width:100%}.frG button.on{background:#2c251d;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);color:var(--gold)}
+.frG button{padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:0;border-radius:8px;font-size:13px}.frG button canvas{width:100%;height:56px;display:block}.frG button span{padding:5px 2px 6px;width:100%}.frG button.on{background:var(--card2);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);color:var(--gold)}
 #frPop p{font-size:12px;opacity:.7;margin:6px 0 0;line-height:1.5}
-#frMsg{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(0,0,0,.75);color:#fff;padding:7px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;text-align:center}#frMsg.show{opacity:1}
-@media (max-width:899px){#free.szp #frPop{background:transparent;border-color:transparent}#free.szp #frPop>:not(#frSzL){opacity:0}#free.szp #frSzL{background:rgba(30,25,19,.95);border-radius:12px;padding:0 8px;margin:6px -6px 8px}}
+#frMsg{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(0,0,0,.75);color:#fff;padding:7px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;text-align:center}#frMsg.show{opacity:1}
+@media (max-width:899px){#free.szp #frPop{background:transparent;border-color:transparent}#free.szp #frPop>:not(#frSzL){opacity:0}#free.szp #frSzL{background:rgba(20,21,24,.97);border-radius:8px;padding:0 8px;margin:6px -6px 8px}}
 @media (min-width:641px) and (max-width:899px) and (min-height:900px){#frPrev{top:calc(100% - 200px)}}
 @media (min-width:900px){#frPrev{left:calc(50% + 290px)}}
 @media (max-width:640px){#frLogo{--w:76px}}
 @media (max-height:560px){#frLogo{--w:76px}#frPop{--l:calc(max(var(--px,0px),env(safe-area-inset-left)) + 112px);left:var(--l);top:calc(8px + env(safe-area-inset-top));width:min(560px,calc(100vw - var(--l) - 8px - env(safe-area-inset-right)));max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 
-#dock button{white-space:nowrap}@media(max-width:420px){#dock{gap:4px;padding-left:5px;padding-right:5px}#dock button{font-size:12px}}@media(max-width:345px){#dock button{font-size:11px}}
 #frPop [hidden]{display:none}
 </style></head><body><div id="app">
 <header id="top">
+ <div id="brand" role="img" aria-label="ProArt"><svg viewBox="0 0 634.8 193.98" aria-hidden="true"><g transform="translate(-103.61 -201.21)"><path d="M419.24,289.23A68.2,68.2,0,0,0,393,262.78a69.86,69.86,0,0,0-34.73-9.44,68.12,68.12,0,0,0-30.1,7A72.76,72.76,0,0,0,308,274.72a69.77,69.77,0,0,0-14.71,22.16A71.44,71.44,0,0,0,287.77,325a67.06,67.06,0,0,0,2.64,18.42A74.47,74.47,0,0,0,298.1,361a72.65,72.65,0,0,0,14.17,16.55,69.28,69.28,0,0,0,45.91,17.3,70.19,70.19,0,0,0,35-9.43A67.88,67.88,0,0,0,419.3,359a69.08,69.08,0,0,0-.06-69.75M404,323.76a50,50,0,0,1-6.2,24.49,43.75,43.75,0,0,1-16.93,17.27c-14.43,8.18-30.49,8.27-45.32-.22a43.7,43.7,0,0,1-17-17.29,48.54,48.54,0,0,1-6-23.23,50.66,50.66,0,0,1,6.09-24.4,43.91,43.91,0,0,1,17.22-17.47c7.47-4.23,15-6.38,22.34-6.38a46,46,0,0,1,22.18,6.13,44.35,44.35,0,0,1,17.34,16.86A47.76,47.76,0,0,1,404,323.76"/><path d="M734.32,369.06l-6.19,2.15c-1.81.61-5.57,1.36-13.16,1.36-8.07,0-15.53-2.55-15.53-21.09v-75h34.88V254H699.44v-31.7l-26.37,9.39V254l-25.5,0c-29.27,0-53,23.25-53,51.8v85.05h26.26v-82c0-18.44,13-31.41,29.83-32.36h22.45v71.86c0,17.49,3.18,28.59,10.25,35.91,6.5,7.22,16.38,10.9,29.38,10.9,8.39,0,15.54-1.06,21.22-3.17l4.49-1.66Z"/><path d="M285.48,254c-29.26,0-53.44,23.41-53.44,52v85h26.28V309c0-18.71,13.27-31.92,30.5-32.54,0,0,11.5-20.92,11.78-21.57a143.21,143.21,0,0,0-15.12-.88"/><path d="M130.73,391V309h8.94c23.6,0,39.35-1,48.17-3.14,12.39-3,22.29-8.93,29.43-17.66s10.8-20,10.8-33.29-3.72-24.45-11.08-33.32a52.08,52.08,0,0,0-28.23-17.5c-7.82-2-22.19-2.9-43.92-2.9H103.61V391Zm0-163h28.49c11.91,0,20.47,1,25.46,3A23.35,23.35,0,0,1,196,240.3,26.06,26.06,0,0,1,200.31,255,26.58,26.58,0,0,1,196,270a24.26,24.26,0,0,1-11.84,9.55c-5.35,2.09-14.2,3.16-26.24,3.16l-27.16-.32Z"/><path d="M510.33,201.21h-9.77L423,391h26.75l24.45-59.7H536L560.71,391h26.16Zm-25.43,104,20.47-50,20.37,50Z"/></g></svg></div>
  <div id="ref">永</div><canvas id="refc" width="112" height="112"></canvas>
  <div id="info"></div><button id="inkm" type="button" aria-label="墨量，點一下蘸墨"><i></i></button>
- <button id="prev" type="button" aria-label="上一字">‹</button><button id="next" type="button" aria-label="下一字">›</button>
+ <button id="prev" type="button" aria-label="上一字"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><button id="next" type="button" aria-label="下一字"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg></button>
 </header>
-<div id="stage"><div id="box"><canvas id="bg"></canvas><canvas id="ink"></canvas></div><canvas id="yan" aria-label="墨硯：筆尖點入墨池蘸墨，在硯堂上拖曳掭筆"></canvas><canvas id="b3d"></canvas><div id="ang" aria-hidden="true"><svg viewBox="-50 -50 100 100"><circle r="46"/><circle r="23" class="in"/><line id="angM" x1="0" y1="-40" x2="0" y2="40"/><g id="angP"><line x1="0" y1="0" x2="40" y2="0"/><circle cx="40" cy="0" r="6"/></g></svg><div><b id="angD"></b><span id="angT"></span></div></div><div id="calov"><div id="caltg"></div><div id="calmsg"></div><button id="calCancel" type="button">取消</button></div><div id="toast" aria-live="polite"></div></div>
+<div id="stage"><div id="box"><canvas id="bg"></canvas><canvas id="ink"></canvas></div><div id="calov"><div id="caltg"></div><div id="calmsg"></div><button id="calCancel" type="button">取消</button></div><div id="toast" aria-live="polite"></div></div>
+<div id="tray"><div id="ang" aria-hidden="true"><svg viewBox="-50 -50 100 100"><circle r="46"/><circle r="23" class="in"/><line id="angM" x1="0" y1="-40" x2="0" y2="40"/><g id="angP"><line x1="0" y1="0" x2="40" y2="0"/><circle cx="40" cy="0" r="6"/></g></svg><div><b id="angD"></b><span id="angT"></span></div></div><canvas id="yan" aria-label="墨硯：筆尖點入墨池蘸墨，在硯堂上拖曳掭筆"></canvas></div>
 <div id="gpanel"></div>
 <div id="strip"></div>
 <nav id="dock">
- <button id="mode" type="button" class="on">描紅</button>
- <button id="guide" type="button"><b>解</b>字解</button>
- <button id="qscore" type="button"><b>✓</b>評分</button>
- <button id="openFree" type="button"><b>書</b>自由寫</button>
- <button id="undo" type="button"><b>↶</b>復原</button>
- <button id="clear" type="button"><b>✕</b>清除</button>
- <button id="openSheet" type="button"><b>⚙</b>設定</button>
+ <button id="mode" type="button" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span>描紅</span></button>
+ <button id="guide" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.5-1.4-4-2-8-2v13c4 0 6.500.6 8 2 1.500-1.400 4-2 8-2V5c-4 0-6.500.6-8 2z"/><path d="M12 7v13"/></svg><span>字解</span></button>
+ <button id="qscore" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M8.500 12.200l2.400 2.400 4.600-5"/></svg><span>評分</span></button>
+ <button id="openFree" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M8.500 15.500c3-.5 5.500-3 7-7"/></svg><span>自由寫</span></button>
+ <button id="undo" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10.500a5.250 5.250 0 0 1 0 10.500H10"/></svg><span>復原</span></button>
+ <button id="clear" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7"/></svg><span>清除</span></button>
+ <button id="openSheet" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>設定</span></button>
 </nav>
+<canvas id="b3d"></canvas>
 <div id="adj">切字框：<button type="button" data-a="0,-2,0,0">↑</button><button type="button" data-a="0,2,0,0">↓</button><button type="button" data-a="-2,0,0,0">←</button><button type="button" data-a="2,0,0,0">→</button><button type="button" data-a="0,0,4,0">寬＋</button><button type="button" data-a="0,0,-4,0">寬－</button><button type="button" data-a="0,0,0,4">高＋</button><button type="button" data-a="0,0,0,-4">高－</button><button type="button" data-a="r">重設</button></div>
 </div>
 <div id="scrim"></div>
@@ -154,51 +174,16 @@ input[type=range]{width:100%;height:32px;accent-color:var(--red)}
 <div id="frOpt"><button id="frFing" type="button">手指可寫：關</button><button id="frGyro" type="button">反光：跟著平板傾斜</button><button id="frHdrB" type="button">HDR 金光</button><button id="frFs" type="button">全螢幕</button></div><p id="frHdrT"></p><p>隱藏 LOGO 後，輕點紙的左上角仍會開啟選單；長按可叫回 LOGO。</p></div>
 <div id="frMsg" aria-live="polite"></div></section>
 <section id="sheet" aria-label="設定">
- <div class="grab"></div><button id="sheetClose" type="button">完成</button>
- <h3>字帖</h3>
- <div class="row"><select id="ver" aria-label="版本"><option value="vec">向量本（梁志和集）</option><option value="sl">神龍本・描紅</option><option value="slv">神龍本＋線圖疊合</option><option value="slo">神龍本・原跡</option><option value="font">標準字型</option></select>
- <select id="grid" aria-label="格線"><option value="mi">米字格</option><option value="jiu">九宮格</option><option value="tian">田字格</option><option value="none">無格</option></select></div>
- <div class="row"><button id="lineOn" type="button" class="on">線圖疊合：開</button><span id="alnInfo" style="font-size:13px;opacity:.75;align-self:center"></span></div>
- <label>濃淡<input id="op" type="range" min="0" max="60" value="22"><output>22</output></label>
- <h3>筆</h3>
- <div class="row"><button id="penPre" type="button">套用 S Pen 建議值</button><button id="penFit" type="button">依我的筆壓微調</button></div>
- <p id="penStat" style="font-size:12px;opacity:.75;margin:2px 0 6px"></p>
- <div class="row"><select id="brush" aria-label="筆毫"><option value="jian">兼毫（剛柔適中）</option><option value="lang">狼毫（硬挺・鋒利）</option><option value="yang">羊毫（柔軟・豐潤）</option></select><select id="paper" aria-label="紙張"><option value="xuan">宣紙（微暈染）</option><option value="maobian">毛邊紙（紙紋飛白）</option><option value="plain">平滑（無紙紋）</option></select></div>
- <h3>握筆・傾斜・3D 筆</h3>
- <p id="tiltStat" style="font-size:12px;opacity:.75;margin:0 0 6px">傾斜感應：尚未偵測到（目前用下方設定的虛擬握筆角度）</p>
- <div class="row"><select id="grip" aria-label="握筆角度"><option value="90">中鋒（筆桿垂直 90°）</option><option value="75">微斜（75°）</option><option value="60">斜握（60°）</option><option value="45">側鋒（45°）</option></select><select id="hand" aria-label="慣用手"><option value="r">右手</option><option value="l">左手</option></select></div>
- <div class="row"><select id="b3mode" aria-label="3D 毛筆"><option value="both">3D 筆：懸浮＋書寫時顯示</option><option value="hover">3D 筆：只在懸浮時顯示</option><option value="off">3D 筆：關閉</option></select></div>
- <label>側鋒<input id="side" type="range" min="0" max="100" value="70"><output>70</output></label>
- <p style="font-size:12px;opacity:.65;margin:2px 0 6px">側鋒：筆桿方位對筆觸的影響。順著筆桿方向走是中鋒，線條圓勁；橫著筆桿走是側鋒，筆畫變寬、筆腹那側漸乾飛白，筆桿越斜越明顯。起筆也會依筆桿方向切入。設 0 則永遠是中鋒。</p>
- <div class="row"><select id="angOn" aria-label="角度提示"><option value="on">角度提示：顯示</option><option value="off">角度提示：關閉</option></select></div>
- <label>懸浮高<input id="hovH" type="range" min="0" max="40" value="12"><output>12</output></label>
- <div class="row"><button id="penCal" type="button">校正筆位置（筆尖・壓力・懸浮）</button></div>
- <p id="calStat" style="font-size:12px;opacity:.75;margin:2px 0 6px">尚未校正</p>
- <label>筆透明<input id="b3op" type="range" min="20" max="100" value="85"><output>85</output></label>
- <h3>筆觸</h3>
- <h3>筆鋒與墨感</h3>
- <label>筆鋒<input id="tip" type="range" min="1" max="35" value="8"><output>8</output></label>
- <label>粗細<input id="thick" type="range" min="60" max="170" value="115"><output>115</output></label>
- <label>出鋒<input id="tail" type="range" min="30" max="220" value="100"><output>100</output></label>
- <label>濕潤<input id="wet" type="range" min="0" max="100" value="60"><output>60</output></label>
- <label>耗墨<input id="cons" type="range" min="30" max="250" value="100"><output>100</output></label>
- <p style="font-size:12px;opacity:.65;margin:2px 0 6px">筆鋒：越小越尖（輕壓時越細）｜粗細：最重壓時的最大寬度｜出鋒：快速提筆時鋒尾的長度｜濕潤：越高墨色越飽滿、暈染越多，越低越容易飛白｜耗墨：寫多少就乾</p>
- <div class="row"><button id="openSmp" type="button">筆跡對照範例</button><button id="openPT" type="button">S Pen 壓力測試</button></div>
- <label>平滑<input id="smooth" type="range" min="0" max="100" step="5" value="35" aria-describedby="smDesc"><output>35</output></label>
- <canvas id="smPrev" aria-hidden="true"></canvas><p id="smDesc" style="font-size:12px;opacity:.65;margin:2px 0 6px"></p>
- <label>筆徑<input id="size" type="range" min="6" max="60" value="26"><output>26</output></label>
- <label>壓感<input id="pr" type="range" min="0" max="100" value="80"><output>80</output></label>
- <label>力道<input id="gam" type="range" min="40" max="250" value="110"><output>110</output></label>
- <label>墨量<input id="load" type="range" min="20" max="100" value="85"><output>85</output></label>
- <div class="row"><select id="reload" aria-label="蘸墨"><option value="char">每字自動蘸墨</option><option value="stroke">每筆自動蘸墨</option><option value="manual">手動蘸墨（點墨量條）</option></select><button id="dipBtn" type="button">蘸墨</button></div>
- <p style="font-size:12px;opacity:.65;margin:4px 0">力道：數值越大，要壓得越重才會變粗（手勁重的人調高）。墨量越少、寫得越快，越容易出現飛白。</p>
- <div class="row"><button id="penOnly" type="button" class="on">僅 S Pen</button><button id="fs" type="button">全螢幕</button></div>
- <h3>作品</h3>
- <div class="row"><button id="replay" type="button">▷ 回放筆順</button><button id="save" type="button">匯出圖片…</button></div>
- <h3>進階</h3>
- <div class="row"><button id="hrimp" type="button">匯入放大字帖頁</button><button id="imp" type="button">匯入碑帖圖</button><button id="cal" type="button">校正切字框</button></div>
- <input id="hrfile" type="file" accept="image/*" multiple><input id="file" type="file" accept="image/*">
- <p style="font-size:12px;opacity:.65;margin:14px 0 0">手勢：開啟「僅 S Pen」時，手指在字格上左右滑動可以換字；按住 S Pen 側鍵點一下可以復原。</p>
+ <div class="hubH"><svg viewBox="0 0 634.8 193.98" aria-hidden="true"><g transform="translate(-103.61 -201.21)"><path d="M419.24,289.23A68.2,68.2,0,0,0,393,262.78a69.86,69.86,0,0,0-34.73-9.44,68.12,68.12,0,0,0-30.1,7A72.76,72.76,0,0,0,308,274.72a69.77,69.77,0,0,0-14.71,22.16A71.44,71.44,0,0,0,287.77,325a67.06,67.06,0,0,0,2.64,18.42A74.47,74.47,0,0,0,298.1,361a72.65,72.65,0,0,0,14.17,16.55,69.28,69.28,0,0,0,45.91,17.3,70.19,70.19,0,0,0,35-9.43A67.88,67.88,0,0,0,419.3,359a69.08,69.08,0,0,0-.06-69.75M404,323.76a50,50,0,0,1-6.2,24.49,43.75,43.75,0,0,1-16.93,17.27c-14.43,8.18-30.49,8.27-45.32-.22a43.7,43.7,0,0,1-17-17.29,48.54,48.54,0,0,1-6-23.23,50.66,50.66,0,0,1,6.09-24.4,43.91,43.91,0,0,1,17.22-17.47c7.47-4.23,15-6.38,22.34-6.38a46,46,0,0,1,22.18,6.13,44.35,44.35,0,0,1,17.34,16.86A47.76,47.76,0,0,1,404,323.76"/><path d="M734.32,369.06l-6.19,2.15c-1.81.61-5.57,1.36-13.16,1.36-8.07,0-15.53-2.55-15.53-21.09v-75h34.88V254H699.44v-31.7l-26.37,9.39V254l-25.5,0c-29.27,0-53,23.25-53,51.8v85.05h26.26v-82c0-18.44,13-31.41,29.83-32.36h22.45v71.86c0,17.49,3.18,28.59,10.25,35.91,6.5,7.22,16.38,10.9,29.38,10.9,8.39,0,15.54-1.06,21.22-3.17l4.49-1.66Z"/><path d="M285.48,254c-29.26,0-53.44,23.41-53.44,52v85h26.28V309c0-18.71,13.27-31.92,30.5-32.54,0,0,11.5-20.92,11.78-21.57a143.21,143.21,0,0,0-15.12-.88"/><path d="M130.73,391V309h8.94c23.6,0,39.35-1,48.17-3.14,12.39-3,22.29-8.93,29.43-17.66s10.8-20,10.8-33.29-3.72-24.45-11.08-33.32a52.08,52.08,0,0,0-28.23-17.5c-7.82-2-22.19-2.9-43.92-2.9H103.61V391Zm0-163h28.49c11.91,0,20.47,1,25.46,3A23.35,23.35,0,0,1,196,240.3,26.06,26.06,0,0,1,200.31,255,26.58,26.58,0,0,1,196,270a24.26,24.26,0,0,1-11.84,9.55c-5.35,2.09-14.2,3.16-26.24,3.16l-27.16-.32Z"/><path d="M510.33,201.21h-9.77L423,391h26.75l24.45-59.7H536L560.71,391h26.16Zm-25.43,104,20.47-50,20.37,50Z"/></g></svg><b>設定</b><button id="sheetClose" type="button">完成</button></div>
+ <nav id="hubNav" aria-label="設定分類"><button type="button" data-t="copy" class="on" aria-current="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6"/></svg><span>字帖</span></button><button type="button" data-t="pen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 8-3 10-3-10z"/><path d="M9 11h6"/></svg><span>筆</span></button><button type="button" data-t="hold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L18 6"/><path d="M15 4l5 5"/><path d="M5 19a9 9 0 0 1 9-3"/></svg><span>握筆</span></button><button type="button" data-t="ink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c3.500 4.500 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-5.500 5.500-10z"/></svg><span>墨</span></button><button type="button" data-t="work"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg><span>作品</span></button><button type="button" data-t="more"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>操作</span></button></nav>
+ <div id="hubBody">
+  <div class="hubS on" data-t="copy"><div class="card"><h3>版本與格線</h3><div class="row"><select id="ver" aria-label="版本"><option value="vec">向量本（梁志和集）</option><option value="sl">神龍本・描紅</option><option value="slv">神龍本＋線圖疊合</option><option value="slo">神龍本・原跡</option><option value="font">標準字型</option></select><select id="grid" aria-label="格線"><option value="mi">米字格</option><option value="jiu">九宮格</option><option value="tian">田字格</option><option value="none">無格</option></select></div><label>濃淡<input id="op" type="range" min="0" max="60" value="22"><output>22</output></label><p>濃淡：描紅底字的深淺。</p></div><div class="card"><h3>線圖</h3><div class="row"><button id="lineOn" type="button" class="on">線圖疊合：開</button><span id="alnInfo"></span></div></div></div>
+  <div class="hubS" data-t="pen"><div class="card"><h3>建議設定</h3><div class="row"><button id="penPre" type="button">套用 S Pen 建議值</button><button id="penFit" type="button">依我的筆壓微調</button></div><p id="penStat"></p></div><div class="card"><h3>筆毫與紙</h3><div class="row"><select id="brush" aria-label="筆毫"><option value="jian">兼毫（剛柔適中）</option><option value="lang">狼毫（硬挺・鋒利）</option><option value="yang">羊毫（柔軟・豐潤）</option></select><select id="paper" aria-label="紙張"><option value="xuan">宣紙（微暈染）</option><option value="maobian">毛邊紙（紙紋飛白）</option><option value="plain">平滑（無紙紋）</option></select></div></div><div class="card"><h3>筆觸</h3><label>筆徑<input id="size" type="range" min="6" max="60" value="26"><output>26</output></label><label>粗細<input id="thick" type="range" min="60" max="170" value="115"><output>115</output></label><label>筆鋒<input id="tip" type="range" min="1" max="35" value="8"><output>8</output></label><label>出鋒<input id="tail" type="range" min="30" max="220" value="100"><output>100</output></label><p>筆徑：整體大小｜粗細：最重壓時的最大寬度｜筆鋒：越小越尖｜出鋒：快速提筆時鋒尾的長度</p></div><div class="card"><h3>壓力</h3><label>壓感<input id="pr" type="range" min="0" max="100" value="80"><output>80</output></label><label>力道<input id="gam" type="range" min="40" max="250" value="110"><output>110</output></label><p>力道：數值越大，要壓得越重才會變粗。</p></div><div class="card"><h3>平滑</h3><label>平滑<input id="smooth" type="range" min="0" max="100" step="5" value="35" aria-describedby="smDesc"><output>35</output></label><canvas id="smPrev" aria-hidden="true"></canvas><p id="smDesc"></p></div></div>
+  <div class="hubS" data-t="hold"><div class="card"><h3>握筆角度</h3><p id="tiltStat" style="margin:0 0 8px">傾斜感應：尚未偵測到（目前用下方設定的虛擬握筆角度）</p><div class="row"><select id="grip" aria-label="握筆角度"><option value="90">中鋒（筆桿垂直 90°）</option><option value="75">微斜（75°）</option><option value="60">斜握（60°）</option><option value="45">側鋒（45°）</option></select><select id="hand" aria-label="慣用手"><option value="r">右手</option><option value="l">左手</option></select></div><label>側鋒<input id="side" type="range" min="0" max="100" value="70"><output>70</output></label><p>側鋒：順著筆桿方向走是中鋒，線條圓勁；橫著筆桿走是側鋒，筆畫變寬、筆腹那側漸乾飛白。設 0 則永遠是中鋒。</p><div class="row"><select id="angOn" aria-label="角度提示"><option value="on">角度提示：顯示</option><option value="off">角度提示：關閉</option></select></div></div><div class="card"><h3>3D 毛筆</h3><div class="row"><select id="b3mode" aria-label="3D 毛筆"><option value="both">3D 筆：懸浮＋書寫時顯示</option><option value="hover">3D 筆：只在懸浮時顯示</option><option value="off">3D 筆：關閉</option></select></div><label>筆透明<input id="b3op" type="range" min="20" max="100" value="85"><output>85</output></label><label>懸浮高<input id="hovH" type="range" min="0" max="40" value="12"><output>12</output></label></div><div class="card"><h3>校正</h3><div class="row"><button id="penCal" type="button">校正筆位置（筆尖・壓力・懸浮）</button></div><p id="calStat">尚未校正</p></div></div>
+  <div class="hubS" data-t="ink"><div class="card"><h3>墨感</h3><label>墨量<input id="load" type="range" min="20" max="100" value="85"><output>85</output></label><label>濕潤<input id="wet" type="range" min="0" max="100" value="60"><output>60</output></label><label>耗墨<input id="cons" type="range" min="30" max="250" value="100"><output>100</output></label><p>墨量越少、寫得越快，越容易飛白｜濕潤：越高墨色越飽滿、暈染越多｜耗墨：寫多少就乾</p></div><div class="card"><h3>蘸墨</h3><div class="row"><select id="reload" aria-label="蘸墨"><option value="char">每字自動蘸墨</option><option value="stroke">每筆自動蘸墨</option><option value="manual">手動蘸墨（點墨量條）</option></select><button id="dipBtn" type="button">蘸墨</button></div></div></div>
+  <div class="hubS" data-t="work"><div class="card"><h3>作品</h3><div class="row"><button id="replay" type="button">▷ 回放筆順</button><button id="save" type="button">匯出圖片…</button></div></div><div class="card"><h3>測試與對照</h3><div class="row"><button id="openSmp" type="button">筆跡對照範例</button><button id="openPT" type="button">S Pen 壓力測試</button></div></div></div>
+  <div class="hubS" data-t="more"><div class="card"><h3>操作</h3><div class="row"><button id="penOnly" type="button" class="on">僅 S Pen</button><button id="fs" type="button">全螢幕</button></div><p>「僅 S Pen」開啟時，手指在字格上左右滑動可以換字；按住 S Pen 側鍵點一下可以復原。</p></div><div class="card"><h3>匯入字帖</h3><div class="row"><button id="hrimp" type="button">匯入放大字帖頁</button><button id="imp" type="button">匯入碑帖圖</button><button id="cal" type="button">校正切字框</button></div><input id="hrfile" type="file" accept="image/*" multiple><input id="file" type="file" accept="image/*"></div></div>
+ </div>
 </section>
 <script>
 (()=>{
@@ -223,14 +208,10 @@ const key=i=>'lt_s_'+i;
 function load(){try{strokes=JSON.parse(localStorage.getItem(key(idx))||'[]')}catch(e){strokes=[]}}
 function store(){try{localStorage.setItem(key(idx),JSON.stringify(strokes));localStorage.setItem('lt_idx',idx);
  strokes.length?done.add(idx):done.delete(idx);localStorage.setItem('lt_done',JSON.stringify([...done]))}catch(e){}}
-function resize(){if(FR.on)return;const st=$('stage').getBoundingClientRect(),w=st.width,h=st.height,m=6;dpr=window.devicePixelRatio||1;
- const yw=Math.round(Math.max(64,Math.min(130,Math.min(w,h)*.2))),yh=Math.round(yw*1.3);let L,T;
- const sA=Math.min(w-2*m,h-yh-3*m),sB=Math.min(h-2*m,w-yw-3*m);
- if(sA>=sB){S=Math.max(120,Math.floor(sA));L=(w-S)/2;T=yh+2*m+(h-yh-2*m-S)/2}else{S=Math.max(120,Math.floor(sB));L=m+(w-yw-2*m-S)/2;T=(h-S)/2}
- box.style.width=box.style.height=S+'px';box.style.left=Math.round(L)+'px';box.style.top=Math.round(T)+'px';
- const yc=$('yan');if(yc){yc.style.width=yw+'px';yc.style.height=yh+'px';yc.style.right=m+'px';yc.style.top=m+'px';yc.width=Math.round(yw*dpr);yc.height=Math.round(yh*dpr);YAN.w=yw;YAN.h=yh;drawYan()}
- const an=$('ang');if(an){const row=sA>=sB;an.classList.toggle('col',!row);an.style.left=row?m+'px':'auto';an.style.right=row?'auto':m+'px';an.style.top=(row?m:yh+2*m)+'px';an.style.width=row?'auto':yw+'px'}
- const b3=$('b3d');if(b3){b3.width=Math.round(w*dpr);b3.height=Math.round(h*dpr);b3Req&&b3Req()}
+function resize(){if(FR.on)return;const st=$('stage'),w=st.clientWidth,h=st.clientHeight;dpr=window.devicePixelRatio||1;
+ S=Math.max(120,Math.floor(Math.min(w,h)));box.style.width=box.style.height=S+'px';box.style.left=Math.round((w-S)/2)+'px';box.style.top=Math.round((h-S)/2)+'px';   // 字格永遠取最大，兩側不放東西
+ const tr=$('tray'),yc=$('yan'),th=tr.clientHeight,yh=Math.round(Math.min(104,th-12)),off=yh<46;tr.classList.toggle('off',off);if(!off){const yw=Math.round(Math.min(yh*2.1,tr.clientWidth*.56));yc.style.width=yw+'px';yc.style.height=yh+'px';yc.width=Math.round(yw*dpr);yc.height=Math.round(yh*dpr);YAN.w=yw;YAN.h=yh;drawYan()}
+ const b3=$('b3d'),ap=$('app');b3.width=Math.round(ap.clientWidth*dpr);b3.height=Math.round(ap.clientHeight*dpr);b3Req&&b3Req();
  const cw=Math.round(S*dpr);if(ink.width===cw&&bg.width===cw&&ink.height===cw){drawBg();return}for(const c of[bg,ink]){c.width=c.height=cw}drawBg();redraw()}
 function drawBg(){const g=bx,w=bg.width;g.setTransform(1,0,0,1,0,0);g.fillStyle='#f3ead6';g.fillRect(0,0,w,w);
  g.strokeStyle='#b3261e';g.lineWidth=3*dpr;g.strokeRect(1.5*dpr,1.5*dpr,w-3*dpr,w-3*dpr);
@@ -707,18 +688,18 @@ function exInit(){$('save').onclick=openExport;$('exClose').onclick=()=>$('expor
 let CAL={dx:0,dy:0,hx:0,hy:0,pmin:0,pmax:1,hover:null};try{Object.assign(CAL,JSON.parse(localStorage.getItem('lt_cal')||'{}'))}catch(_){}
 function calP(p){if(!(CAL.pmax>CAL.pmin+.05))return p;const lo=CAL.pmin*.5;return Math.max(0,Math.min(1,(p-lo)/(CAL.pmax-lo)))}
 const YAN={el:null,g:null,w:0,h:0,rip:[],down:null,anim:0};
-function boxOff(){return FR.on?{x:FR.el.offsetLeft,y:FR.el.offsetTop}:{x:box.offsetLeft,y:box.offsetTop}}
-function stageXY(e,hover){const r=(FR.on?$('frStage'):$('stage')).getBoundingClientRect();const h=hover&&CAL.hover;return{x:(e.clientX-r.left+(h?CAL.hx:CAL.dx))*dpr,y:(e.clientY-r.top+(h?CAL.hy:CAL.dy))*dpr}}
-function yanZones(){const w=YAN.w,h=YAN.h;return{pool:{cx:w*.5,cy:h*.24,rx:w*.34,ry:h*.14},tang:{x:w*.14,y:h*.44,w:w*.72,h:h*.48}}}
+function boxOff(){if(FR.on)return{x:FR.el.offsetLeft,y:FR.el.offsetTop};const a=$('app').getBoundingClientRect(),b=box.getBoundingClientRect();return{x:b.left-a.left,y:b.top-a.top}}
+function stageXY(e,hover){const r=(FR.on?$('frStage'):$('app')).getBoundingClientRect();const h=hover&&CAL.hover;return{x:(e.clientX-r.left+(h?CAL.hx:CAL.dx))*dpr,y:(e.clientY-r.top+(h?CAL.hy:CAL.dy))*dpr}}
+function yanZones(){const w=YAN.w,h=YAN.h;return{pool:{cx:w*.21,cy:h*.5,rx:w*.14,ry:h*.33},tang:{x:w*.4,y:h*.15,w:w*.5,h:h*.7}}}
 function drawYan(){const c=YAN.el;if(!c)return;const g=YAN.g,w=c.width,h=c.height,k=w/YAN.w;g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,YAN.w,YAN.h);const W=YAN.w,H=YAN.h,Z=yanZones();
  // 硯身
- const rr=W*.16;g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=W*.08;g.shadowOffsetY=W*.04;
+ const rr=H*.18;g.save();
  let gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#45434a');gr.addColorStop(.5,'#2a292e');gr.addColorStop(1,'#18171a');g.fillStyle=gr;g.beginPath();g.roundRect(2,2,W-4,H-4,rr);g.fill();g.restore();
  g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1.5;g.beginPath();g.roundRect(3,3,W-6,H-6,rr);g.stroke();
  // 硯堂（研磨面）
- gr=g.createLinearGradient(0,Z.tang.y,0,Z.tang.y+Z.tang.h);gr.addColorStop(0,'#1c1b1f');gr.addColorStop(1,'#2f2d33');g.fillStyle=gr;g.beginPath();g.roundRect(Z.tang.x,Z.tang.y,Z.tang.w,Z.tang.h,W*.08);g.fill();
+ gr=g.createLinearGradient(0,Z.tang.y,0,Z.tang.y+Z.tang.h);gr.addColorStop(0,'#1c1b1f');gr.addColorStop(1,'#2f2d33');g.fillStyle=gr;g.beginPath();g.roundRect(Z.tang.x,Z.tang.y,Z.tang.w,Z.tang.h,H*.1);g.fill();
  g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;g.stroke();
- const wet=Math.max(0,Math.min(1,inkLevel));gr=g.createRadialGradient(W*.5,Z.tang.y+Z.tang.h*.3,2,W*.5,Z.tang.y+Z.tang.h*.3,Z.tang.w*.6);gr.addColorStop(0,`rgba(5,4,4,${.55})`);gr.addColorStop(1,'rgba(5,4,4,0)');g.fillStyle=gr;g.fillRect(Z.tang.x,Z.tang.y,Z.tang.w,Z.tang.h);
+ const wet=Math.max(0,Math.min(1,inkLevel));gr=g.createRadialGradient(Z.tang.x+Z.tang.w*.3,H*.5,2,Z.tang.x+Z.tang.w*.3,H*.5,Z.tang.w*.6);gr.addColorStop(0,`rgba(5,4,4,${.55})`);gr.addColorStop(1,'rgba(5,4,4,0)');g.fillStyle=gr;g.fillRect(Z.tang.x,Z.tang.y,Z.tang.w,Z.tang.h);
  // 墨池
  const P=Z.pool;g.save();g.beginPath();g.ellipse(P.cx,P.cy,P.rx,P.ry,0,0,7);g.clip();
  gr=g.createRadialGradient(P.cx,P.cy+P.ry*.3,1,P.cx,P.cy,P.rx);gr.addColorStop(0,'#050404');gr.addColorStop(1,'#141215');g.fillStyle=gr;g.fillRect(P.cx-P.rx,P.cy-P.ry,P.rx*2,P.ry*2);
@@ -727,7 +708,7 @@ function drawYan(){const c=YAN.el;if(!c)return;const g=YAN.g,w=c.width,h=c.heigh
  g.restore();g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=2;g.beginPath();g.ellipse(P.cx,P.cy,P.rx,P.ry,0,0,7);g.stroke();
  g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=1;g.beginPath();g.ellipse(P.cx,P.cy+1.5,P.rx+1.5,P.ry+1.5,0,.1,Math.PI-.1);g.stroke();
  // 筆上墨量（硯側刻度）
- g.fillStyle='rgba(255,255,255,.12)';g.fillRect(W-9,H*.45,4,H*.45);g.fillStyle='#e8c58a';const lv=Math.max(0,Math.min(1,inkLevel));g.fillRect(W-9,H*.45+H*.45*(1-lv),4,H*.45*lv);
+ g.fillStyle='rgba(255,255,255,.12)';g.fillRect(W-10,H*.15,4,H*.7);g.fillStyle='#d8b878';const lv=Math.max(0,Math.min(1,inkLevel));g.fillRect(W-10,H*.15+H*.7*(1-lv),4,H*.7*lv);
  if(YAN.rip.length){cancelAnimationFrame(YAN.anim);YAN.anim=requestAnimationFrame(drawYan)}}
 function inPool(x,y){const P=yanZones().pool;return((x-P.cx)/P.rx)**2+((y-P.cy)/P.ry)**2<=1}
 function inTang(x,y){const T=yanZones().tang;return x>=T.x&&x<=T.x+T.w&&y>=T.y&&y<=T.y+T.h}
@@ -748,7 +729,7 @@ function yanInit(){const c=$('yan');YAN.el=c;YAN.g=c.getContext('2d');
  const up=e=>{if(!YAN.down)return;const z=YAN.down.zone;YAN.down=null;inkUI();drawYan();yanPen(e,false);if(z!=='edge')toast((z==='pool'?'蘸墨':'掭筆')+' '+Math.round(inkLevel*100)+'%')};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('pointerleave',()=>{if(!YAN.down){B3.pen.vis=false;b3Req()}});c.addEventListener('contextmenu',e=>e.preventDefault())}
 // ---- 筆位校正精靈 ----
-function runCalib(){closeSheet();const ov=$('calov'),msg=$('calmsg'),tg=$('caltg');ov.classList.add('show');const off=boxOff();
+function runCalib(){closeSheet();const ov=$('calov'),msg=$('calmsg'),tg=$('caltg');ov.classList.add('show');const off={x:box.offsetLeft,y:box.offsetTop};
  const pts=[[.22,.22],[.78,.5],[.35,.8]];let step=0,offs=[],lights=[],pmax=0,hov=[],hoverTimer=0,holding=false;const res={};
  const place=(fx,fy)=>{tg.style.display='block';tg.style.left=(off.x+fx*S)+'px';tg.style.top=(off.y+fy*S)+'px'};
  const tgXY=()=>{const r=tg.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
@@ -939,14 +920,19 @@ function frPopShow(){if(frPopHide())return;frFing();if(!FR.busy)$('frMsg').class
 // ---- LOGO：點一下開選單，長按隱藏成純紙；隱藏後輕點原位置仍會開選單、長按叫回 LOGO（從那裡起筆寫字不受影響） ----
 const FR_LP=550,frTip=()=>{if(!FR.tp||!FR.on||FR.busy)return;FR.tp=false;if(FR.pure)frMsg('點紙的左上角可開啟選單',2200);else if(!FR.set.seen)frMsg('點紙左上角的 ProArt 開啟選單，長按可隱藏',4000)},frNote=(t,ms)=>{if(!FR.pure)frMsg(t,ms)};   // frNote：純紙畫面時不打擾
 function frPure(on,quiet){$('free').classList.toggle('pure',on);FR.pure=on;$('frLogo').classList.remove('prs');$('frPureB').textContent=on?'顯示 LOGO':'全螢幕・只看紙';if(FR.set.pure!==on){FR.set.pure=on;frSaveSet()}if(on&&!quiet){frPopHide();frMsg('點紙的左上角可開啟選單',2200)}}
-function frLogoInit(){const b=$('frLogo');let q=0,long=false;const off=()=>{clearTimeout(q);q=0;b.classList.remove('prs')};b.addEventListener('contextmenu',e=>e.preventDefault());
- b.addEventListener('pointerdown',e=>{long=false;clearTimeout(q);if(e.button>0)return;b.classList.add('prs');q=setTimeout(()=>{q=0;long=true;frPure(true)},FR_LP)});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,off);
+function frLogoInit(){const b=$('frLogo');let q=0,long=false,lx=0,ly=0;const off=()=>{clearTimeout(q);q=0;b.classList.remove('prs')};b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('pointermove',e=>{if(q&&Math.hypot(e.clientX-lx,e.clientY-ly)>18)off()});b.addEventListener('pointerdown',e=>{long=false;lx=e.clientX;ly=e.clientY;clearTimeout(q);if(e.button>0)return;b.classList.add('prs');q=setTimeout(()=>{q=0;long=true;frPure(true)},FR_LP)});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,off);
  b.onclick=e=>{if(long&&e.detail){long=false;return}frPopShow()}}
-// 純紙時的原 LOGO 位置：輕點＝開選單，按住＝叫回 LOGO，一移動就是寫字；連續書寫中的點仍是筆畫
-function frHold(e,k){if(k===0){clearTimeout(FR.lt);FR.lh=null;if(!FR.pure)return;const r=$('frLogo').getBoundingClientRect(),x=e.clientX,y=e.clientY;if(x>r.right||y>r.bottom||x<r.left-8||y<r.top-8)return;FR.lh=[e.pointerId,x,y,!$('free').classList.contains('wr')];FR.lt=setTimeout(()=>{FR.lh=null;if(cur&&e.pointerId===FR.pid)frDrop();frT.max=9;clearTimeout(FR.wt);$('free').classList.remove('wr');frPure(false)},700);return}
- const h=FR.lh;if(!h||h[0]!==e.pointerId)return;const mv=Math.hypot(e.clientX-h[1],e.clientY-h[2])>9;if(k===1&&!mv)return;clearTimeout(FR.lt);FR.lh=null;if(k===2&&!mv&&h[3]&&e.type==='pointerup'){if(cur&&e.pointerId===FR.pid)frDrop();clearTimeout(FR.wt);$('free').classList.remove('wr');frPopShow()}}
+// LOGO 位置的按壓（LOGO 已隱藏，或剛寫完、LOGO 暫不接收點按時）：輕點＝開選單，按住＝隱藏／叫回，移動就是寫字。
+// 按住期間不動墨跡，放開時才決定；筆的小點（>5px）算筆畫；純紙連續書寫中的點也是筆畫
+function frHold(e,k){const h=FR.lh,tc=e.pointerType==='touch';
+ if(k===0){if(tc&&(cur||h&&h.pt!=='touch'))return;clearTimeout(FR.lt);FR.lh=null;if(e.button>0)return;const r=$('frLogo').getBoundingClientRect(),x=e.clientX,y=e.clientY;if(x>r.right||y>r.bottom||x<r.left-8||y<r.top-8)return;
+  const n=FR.lh={id:e.pointerId,pt:e.pointerType,x,y,far:0,pure:!!FR.pure,tap:!FR.pure||!$('free').classList.contains('wr'),on:false};FR.lt=setTimeout(()=>{n.on=true;frT.max=9;frPure(!n.pure)},n.pure?700:FR_LP);return}
+ if(!h||h.id!==e.pointerId)return;h.far=Math.max(h.far,Math.hypot(e.clientX-h.x,e.clientY-h.y));const mv=h.far>9;if(k===1&&!mv)return;clearTimeout(FR.lt);FR.lh=null;
+ if(mv){if(h.on)frPure(h.pure,true);return}
+ if(!h.on&&(!h.tap||e.type!=='pointerup'||!tc&&h.far>5))return;if(cur&&e.pointerId===FR.pid)frDrop();clearTimeout(FR.wt);$('free').classList.remove('wr');if(!h.on)frPopShow()}
 // 丟棄尚未完成的一筆（手掌先碰到、或其實是兩指手勢）
-function frDrop(){FR.pg.restore(FR.pg.snap);FR.pg.snap=new Map();cur=sim=SMO=null;frBar();frReq()}
+function frDrop(){FR.pg.restore(FR.pg.snap);FR.pg.snap=new Map();cur=sim=SMO=null;if(FR.hp){clearTimeout(FR.ht);FR.ht=setTimeout(()=>{if(!cur&&FR.on){FR.hp=false;frHdrShow()}},4000)}frBar();frReq()}
 function frBar(){clearTimeout(FR.wt);FR.wt=setTimeout(()=>{if(!cur)$('free').classList.remove('wr')},600)}   // 連續書寫時 LOGO 不接收點按，筆畫可以直接寫過去
 function frDown(e){const tc=e.pointerType==='touch',open=frPopHide();if(!open)frHold(e,0);if(!tc)FR.lastPen=e.timeStamp;if(tc)frTouch(e,0);
  if(tc&&penOnly)return;if(open){if(!tc)e.preventDefault();return}if(e.button===2||e.button===5){frUndo();return}e.preventDefault();if(e.button>0)return;
@@ -1025,7 +1011,7 @@ async function frOpen(){if(FR.on||cur)return;closeSheet();$('free').classList.ad
  $('frFs').hidden=navigator.standalone===true;frUI();frFing();
  if(!FR.loaded){if(FR.ld)return;FR.ld=true;frDB.lock();const o=await frDB.load();if(o&&o.s.length){FR.strokes=o.s;FR.ar=o.ar}FR.loaded=true;if(!FR.on)return}
  inkLevel=P().load;frLayout();frGyro(false);frGyL();frHdrOn();FR.tp=true;frTip();frDB.tell()}
-function frClose(){if(!FR.on)return;frEnd(performance.now());FR.on=false;frTok++;if(FR.busy){FR.busy=0;FR.pg=null}inkLevel=FR.ink0;saveInk();TG={el:ink,g:ix,U:()=>ink.width,k:()=>dpr};$('stage').insertBefore($('b3d'),$('ang'));B3.pen.vis=false;frPopHide();clearTimeout(FR.wt);clearTimeout(FR.ht);FR.hp=false;$('frMsg').classList.remove('show');clearTimeout(FR.lt);$('free').classList.remove('show','wr');frBg(false);$('openFree').focus({preventScroll:true});
+function frClose(){if(!FR.on)return;frEnd(performance.now());FR.on=false;frTok++;if(FR.busy){FR.busy=0;FR.pg=null}inkLevel=FR.ink0;saveInk();TG={el:ink,g:ix,U:()=>ink.width,k:()=>dpr};$('app').append($('b3d'));B3.pen.vis=false;frPopHide();clearTimeout(FR.wt);clearTimeout(FR.ht);FR.hp=false;$('frMsg').classList.remove('show');clearTimeout(FR.lt);$('free').classList.remove('show','wr');frBg(false);$('openFree').focus({preventScroll:true});
  if(!FR.fs0)frFull(false);if(FR.gl0){removeEventListener('deviceorientation',frOri);FR.gl0=FR.gy=false;FR.L.b0=null}resize();b3Req()}
 function frFing(){const b=$('frFing');b.classList.toggle('on',!penOnly);b.setAttribute('aria-pressed',!penOnly);b.textContent=penOnly?'手指可寫：關':'手指可寫：開'}
 // ---- HDR：WebGL 畫好的畫面交給 WebGPU 疊加層，把金屬高光推到超過螢幕白（Chrome 129+、Safari 26+；不支援就維持一般金屬反光） ----
@@ -1052,7 +1038,9 @@ function frHdrShow(){$('frHdr').classList.toggle('on',!!FR.hdr&&!FR.hp);$('frHdr
  $('frHdrT').textContent=FR.hdr?'HDR 已啟用：金色高光會亮過螢幕的白色。把螢幕亮度調到中間左右，效果最明顯。':FR.set.hdr===false?'HDR 已關閉，以一般亮度呈現金屬反光。':'這個瀏覽器或螢幕目前不提供網頁 HDR，以一般亮度呈現金屬反光。';if(FR.on&&FR.pg)frPaint(true)}
 let frHB=false;async function frHdrOn(){if(frHB||!FR.on)return;frHB=true;if(FR.set.hdr===false||!hdrQ.matches){if(FR.hdr){FR.hdr.destroy();FR.hdr=null}}else if(!FR.hdr)FR.hdr=await mkHdr();frHB=false;frHdrShow()}
 if(hdrQ.addEventListener)hdrQ.addEventListener('change',frHdrOn);
-function frInit(){FR.el=$('frPage');const el=FR.el;$('openFree').onclick=frOpen;$('frExit').onclick=frClose;el.addEventListener('pointerdown',frDown);el.addEventListener('pointermove',frMove);el.addEventListener('pointerup',frUp2);el.addEventListener('pointercancel',frUp2);el.addEventListener('lostpointercapture',e=>{if(cur&&FR.on&&e.pointerId===FR.pid)frEnd(e.timeStamp)});document.addEventListener('visibilitychange',()=>{if(FR.on&&document.hidden)frEnd(performance.now())});$('frStage').addEventListener('pointerdown',e=>{if(e.target===e.currentTarget&&!frPopHide()&&FR.pure)frPopShow()});
+function frInit(){FR.el=$('frPage');const el=FR.el;$('openFree').onclick=frOpen;$('frExit').onclick=frClose;el.addEventListener('pointerdown',frDown);el.addEventListener('pointermove',frMove);el.addEventListener('pointerup',frUp2);el.addEventListener('pointercancel',frUp2);el.addEventListener('lostpointercapture',e=>{if(cur&&FR.on&&e.pointerId===FR.pid)frEnd(e.timeStamp)});document.addEventListener('visibilitychange',()=>{if(!FR.on||!document.hidden)return;if(FR.lh){clearTimeout(FR.lt);if(cur&&FR.lh.id===FR.pid)frDrop();FR.lh=null}frEnd(performance.now())});let sq=null;const fs=$('frStage');fs.addEventListener('pointerdown',e=>{sq=null;if(e.target===fs&&!frPopHide()&&FR.pure&&!cur&&!$('free').classList.contains('wr'))sq={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}});
+ fs.addEventListener('pointerup',e=>{const q=sq;if(!q||q.id!==e.pointerId)return;sq=null;if(!cur&&e.timeStamp-q.t<350&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<=9)frPopShow()});fs.addEventListener('pointercancel',()=>sq=null);   // 紙外空白處的輕點也能開選單，手掌靠著不算
+
  el.addEventListener('pointerleave',()=>{if(!cur){B3.pen.vis=false;b3Req()}});el.addEventListener('contextmenu',e=>e.preventDefault());for(const t of['touchstart','touchmove'])$('frStage').addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
  frLogoInit();$('frPureB').onclick=()=>{if(FR.pure){frPure(false);frPopHide()}else{if(!IS_IOS&&!fsEl())frFull(true);frPure(true)}};$('frFing').onclick=()=>{$('penOnly').click();frFing()};$('frUndo').onclick=()=>{frUndo()};$('frClear').onclick=frClear;$('frSave').onclick=frSave;$('frGyro').onclick=()=>frGyro(true);
  $('frFs').onclick=()=>{if(IS_IOS){frMsg('用 Safari「分享 → 加入主畫面」開啟，就沒有網址列',3200);return}if(fsEl()){frFull(false);return}if(!frFull(true))frMsg('此瀏覽器不支援全螢幕')};$('frHdrB').onclick=()=>{FR.set.hdr=FR.hdr?false:true;frSaveSet();frHdrOn()};
@@ -1155,8 +1143,8 @@ $('hrfile').onchange=async e=>{let st=parseInt(prompt('這頁第一個字（右�
 SLIMG.onload=()=>{drawBg();drawRef()};
 $('prev').onclick=()=>go(idx-1);$('next').onclick=()=>go(idx+1);
 $('grid').onchange=drawBg;$('op').oninput=drawBg;
-$('mode').onclick=e=>{tmode={fill:'outline',outline:'none',none:'fill'}[tmode];tracing=tmode!=='none';e.currentTarget.classList.toggle('on',tracing);e.currentTarget.textContent={fill:'描紅',outline:'輪廓',none:'對臨'}[tmode];drawBg()};
-$('guide').onclick=e=>{const on=$('gpanel').classList.toggle('show');e.currentTarget.classList.toggle('on',on);resize();renderGuide()};
+$('mode').onclick=e=>{tmode={fill:'outline',outline:'none',none:'fill'}[tmode];tracing=tmode!=='none';e.currentTarget.classList.toggle('on',tracing);e.currentTarget.lastElementChild.textContent={fill:'描紅',outline:'輪廓',none:'對臨'}[tmode];drawBg()};
+$('guide').onclick=e=>{const on=$('gpanel').classList.toggle('show');$('app').classList.toggle('gd',on);e.currentTarget.classList.toggle('on',on);resize();renderGuide()};
 $('gpanel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('penOnly').onclick=e=>{penOnly=!penOnly;e.currentTarget.classList.toggle('on',penOnly);e.currentTarget.textContent=penOnly?'僅 '+PEN:'手指可畫'};
 $('undo').onclick=undo;$('clear').onclick=()=>{strokes=[];redraw();store();strip();if($('reload').value==='char')dip()};
@@ -1179,7 +1167,8 @@ $('penPre').onclick=()=>{for(const k in PRE)setCfg(k,PRE[k]);smPreview();penStat
 smPreview();inkUI();yanInit();ptInit();exInit();frInit();penLabels();$('penCal').onclick=runCalib;if(CAL.pmax<1||CAL.dx||CAL.dy)$('calStat').textContent=`已校正：筆尖偏移 ${(+CAL.dx).toFixed(1)}, ${(+CAL.dy).toFixed(1)} px・懸浮 ${CAL.hover===false?'未偵測到':CAL.hover?'可用':'未測'}`;resize();if(!b3Init()){const s=$('tiltStat');if(s)s.textContent+='（此裝置不支援 WebGL，3D 筆停用）'}
 $('lineOn').onclick=e=>{const on=e.currentTarget.classList.toggle('on');e.currentTarget.textContent='線圖疊合：'+(on?'開':'關');drawBg()};
 const sheet=$('sheet'),scrim=$('scrim');
-function openSheet(){sheet.classList.add('show');scrim.classList.add('show')}
+$('hubNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('hubNav').children){const on=x===b;x.classList.toggle('on',on);on?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')}document.querySelectorAll('.hubS').forEach(x=>x.classList.toggle('on',x.dataset.t===b.dataset.t));$('hubBody').scrollTop=0;smPreview()});
+function openSheet(){sheet.classList.add('show');scrim.classList.add('show');smPreview()}
 function closeSheet(){sheet.classList.remove('show');scrim.classList.remove('show');$('adj').classList.contains('show')||0}
 $('openSheet').onclick=openSheet;$('sheetClose').onclick=closeSheet;scrim.onclick=closeSheet;
 sheet.querySelectorAll('input[type=range]').forEach(r=>{const o=r.nextElementSibling;r.addEventListener('input',()=>{o.value=r.value})});
