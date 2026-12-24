@@ -122,11 +122,15 @@ input[type=range]{width:100%;height:32px;accent-color:var(--red)}
  <div class="row"><button id="lineOn" type="button" class="on">線圖疊合：開</button><span id="alnInfo" style="font-size:13px;opacity:.75;align-self:center"></span></div>
  <label>濃淡<input id="op" type="range" min="0" max="60" value="22"><output>22</output></label>
  <h3>筆</h3>
+ <div class="row"><button id="penPre" type="button">套用 S Pen 建議值</button><button id="penFit" type="button">依我的筆壓微調</button></div>
+ <p id="penStat" style="font-size:12px;opacity:.75;margin:2px 0 6px"></p>
  <div class="row"><select id="brush" aria-label="筆毫"><option value="jian">兼毫（剛柔適中）</option><option value="lang">狼毫（硬挺・鋒利）</option><option value="yang">羊毫（柔軟・豐潤）</option></select><select id="paper" aria-label="紙張"><option value="xuan">宣紙（微暈染）</option><option value="maobian">毛邊紙（紙紋飛白）</option><option value="plain">平滑（無紙紋）</option></select></div>
  <h3>握筆・傾斜・3D 筆</h3>
  <p id="tiltStat" style="font-size:12px;opacity:.75;margin:0 0 6px">傾斜感應：尚未偵測到（目前用下方設定的虛擬握筆角度）</p>
  <div class="row"><select id="grip" aria-label="握筆角度"><option value="90">中鋒（筆桿垂直 90°）</option><option value="75">微斜（75°）</option><option value="60">斜握（60°）</option><option value="45">側鋒（45°）</option></select><select id="hand" aria-label="慣用手"><option value="r">右手</option><option value="l">左手</option></select></div>
  <div class="row"><select id="b3mode" aria-label="3D 毛筆"><option value="both">3D 筆：懸浮＋書寫時顯示</option><option value="hover">3D 筆：只在懸浮時顯示</option><option value="off">3D 筆：關閉</option></select></div>
+ <label>側鋒<input id="side" type="range" min="0" max="100" value="70"><output>70</output></label>
+ <p style="font-size:12px;opacity:.65;margin:2px 0 6px">側鋒：筆桿壓低到 45° 以下時，筆畫變寬的程度；一般握筆角度不受影響。設 0 則永遠是中鋒。</p>
  <label>懸浮高<input id="hovH" type="range" min="0" max="40" value="12"><output>12</output></label>
  <div class="row"><button id="penCal" type="button">校正筆位置（筆尖・壓力・懸浮）</button></div>
  <p id="calStat" style="font-size:12px;opacity:.75;margin:2px 0 6px">尚未校正</p>
@@ -339,12 +343,34 @@ function feed(st,g,pts,state){for(const q of pts){const dt=state.t==null?16:Math
 // ---- 平滑強度預覽 ----
 function smPreview(){const c=$('smPrev');if(!c)return;const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1,W=Math.max(60,Math.round((r.width||300)*d)),H=Math.max(30,Math.round((r.height||64)*d));c.width=W;c.height=H;
  const g=c.getContext('2d');g.fillStyle='#f3ead6';g.fillRect(0,0,W,H);const v=+$('smooth').value,lv=v/100,N=34,rg=rng(3),R=[];
- for(let i=0;i<=N;i++){const t=i/N,x=(.06+.88*t)*W+(i%3?0:(rg()-.5)*H*.06),y=(.5+.26*Math.sin(t*Math.PI*2.4))*H+(rg()-.5)*H*.2*(i%2?1:.3);R.push([x/W,y/W,.4+.35*Math.sin(t*Math.PI),i*22,0,0])}
+ for(let i=0;i<=N;i++){const t=i/N,x=(.06+.88*t)*W+(i%3?0:(rg()-.5)*H*.06),y=(.5+.26*Math.sin(t*Math.PI*2.4))*H+(rg()-.5)*H*.2*(i%2?1:.3);R.push([x/W,y/W,(.4+.35*Math.sin(t*Math.PI))*PRK,i*22,0,0])}
  runStroke(g,{v:2,c:Object.assign(P(),{size:H*.16/((W/600)*1.56),paper:'plain'}),seed:5,ink0:.9,r:R,smS:lv},undefined,W);
  g.fillStyle='rgba(220,60,50,.9)';for(const q of R){g.beginPath();g.arc(q[0]*W,q[1]*W,1.2*d,0,7);g.fill()}
  $('smDesc').textContent=v===0?'0：不平滑，直接用原始取樣點（紅點）連線，轉彎會有折角。':v<=25?`${v}：只做曲線插值，忠實保留手部細微變化。`:v<=60?`${v}：曲線插值＋輕度去抖，兼顧流暢與筆意。`:`${v}：強力去抖，線條最圓順，但細小頓挫也會被抹平、略有跟手延遲。`}
 
 const P=()=>({size:+$('size').value,pr:$('pr').value/100,gam:+$('gam').value/100,brush:$('brush').value,load:+$('load').value/100,paper:$('paper').value,tip:+$('tip').value/100,thick:+$('thick').value/100,cons:+$('cons').value/100,wet:+$('wet').value/100,tail:+$('tail').value/100});
+// ---- 各裝置筆的預設值 ----
+// 目標：一般力道≈字帖常見筆寬（格寬 600 時約 32），輕約 12–17、重約 48–52
+// Apple Pencil 在 Safari 的壓力＝force/最大值，一般寫字只有約 .24；S Pen 為線性滿刻度，一般約 .35（估計值，可用「依我的筆壓微調」修正）
+const PRE=IS_IPAD?{size:30,pr:90,gam:62,tip:8,thick:115,tail:100,smooth:70,side:70}:{size:30,pr:85,gam:85,tip:8,thick:115,tail:100,smooth:45,side:70};
+const PRK=IS_IPAD?.6:.8;   // 範例筆畫的壓力換算成此裝置的一般力道
+function setCfg(k,v,save){const e=$(k);if(!e)return;e.value=v;const o=e.nextElementSibling;if(o&&o.tagName==='OUTPUT')o.value=v;try{save?localStorage.setItem('lt_cfg_'+k,v):localStorage.removeItem('lt_cfg_'+k)}catch(_){}}
+function penStat(){const e=$('penStat');if(!e)return;const L={size:'筆徑',pr:'壓感',gam:'力道',tip:'筆鋒',thick:'粗細',tail:'出鋒',smooth:'平滑',side:'側鋒'},d=Object.keys(PRE).filter(k=>+$(k).value!==PRE[k]).map(k=>L[k]),m=psMed();
+ e.textContent=(d.length?`已自訂：${d.join('、')}`:`目前使用 ${PEN} 建議值`)+(PST.nop?'・這支筆沒有壓感，改用書寫速度模擬輕重':m?`・你的平均筆壓 ${m.toFixed(2)}`:'・多寫幾個字後，可依你的筆壓微調')}
+// 筆壓統計：只記實際書寫的取樣（校正後 0..1，分 50 格）
+const PST={h:new Array(50).fill(0),n:0,nop:false,v:null,c:0,sp:0};try{const o=JSON.parse(localStorage.getItem('lt_pst')||'null');if(o&&o.h&&o.h.length===50){PST.h=o.h;PST.nop=!!o.nop;PST.n=o.h.reduce((a,b)=>a+b,0)}}catch(_){}
+function psSave(){try{localStorage.setItem('lt_pst',JSON.stringify({h:PST.h,nop:PST.nop}))}catch(_){}}
+function psReset(){PST.h.fill(0);PST.n=0;psSave()}
+function psMed(){if(PST.n<400)return 0;let a=0;for(let i=0;i<50;i++){const b=a+PST.h[i];if(b>=PST.n/2)return(i+(PST.n/2-a)/PST.h[i])/50;a=b}return 0}
+function psAdd(p){if(PST.n>8000){PST.n=0;PST.h=PST.h.map(v=>(v>>1));for(const v of PST.h)PST.n+=v}PST.h[Math.min(49,p*50|0)]++;PST.n++}
+function penFit(){const m=psMed();if(PST.nop){toast('這支筆沒有壓感');return}if(!m){toast('請先多寫幾個字');return}const pr=+$('pr').value/100,x=Math.max(.05,Math.min(.9,(.45-(1-pr)*.55)/Math.max(.05,pr)));
+ setCfg('gam',Math.max(40,Math.min(250,Math.round(100*Math.log(x)/Math.log(Math.max(.03,Math.min(.95,m)))))),true);penStat();toast('力道已調為 '+$('gam').value)}
+// 沒有壓力資訊時，反推出能得到指定下壓量 t 的壓力值（不受力道曲線影響）
+function flatP(t,c){return c.pr>0?Math.pow(Math.max(.01,Math.min(1,(t-(1-c.pr)*.55)/c.pr)),1/c.gam):.5}
+// 偵測無壓感的筆：接觸中壓力始終同一個值（0／.5／1）；之後改以速度模擬：慢則重、快則輕
+function penP(e,c,q,W){const raw=e.pressure||0;if(raw===PST.v)PST.c++;else{if(PST.v&&raw){PST.varied=true;if(PST.nop){PST.nop=false;psSave()}}PST.v=raw;PST.c=1}if(!PST.nop&&(raw===0?PST.c===12:PST.c===24&&!PST.varied&&(raw===.5||raw===1))){PST.nop=true;psSave()}
+ if(!PST.nop)return raw===0?0:Math.max(.01,calP(raw));
+ const o=PST.o,dt=o?Math.max(1,e.timeStamp-o.t):8,v=o?Math.hypot(q.x-o.x,q.y-o.y)/W*600/dt:0;PST.o={x:q.x,y:q.y,t:e.timeStamp};const tg=.2+.36/(1+v*1.6);PST.sp=o?PST.sp+(tg-PST.sp)*(1-Math.exp(-dt/45)):.2;return flatP(PST.sp,c)}
 const CD={tip:.08,thick:1.15,cons:1,wet:.6,tail:1};
 function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 let inkLevel=+(localStorage.getItem('lt_inkL')||1);
@@ -446,14 +472,14 @@ function sweep(st,g,x,y,hw,D,ms,wetk,dr,force,full){const o=st.q;st.ms+=ms;hw=Ma
  st.ms=0;st.q={x,y,hw,D}}
 // 筆鋒微向左上（執筆自然斜勢）→ 起筆、轉折見方
 function lean(D,k){const X=D.x-.62*k,Y=D.y-.78*k,l=Math.hypot(X,Y);return l>.2?{x:X/l,y:Y/l}:D}
-function simStep(st,g,x,y,p,dt,tilt,az){const{b,c,u}=st,size=c.size*u*1.7,p0=Math.max(0,Math.min(1,p));
+function simStep(st,g,x,y,p,dt,tilt,az){const{b,c,u}=st,size=c.size*u*1.7,p0=Math.max(0,Math.min(1,p)),pf=Math.pow(p0,c.gam);   // pf：經力道曲線的力度，提筆判斷才不受各家筆的壓力刻度影響
  let pp=c.pr>0?(1-c.pr)*.55+c.pr*Math.pow(p0,c.gam):.55;st.tl=Math.min(1,Math.max(0,tilt||0)*1.7);if(!st.e1){st.e1=.66;st.e2=1.4*Math.sqrt(b.cap);st.es=st.e2}
- if(!st.H){st.H={x,y};st.S={x,y};st.pp=pp;st.fp=p0}
- if(!st.D){const ddx=x-st.S.x,ddy=y-st.S.y,dd=Math.hypot(ddx,ddy);st.pp=Math.max(st.pp,pp);st.fp=Math.max(st.fp,p0);
+ if(!st.H){st.H={x,y};st.S={x,y};st.pp=pp;st.fp=pf}
+ if(!st.D){const ddx=x-st.S.x,ddy=y-st.S.y,dd=Math.hypot(ddx,ddy);st.pp=Math.max(st.pp,pp);st.fp=Math.max(st.fp,pf);
   if(dd<Math.max(2*u,size*.12)){st.vel=0;st.wait+=Math.min(dt,400);return 1}
   st.D={x:-ddx/dd,y:-ddy/dd};st.H={x:st.S.x,y:st.S.y};st.ms=1200*Math.log(1+st.wait/1200)}
  const dx=x-st.H.x,dy=y-st.H.y,d=Math.hypot(dx,dy),v=(st.lx==null?d:Math.hypot(x-st.lx,y-st.ly))/u/Math.max(.5,dt),kt=Math.min(4,Math.max(.03,dt/16));st.vel+=(v-st.vel)*(1-Math.pow(.75,kt));st.lx=x;st.ly=y;
- const sm=1-Math.pow(1-Math.min(.95,.5+st.vel*.25),kt),Hx=st.H.x+dx*sm,Hy=st.H.y+dy*sm;st.pp+=(pp-st.pp)*(1-Math.pow(.6,kt));st.fp+=(p0-st.fp)*(1-Math.pow(.6,kt));pp=st.pp;
+ const sm=1-Math.pow(1-Math.min(.95,.5+st.vel*.25),kt),Hx=st.H.x+dx*sm,Hy=st.H.y+dy*sm;st.pp+=(pp-st.pp)*(1-Math.pow(.6,kt));st.fp+=(pf-st.fp)*(1-Math.pow(.6,kt));pp=st.pp;
  let hw=size/2*(c.tip+(1-c.tip)*pp)*b.spread*c.thick/(1+st.vel*.12*b.stiff),L=size*(.18+1.05*pp)*b.cap;
  if(tilt>0){hw*=1+tilt*1.2;L*=1+tilt*.4}
  if(d>.3*u){const tx=-dx/d,ty=-dy/d,k=Math.min(1,d/(L*.6+1e-3))*(1-b.lag*.75);let nx=st.D.x+(tx-st.D.x)*k,ny=st.D.y+(ty-st.D.y)*k;const nl=Math.hypot(nx,ny)||1;st.D={x:nx/nl,y:ny/nl};st.tn=(st.tn||0)*.8+.2*(st.B?1-(tx*st.B.x+ty*st.B.y):0);
@@ -489,21 +515,21 @@ let sim=null,t0=0,lastRaw=null,SMO=null,SMS={t:null};
 function _unusedTilt(e){if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<1.45)return Math.min(1,(1.45-e.altitudeAngle)/1.0);
  const tx=e.tiltX||0,ty=e.tiltY||0,t=Math.hypot(tx,ty);return t>8?Math.min(1,(t-8)/50):0}
 function add(e){const r=ink.getBoundingClientRect(),W=ink.width,x=(e.clientX-r.left+CAL.dx)*dpr,y=(e.clientY-r.top+CAL.dy)*dpr;
- let p=e.pointerType==='pen'?(e.pressure||0):e.pointerType==='touch'&&e.pressure>0&&e.pressure!==1?e.pressure:.5;
- if(e.pointerType==='pen'&&p===0)return;if(e.pointerType==='pen')p=Math.max(.01,calP(p));
+ const pen=e.pointerType==='pen',p=pen?penP(e,cur.c,{x,y},W):e.pointerType==='touch'&&e.pressure>0&&e.pressure!==1&&e.pressure!==.5?e.pressure:flatP(.5,cur.c);
+ if(pen&&p===0)return;if(pen&&!PST.nop&&cur.r.length>3)psAdd(p);
  const t=e.timeStamp-t0;if(lastRaw&&Math.hypot(x-lastRaw[0],y-lastRaw[1])<.6*dpr&&Math.abs(p-lastRaw[2])<.03)return;
- const tf=tiltInfo(e),ti=tiltAmt(tf.alt),q=[+(x/W).toFixed(5),+(y/W).toFixed(5),+p.toFixed(3),Math.round(t),+ti.toFixed(2),+tf.az.toFixed(3)],dt=lastRaw?q[3]-lastRaw[3]:16;cur.r.push(q);
+ const tf=tiltInfo(e),ti=tiltAmt(tf.alt,tf.real),q=[+(x/W).toFixed(5),+(y/W).toFixed(5),+p.toFixed(3),Math.round(t),+ti.toFixed(2),+tf.az.toFixed(3)],dt=lastRaw?q[3]-lastRaw[3]:16;cur.r.push(q);
  lastRaw=[x,y,p,q[3]];if(SMO)feed(sim,ix,SMO.push([q[0]*W,q[1]*W,q[2],q[3],q[4],q[5]]),SMS);else simStep(sim,ix,q[0]*W,q[1]*W,q[2],dt,q[4],q[5])}
 ink.addEventListener('pointerdown',e=>{
  if(penOnly&&e.pointerType!=='pen'&&e.pointerType!=='mouse')return;
  if(e.button===2||e.button===5){undo();return}           // S Pen 側鍵 = 復原
  e.preventDefault();ink.setPointerCapture(e.pointerId);const c=P();if($('reload').value==='stroke')inkLevel=c.load;
- const lv=Math.round(+($('smooth')?$('smooth').value:35))/100;cur={v:2,c,seed:(Math.random()*1e9)|0,ink0:+inkLevel.toFixed(3),r:[],smS:lv};sim=newSim(c,cur.seed,cur.ink0);SMO=lv>0?mkSmooth(Math.max(1,sim.u*1.1),lv):null;SMS={t:null};t0=e.timeStamp;lastRaw=null;snap();add(e);b3Pointer(e,true)});
+ const lv=Math.round(+($('smooth')?$('smooth').value:35))/100;cur={v:2,c,seed:(Math.random()*1e9)|0,ink0:+inkLevel.toFixed(3),r:[],smS:lv};sim=newSim(c,cur.seed,cur.ink0);SMO=lv>0?mkSmooth(Math.max(1,sim.u*1.1),lv):null;SMS={t:null};t0=e.timeStamp;lastRaw=null;PST.o=null;snap();add(e);b3Pointer(e,true)});
 ink.addEventListener('pointermove',e=>{if(!cur){if(e.pointerType==='pen'||e.pointerType==='mouse')b3Pointer(e,false);return}e.preventDefault();
  const list=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const c of(list.length?list:[e]))add(c);b3Pointer(e,true)});
 ink.addEventListener('pointerleave',e=>{if(cur)return;B3.pen.vis=false;b3Req()});ink.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')b3Pointer(e,false)});
 function end(){if(!cur)return;if(cur.r.length){if(SMO)feed(sim,ix,SMO.finish(),SMS);SMO=null;simTail(sim,ix);strokes.push(cur);
- let k=0;for(const q of sim.bs)k+=q.k;inkLevel=Math.max(0,k/sim.bs.length);saveInk();if(inkLevel<.06)toast('筆快乾了，請蘸墨')}
+ let k=0;for(const q of sim.bs)k+=q.k;inkLevel=Math.max(0,k/sim.bs.length);saveInk();psSave();penStat();if(inkLevel<.06)toast('筆快乾了，請蘸墨')}
  cur=null;sim=null;store();strip()}
 ink.addEventListener('pointerup',e=>{end();if(e.pointerType==='pen'||e.pointerType==='mouse')b3Pointer(e,false)});ink.addEventListener('pointercancel',end);
 ink.addEventListener('contextmenu',e=>e.preventDefault());
@@ -523,7 +549,7 @@ const STROKES=[
 function synthStroke(def){const N=Math.max(8,Math.round(def.dur/8)),r=[];for(let i=0;i<=N;i++){const t=i/N,[x,y]=def.path(t);r.push([x,y,def.pr(t),i*def.dur/N,0])}
  if(def.slow){const l=r[r.length-1];let p=l[2],tt=l[3];for(let i=0;i<7;i++){p*=.9;tt+=18;r.push([l[0]+(i%2)*.0008,l[1]+.0006*i,p,tt,0])}}return r}
 function renderSample(def,c,ink0,cell){const cv=document.createElement('canvas');cv.width=cv.height=cell;const g=cv.getContext('2d');
- runStroke(g,{v:2,c,seed:4242,ink0,r:synthStroke(def)},undefined,cell);return cv}
+ runStroke(g,{v:2,c,seed:4242,ink0,r:synthStroke(def).map(q=>[q[0],q[1],q[2]*PRK,q[3],q[4]])},undefined,cell);return cv}
 function openSamples(){closeSheet();const pn=$('samples');pn.classList.add('show');renderSamples()}
 function renderSamples(){const host=$('smpGrid'),mode=$('smpMode').value,base=P(),cell=Math.round(110*(window.devicePixelRatio||1));
  const cols=mode==='brush'?[['狼毫',{brush:'lang'},base.load],['兼毫',{brush:'jian'},base.load],['羊毫',{brush:'yang'},base.load]]
@@ -550,7 +576,7 @@ function ptRec(e){const raw=e.pressure||0,cal=e.pointerType==='pen'?calP(raw):ra
  if(raw>0){PT.hist[Math.min(19,Math.floor(cal*20))]++;PT.pmax=Math.max(PT.pmax,raw);PT.pmin=Math.min(PT.pmin,raw)}PT.rc++;
  const ti=tiltInfo(e);PT.stat=`<b>${e.pointerType}</b>・原始 <b>${raw.toFixed(3)}</b>・校正後 <b>${cal.toFixed(3)}</b>・範圍 ${PT.pmin<=PT.pmax?PT.pmin.toFixed(2)+'–'+PT.pmax.toFixed(2):'—'}<br>取樣 <b>${PT.rate}</b> Hz・tiltX ${e.tiltX||0}° tiltY ${e.tiltY||0}°・高度角 ${typeof e.altitudeAngle==='number'?(e.altitudeAngle*180/Math.PI).toFixed(0)+'°':'—'}・${ti.real?'<b>實際傾斜</b>':'虛擬握筆'}・懸浮事件 <b>${PT.hov}</b>・側鍵 ${e.buttons&2?'按下':'—'}`}
 function ptInit(){const pad=$('ptPad');
- pad.addEventListener('pointerdown',e=>{if(penOnly&&e.pointerType==='touch')return;e.preventDefault();pad.setPointerCapture(e.pointerId);const c=P();PT.sim=newSim(c,(Math.random()*1e9)|0,c.load,pad.width);PT.last=null;ptAdd(e)});
+ pad.addEventListener('pointerdown',e=>{if(penOnly&&e.pointerType==='touch')return;e.preventDefault();pad.setPointerCapture(e.pointerId);const c=P();PT.sim=newSim(c,(Math.random()*1e9)|0,c.load,pad.width);PT.last=null;PST.o=null;ptAdd(e)});
  pad.addEventListener('pointermove',e=>{if(!PT.sim){if(e.pointerType==='pen'&&e.buttons===0){PT.hov++;ptRec(e)}return}e.preventDefault();const l=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of(l.length?l:[e]))ptAdd(q)});
  const up=()=>{if(PT.sim){simTail(PT.sim,pad.getContext('2d'));PT.sim=null}};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
  $('ptClose').onclick=closePT;$('ptClear').onclick=()=>{ptPadBg()};$('ptReset').onclick=()=>{PT.hist.fill(0);PT.pmax=0;PT.pmin=1;PT.hov=0;PT.buf=[]};
@@ -559,8 +585,8 @@ function ptInit(){const pad=$('ptPad');
  $('openSmp').onclick=openSamples;$('openPT').onclick=openPT;
  addEventListener('resize',()=>{if(PT.on)ptResize()})}
 function ptAdd(e){const pad=$('ptPad'),r=pad.getBoundingClientRect(),d=pad.width/r.width,x=(e.clientX-r.left+CAL.dx)*d,y=(e.clientY-r.top+CAL.dy)*d;
- let p=e.pointerType==='pen'?calP(e.pressure||0):e.pointerType==='mouse'?.5:(e.pressure||.5);ptRec(e);if(e.pointerType==='pen'&&!e.pressure)return;
- const t=e.timeStamp,dt=PT.last?t-PT.last:16;PT.last=t;const tf=tiltInfo(e);simStep(PT.sim,pad.getContext('2d'),x,y,Math.max(.01,p),dt,tiltAmt(tf.alt),tf.az)}
+ const p=e.pointerType==='pen'?penP(e,PT.sim.c,{x,y},pad.width):flatP(.5,PT.sim.c);ptRec(e);if(e.pointerType==='pen'&&!p)return;
+ const t=e.timeStamp,dt=PT.last?t-PT.last:16;PT.last=t;const tf=tiltInfo(e);simStep(PT.sim,pad.getContext('2d'),x,y,Math.max(.01,p),dt,tiltAmt(tf.alt,tf.real),tf.az)}
 function widthAt(p,c){const pp=c.pr>0?(1-c.pr)*.55+c.pr*Math.pow(p,c.gam):.55,b=BR[c.brush]||BR.jian;return(c.tip+(1-c.tip)*pp)*b.spread*c.thick}
 function ptLoop(){if(!PT.on)return;PT.raf=requestAnimationFrame(ptLoop);const now=performance.now();if(now-PT.rt>1000){PT.rate=PT.rc;PT.rc=0;PT.rt=now}
  PT.buf=PT.buf.filter(q=>now-q.t<4000);if(PT.stat&&PT.stat!==PT.shown){$('ptStat').innerHTML=PT.stat;PT.shown=PT.stat}
@@ -665,7 +691,7 @@ function runCalib(){closeSheet();const ov=$('calov'),msg=$('calmsg'),tg=$('caltg
   else if(step===3){place(.5,.5);msg.innerHTML='<b>步驟 4 / 5・最大壓力</b><br>在準心上<b>用力按住</b>約 1 秒再放開'}
   else if(step===4){place(.5,.5);msg.innerHTML='<b>步驟 5 / 5・懸浮</b><br>把筆尖<b>懸停</b>在準心上方約 1 公分，<b>不要碰到螢幕</b>，停 2 秒';hov=[];clearTimeout(hoverTimer);hoverTimer=setTimeout(finishHover,5000)}};
  const finishHover=()=>{clearTimeout(hoverTimer);if(hov.length>8){const t=tgXY();res.hx=hov.reduce((s,q)=>s+(t.x-q.x),0)/hov.length;res.hy=hov.reduce((s,q)=>s+(t.y-q.y),0)/hov.length;res.hover=true}else{res.hx=0;res.hy=0;res.hover=false}done()};
- const done=()=>{cleanup();Object.assign(CAL,res);try{localStorage.setItem('lt_cal',JSON.stringify(CAL))}catch(_){}
+ const done=()=>{cleanup();Object.assign(CAL,res);try{localStorage.setItem('lt_cal',JSON.stringify(CAL))}catch(_){}psReset();penStat();
   const s=$('calStat');const txt=`筆尖偏移 ${CAL.dx.toFixed(1)}, ${CAL.dy.toFixed(1)} px・壓力 ${CAL.pmin.toFixed(2)}–${CAL.pmax.toFixed(2)}・懸浮 ${CAL.hover?'可用（偏移 '+CAL.hx.toFixed(1)+', '+CAL.hy.toFixed(1)+' px）':'未偵測到'}`;if(s)s.textContent=txt;toast('校正完成');msg.textContent='';};
  const down=e=>{if(e.pointerType==='touch'&&penOnly)return;e.preventDefault();const t=tgXY();
   if(step<3){offs.push({x:t.x-e.clientX,y:t.y-e.clientY});lights.push(e.pressure||0);step++;navigator.vibrate&&navigator.vibrate(10);
@@ -687,7 +713,8 @@ function tiltInfo(e){let alt=null,az=null;
  else if(e.tiltX||e.tiltY){const tx=e.tiltX*Math.PI/180,ty=e.tiltY*Math.PI/180,X=Math.tan(tx),Y=Math.tan(ty);az=Math.atan2(Y,X);alt=Math.atan(1/Math.max(1e-4,Math.hypot(X,Y)))}
  if(alt!==null&&e.pointerType==='pen'){if(!B3.tiltSeen){B3.tiltSeen=true;const s=$('tiltStat');if(s)s.textContent='傾斜感應：已偵測到（使用實際角度）'}return{alt,az,real:true}}
  const v=virtTilt();return{alt:v.alt,az:v.az,real:false}}
-function tiltAmt(alt){return Math.max(0,Math.min(1,(Math.PI/2-alt)/(Math.PI/2-.55)))}
+// 實際傾斜：自然握筆（約 45° 以上）不變粗，壓到 45°→22° 才漸成側鋒；虛擬握筆照使用者選的角度
+function tiltAmt(alt,real){if(real){const t=Math.max(0,Math.min(1,(.785-alt)/.4));return t*t*(3-2*t)*+$('side').value/100}return Math.max(0,Math.min(1,(Math.PI/2-alt)/(Math.PI/2-.55)))}
 const VS=`attribute vec3 p;attribute vec3 nrm;attribute vec3 a;uniform float W,H2,Z,sh;uniform vec3 L;varying vec3 vn;varying vec3 va;varying vec3 vp;
 void main(){vec3 w=p;if(sh>.5){w.xy-=L.xy/L.z*w.z;w.z=0.;}vp=w;vn=nrm;va=a;gl_Position=vec4(w.x/W*2.-1.,1.-w.y/H2*2.,sh>.5?.99:-w.z/Z,1.);}`;
 const FS=`precision mediump float;varying vec3 vn;varying vec3 va;varying vec3 vp;uniform vec3 L,hair;uniform float sh,wet,op;
@@ -779,8 +806,10 @@ addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx+1);if(e.key==='Arr
 addEventListener('resize',resize);
 // ===== 手機介面 =====
 $('inkm').onclick=()=>{dip();toast('蘸墨 '+Math.round(inkLevel*100)+'%')};$('dipBtn').onclick=()=>{dip();toast('蘸墨 '+Math.round(inkLevel*100)+'%')};
-['brush','paper','reload','gam','load','size','pr','grip','hand','b3mode','b3op','hovH','tip','thick','tail','wet','cons','smooth'].forEach(k=>{const el=$(k),v=localStorage.getItem('lt_cfg_'+k);if(v!==null){el.value=v;if(el.nextElementSibling&&el.nextElementSibling.tagName==='OUTPUT')el.nextElementSibling.value=v}el.addEventListener('change',()=>{try{localStorage.setItem('lt_cfg_'+k,el.value)}catch(_){}})});
-{const o=localStorage.getItem('lt_cfg_smooth');const sv=o===null?(IS_IPAD?70:35):(+o<=2?[0,35,80][+o]:+o);$('smooth').value=sv;$('smooth').nextElementSibling.value=sv;$('smooth').addEventListener('input',smPreview);}
+for(const k in PRE)$(k).value=PRE[k],$(k).nextElementSibling.value=PRE[k];
+['brush','paper','side','reload','gam','load','size','pr','grip','hand','b3mode','b3op','hovH','tip','thick','tail','wet','cons','smooth'].forEach(k=>{const el=$(k),v=localStorage.getItem('lt_cfg_'+k);if(v!==null){el.value=v;if(el.nextElementSibling&&el.nextElementSibling.tagName==='OUTPUT')el.nextElementSibling.value=v}el.addEventListener('change',()=>{try{localStorage.setItem('lt_cfg_'+k,el.value)}catch(_){}})});
+{const o=localStorage.getItem('lt_cfg_smooth');const sv=o===null?PRE.smooth:(+o<=2?[0,35,80][+o]:+o);$('smooth').value=sv;$('smooth').nextElementSibling.value=sv;$('smooth').addEventListener('input',smPreview);}
+$('penPre').onclick=()=>{for(const k in PRE)setCfg(k,PRE[k]);smPreview();penStat();toast('已套用 '+PEN+' 建議值')};$('penFit').onclick=penFit;for(const k in PRE)$(k).addEventListener('change',penStat);penStat();
 smPreview();inkUI();yanInit();ptInit();exInit();penLabels();$('penCal').onclick=runCalib;if(CAL.pmax<1||CAL.dx||CAL.dy)$('calStat').textContent=`已校正：筆尖偏移 ${(+CAL.dx).toFixed(1)}, ${(+CAL.dy).toFixed(1)} px・懸浮 ${CAL.hover===false?'未偵測到':CAL.hover?'可用':'未測'}`;resize();if(!b3Init()){const s=$('tiltStat');if(s)s.textContent+='（此裝置不支援 WebGL，3D 筆停用）'}
 $('lineOn').onclick=e=>{const on=e.currentTarget.classList.toggle('on');e.currentTarget.textContent='線圖疊合：'+(on?'開':'關');drawBg()};
 const sheet=$('sheet'),scrim=$('scrim');
