@@ -802,6 +802,8 @@ out vec4 o;
 // ---- 24K 拋光金浮雕：同一組 32 點取樣算三種尺度的法線，反射一座「暗房＋窄長柔光箱」的攝影棚 ----
 float H(vec4 t){return (t.r*65280.+t.g*255.)/2730.6;}          // 高度（單位 u）
 float Hs(vec4 t){float h=H(t);return h*1.35/(1.+h*.125);}   // 壓縮高處：筆毛稜紋與疊筆變淺，斜面保持陡
+// 金墨的厚薄與貼紙程度：TH 浮起高度、RD 斜邊寬（u）、GR 紙紋透到金面的程度、ST 筆毛紋
+const float TH=.115,RD=1.6,GR=.018,ST=.8;
 float sstep(float e,float s,float x){return smoothstep(e-s,e+s,x);}
 // 弧形柔光箱：以 dir 為中心、半徑 r0±w、張角 a（cos），邊緣銳利度 s
 float arc(vec2 q,vec2 dir,float r0,float w,float a,float s){float r=length(q);float c=dot(q,dir)/max(r,1e-3);
@@ -810,8 +812,8 @@ float arc(vec2 q,vec2 dir,float r0,float w,float a,float s){float r=length(q);fl
 vec3 env(vec3 r,float s){
  vec2 D=normalize(vec2(-.55,-.83)),q=r.xy-uLit*.29;float d=dot(q,D),e=dot(r.xy-uLit*.17,D);   // 天幕移動較慢，斜照時頂面仍讀得清楚
  // 暗房：上方是大面暗柔光天幕，往下急轉入深琥珀色的暗部
- float sky=sstep(-.27,.07+s,e);
- vec3 c=mix(vec3(.060,.034,.018)+vec3(.17,.11,.05)*smoothstep(-.55,-1.,e),vec3(.66,.62,.56)*mix(.13,1.24,smoothstep(-.30,.28,e))*(1.-.62*arc(q,D,.525,.035,.05,.035+s))*mix(1.,.46,smoothstep(.72,1.05,length(q))),sky);
+ float sky=sstep(-.52,.10+s,e);
+ vec3 c=mix(vec3(.060,.034,.018)+vec3(.17,.11,.05)*smoothstep(-.55,-1.,e),vec3(.66,.62,.56)*mix(.34,1.24,smoothstep(-.34,.30,e))*(1.-.62*arc(q,D,.525,.035,.05,.035+s))*mix(1.,.46,smoothstep(.72,1.05,length(q))),sky);
  // 主燈（窄、銳利）＋光暈；內側一條細副燈；對側暖色輪廓燈
  float k=.10/(.10+s);
  c+=vec3(1.,.95,.86)*(arc(q,D,.66,.040,.18,.014+s)*15.*k+arc(q,D,.64,.15,.05,.17)*.42);
@@ -844,15 +846,15 @@ void main(){
  col=mix(col,ik,k.a);
  vec4 t0=texture(uGold,p*ir);float c0=t0.b,h0=H(t0);
  // 金墨投影（浮起處在紙上落影）：越遠越淡越軟
- if(c0<.995){float sh=0.;for(int i=0;i<5;i++){float d=.40+float(i)*1.45;vec4 t=texture(uGold,(p+L*d*uU)*ir);
-   sh=max(sh,smoothstep(0.,1.5+d*.40,H(t)*1.25-d*.50)*t.b*(1.-.085*d));}
-  col*=1.-.72*sh*(1.-c0);}
+ if(c0<.995){float sh=0.;for(int i=0;i<5;i++){float d=.25+float(i)*1.45*TH;vec4 t=texture(uGold,(p+L*d*uU)*ir);
+   sh=max(sh,smoothstep(0.,1.5*TH+d*.40,H(t)*1.25*TH-d*.50)*t.b*(1.-.085*d));}
+  col*=1.-.30*sh*(1.-c0);}
  if(c0>.003){
-  // 32 點、對稱成對、黃金角旋轉、半徑 .8px～7.4u：最小平方平面擬合出細／中／寬三種梯度
+  // 32 點、對稱成對、黃金角旋轉、半徑 .8px～RD：最小平方平面擬合出細／中／寬三種梯度
   vec3 A=vec3(0.),B=vec3(0.),C=vec3(0.);vec2 ga=vec2(0.),gb=vec2(0.),gc=vec2(0.);float hm=0.,hw=0.;
   vec2 d=vec2(1.,0.);const mat2 RT=mat2(-.7373688,.6754903,-.6754903,-.7373688);
-  float sa=1./(.50*uU*uU+.6),sb=1./(4.*uU*uU+1.),sc=1./(28.*uU*uU+2.);
-  for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,r=.8+7.4*uU*pow(f,1.25);vec2 e=d*r;
+  float sa=1./(.50*uU*uU+.6),sb=1./(.073*RD*RD*uU*uU+1.),sc=1./(.51*RD*RD*uU*uU+2.);
+  for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,r=.8+RD*uU*pow(f,1.25);vec2 e=d*r;
    float hp=Hs(texture(uGold,(p+e)*ir)),hn=Hs(texture(uGold,(p-e)*ir)),sl=(hp-hn)*uU/(2.*r),r2=r*r,q=r2*f;
    vec3 m=vec3(d.x*d.x,d.x*d.y,d.y*d.y);float w;
    w=q*exp(-r2*sa);A+=w*m;ga+=w*sl*d;w=q*exp(-r2*sb);B+=w*m;gb+=w*sl*d;hm+=w*(hp+hn)*.5;hw+=w;w=q*exp(-r2*sc);C+=w*m;gc+=w*sl*d;
@@ -860,17 +862,19 @@ void main(){
   #define SOLVE(M,g) (vec2(M.z*g.x-M.y*g.y,M.x*g.y-M.y*g.x)/max(M.x*M.z-M.y*M.y,1e-9))
   ga=SOLVE(A,ga);gb=SOLVE(B,gb);gc=SOLVE(C,gc);hm/=hw;
   float den=t0.a;vec2 z=p/uU;
-  vec2 und=.085*vec2(sin(z.x*.061+1.7*sin(z.y*.037)),sin(z.y*.053+1.9*sin(z.x*.033)+1.3)); // 手工金面的極緩起伏
-  float bv=smoothstep(.08,.55,length(gc));   // 0＝頂面（抹平筆毛紋）→ 1＝斜面（保留銳利轉折）
-  vec2 g=gb*mix(.12,.55,bv)+gc*mix(1.6,1.4,bv)+clamp(ga-gb,-.8,.8)*mix(.07,.22,bv);g=g/sqrt(1.+.25*dot(g,g))+und;
+  vec2 und=.11*vec2(sin(z.x*.061+1.7*sin(z.y*.037)),sin(z.y*.053+1.9*sin(z.x*.033)+1.3)); // 手工金面的極緩起伏
+  ga*=TH;gb*=TH;gc*=TH;float bv=smoothstep(.05,.38,length(gc));   // 0＝頂面（抹平筆毛紋）→ 1＝斜面（保留銳利轉折）
+  vec2 g=gb*mix(.12,.55,bv)+gc*mix(1.6,1.4,bv)+clamp(ga-gb,-.8,.8)*mix(ST,.3,bv);
+  vec2 px=vec2(max(1.,uDp),0.);g+=GR*vec2(texture(uPap,(p-px)/uPk.w).r-texture(uPap,(p+px)/uPk.w).r,texture(uPap,(p-px.yx)/uPk.w).r-texture(uPap,(p+px.yx)/uPk.w).r);   // 金層薄，順著紙面起伏
+  g=g/sqrt(1.+.25*dot(g,g))+und;
   vec3 N=normalize(vec3(-g,1.));
-  vec3 V=normalize(vec3(-pv*.40,1.)),R=reflect(-V,N);
+  vec3 V=normalize(vec3(-pv*.60,1.)),R=reflect(-V,N);
   float s=.010+.17/(max(hm,.8)*uU+1.)+.10*(1.-smoothstep(.0,.35,den))+.14*min(1.,length(ga-gb));
   vec3 E=env(R,s);
   // 陡壁映出紙色與暗處
   vec3 wall=uCol*.30+vec3(.02,.012,.006);E=mix(E,wall,.6*(1.-smoothstep(-.45,.0,R.z)));
-  float cv=clamp((hm-Hs(t0))*.30,0.,1.);         // 凹處（筆畫交疊、飛白縫）變暗
-  float ao=mix(.40,1.,smoothstep(0.,.95,Hs(t0)/(hm+.35)))*(1.-.6*cv);
+  float cv=clamp((hm-Hs(t0))*.30*TH,0.,1.);         // 凹處（筆畫交疊、飛白縫）變暗
+  float ao=mix(1.-.60*TH,1.,smoothstep(0.,.95,Hs(t0)/(hm+.35)))*(1.-.6*cv);
   vec3 G=E*F(f0,max(dot(N,V),0.))*ao;
   G=mix(G*vec3(1.,.80,.50),G,smoothstep(.03,.70,G.r));   // 暗部多次反射→更深的琥珀
   col=mix(col,G,c0);mt=max(mt*(1.-c0),c0);
