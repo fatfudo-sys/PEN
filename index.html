@@ -107,14 +107,14 @@ input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
 }
 #free{position:fixed;inset:0;z-index:15;background:#0d0e10;display:none}#free{outline:none}#free.show{display:block}
 #frStage{position:absolute;inset:0;overflow:hidden}
-#frPage{position:absolute;touch-action:none;box-shadow:0 0 40px rgba(0,0,0,.6)}#frPage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#frHdr{pointer-events:none;visibility:hidden}#frHdr.on{visibility:visible}
+#frPage{position:absolute;inset:0;touch-action:none}#frPage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}#frHdr{pointer-events:none;visibility:hidden}#frHdr.on{visibility:visible}
 /* 左上角 LOGO：唯一常駐的介面，跟著紙的左上角（--px/--py 由 frLayout 設定） */
 #frLogo{--w:88px;position:absolute;z-index:7;left:calc(max(var(--px,0px),env(safe-area-inset-left)) + 6px);top:calc(max(var(--py,0px),env(safe-area-inset-top)) + 4px);min-width:0;min-height:48px;padding:10px 12px;background:none;border:0;border-radius:8px;box-shadow:none;color:#15120f;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .25s,visibility 0s}
 #frLogo svg{width:var(--w);height:auto;display:block;overflow:visible;filter:drop-shadow(0 0 1px var(--pc)) drop-shadow(0 0 1.5px var(--pc)) drop-shadow(0 0 2px var(--pc));pointer-events:none;transition:opacity .5s}#frLogo path{fill:currentColor}#frLogo.gold path{fill:url(#frLgG)}#frLogo.prs svg{opacity:.35}#frLogo:focus-visible{outline:2px solid currentColor;outline-offset:-4px}#frLogo.gold:focus-visible{outline-color:#e8c36a}
 #free.pure #frLogo{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}#free.wr #frLogo{pointer-events:none}
 #frPop{--pw:min(560px,calc(100vw - 16px));position:absolute;z-index:6;background:rgba(20,21,24,.97);border:1px solid var(--line);border-radius:14px;left:max(8px,min(calc(max(var(--px,0px),env(safe-area-inset-left)) + 8px),calc(100vw - var(--pw) - 8px)));top:calc(max(var(--py,0px),env(safe-area-inset-top)) + 56px);width:var(--pw);max-height:calc(100dvh - max(var(--py,0px),env(safe-area-inset-top)) - 66px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;padding:12px;display:none}#frPop.show{display:block}
 #frBar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#frBar button{min-width:0;min-height:48px;padding:4px 6px;font-size:14px;border-radius:8px;white-space:nowrap}
-#frPureB{width:100%;min-height:48px;margin-top:8px;border-radius:8px;font-size:15px;color:var(--gold);border-color:var(--gold)}
+#frTwo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#frTwo button{min-width:0;min-height:48px;padding:4px 6px;border-radius:8px;font-size:15px}#frPureB{color:var(--gold);border-color:var(--gold)}
 #frSzL{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 2px 8px}#frSize{flex:1;min-width:0;height:48px}#frSizeN{min-width:1.6em;text-align:right;opacity:.8}
 #frOpt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #frPrev{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(127,127,127,.35);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);opacity:0;transition:opacity .2s;pointer-events:none;z-index:8}#frPrev.show{opacity:1}
@@ -131,6 +131,8 @@ input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
 @media (max-height:560px){#frLogo{--w:76px}#frPop{--l:calc(max(var(--px,0px),env(safe-area-inset-left)) + 112px);left:var(--l);top:calc(8px + env(safe-area-inset-top));width:min(560px,calc(100vw - var(--l) - 8px - env(safe-area-inset-right)));max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 
 #frPop [hidden]{display:none}
+#frMap{position:absolute;inset:0;z-index:8;background:rgba(10,11,13,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}#frMap.show{display:flex}#frMap span{font-size:14px;opacity:.8}
+#frMapB2{position:relative;padding:0;border:0;border-radius:2px;background:none;min-width:0;min-height:0;flex:0 0 auto;cursor:pointer;overflow:hidden}#frMapB2 canvas{width:100%;height:100%;display:block;pointer-events:none}#frMapB2 i{position:absolute;box-sizing:border-box;border:2px solid #e8c36a;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}#frMapB2:focus-visible{outline:2px solid #e8c36a;outline-offset:3px}
 </style></head><body><div id="app">
 <header id="top">
  <div id="brand" role="img" aria-label="ProArt"><svg viewBox="0 0 634.8 193.98" aria-hidden="true"><g transform="translate(-103.61 -201.21)"><path d="M419.24,289.23A68.2,68.2,0,0,0,393,262.78a69.86,69.86,0,0,0-34.73-9.44,68.12,68.12,0,0,0-30.1,7A72.76,72.76,0,0,0,308,274.72a69.77,69.77,0,0,0-14.71,22.16A71.44,71.44,0,0,0,287.77,325a67.06,67.06,0,0,0,2.64,18.42A74.47,74.47,0,0,0,298.1,361a72.65,72.65,0,0,0,14.17,16.55,69.28,69.28,0,0,0,45.91,17.3,70.19,70.19,0,0,0,35-9.43A67.88,67.88,0,0,0,419.3,359a69.08,69.08,0,0,0-.06-69.75M404,323.76a50,50,0,0,1-6.2,24.49,43.75,43.75,0,0,1-16.93,17.27c-14.43,8.18-30.49,8.27-45.32-.22a43.7,43.7,0,0,1-17-17.29,48.54,48.54,0,0,1-6-23.23,50.66,50.66,0,0,1,6.09-24.4,43.91,43.91,0,0,1,17.22-17.47c7.47-4.23,15-6.38,22.34-6.38a46,46,0,0,1,22.18,6.13,44.35,44.35,0,0,1,17.34,16.86A47.76,47.76,0,0,1,404,323.76"/><path d="M734.32,369.06l-6.19,2.15c-1.81.61-5.57,1.36-13.16,1.36-8.07,0-15.53-2.55-15.53-21.09v-75h34.88V254H699.44v-31.7l-26.37,9.39V254l-25.5,0c-29.27,0-53,23.25-53,51.8v85.05h26.26v-82c0-18.44,13-31.41,29.83-32.36h22.45v71.86c0,17.49,3.18,28.59,10.25,35.91,6.5,7.22,16.38,10.9,29.38,10.9,8.39,0,15.54-1.06,21.22-3.17l4.49-1.66Z"/><path d="M285.48,254c-29.26,0-53.44,23.41-53.44,52v85h26.28V309c0-18.71,13.27-31.92,30.5-32.54,0,0,11.5-20.92,11.78-21.57a143.21,143.21,0,0,0-15.12-.88"/><path d="M130.73,391V309h8.94c23.6,0,39.35-1,48.17-3.14,12.39-3,22.29-8.93,29.43-17.66s10.8-20,10.8-33.29-3.72-24.45-11.08-33.32a52.08,52.08,0,0,0-28.23-17.5c-7.82-2-22.19-2.9-43.92-2.9H103.61V391Zm0-163h28.49c11.91,0,20.47,1,25.46,3A23.35,23.35,0,0,1,196,240.3,26.06,26.06,0,0,1,200.31,255,26.58,26.58,0,0,1,196,270a24.26,24.26,0,0,1-11.84,9.55c-5.35,2.09-14.2,3.16-26.24,3.16l-27.16-.32Z"/><path d="M510.33,201.21h-9.77L423,391h26.75l24.45-59.7H536L560.71,391h26.16Zm-25.43,104,20.47-50,20.37,50Z"/></g></svg></div>
@@ -173,10 +175,11 @@ input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
 <section id="free" tabindex="-1" aria-label="自由寫作"><div id="frStage"><div id="frPage"><canvas id="frCv"></canvas><canvas id="frHdr"></canvas></div><div id="frPrev" aria-hidden="true"></div></div>
 <button id="frLogo" type="button" aria-label="ProArt 選單（長按隱藏）" aria-haspopup="dialog" aria-expanded="false" aria-controls="frPop"><svg viewBox="0 0 634.8 193.98" aria-hidden="true"><defs><linearGradient id="frLgG" gradientUnits="userSpaceOnUse" x1="103" y1="201" x2="738" y2="395"><stop offset="0" stop-color="#f6dc93"/><stop offset=".3" stop-color="#d9a441"/><stop offset=".5" stop-color="#fff0bd"/><stop offset=".72" stop-color="#cf9733"/><stop offset="1" stop-color="#f0cf7c"/></linearGradient></defs><g transform="translate(-103.61 -201.21)"><path d="M419.24,289.23A68.2,68.2,0,0,0,393,262.78a69.86,69.86,0,0,0-34.73-9.44,68.12,68.12,0,0,0-30.1,7A72.76,72.76,0,0,0,308,274.72a69.77,69.77,0,0,0-14.71,22.16A71.44,71.44,0,0,0,287.77,325a67.06,67.06,0,0,0,2.64,18.42A74.47,74.47,0,0,0,298.1,361a72.65,72.65,0,0,0,14.17,16.55,69.28,69.28,0,0,0,45.91,17.3,70.19,70.19,0,0,0,35-9.43A67.88,67.88,0,0,0,419.3,359a69.08,69.08,0,0,0-.06-69.75M404,323.76a50,50,0,0,1-6.2,24.49,43.75,43.75,0,0,1-16.93,17.27c-14.43,8.18-30.49,8.27-45.32-.22a43.7,43.7,0,0,1-17-17.29,48.54,48.54,0,0,1-6-23.23,50.66,50.66,0,0,1,6.09-24.4,43.91,43.91,0,0,1,17.22-17.47c7.47-4.23,15-6.38,22.34-6.38a46,46,0,0,1,22.18,6.13,44.35,44.35,0,0,1,17.34,16.86A47.76,47.76,0,0,1,404,323.76"/><path d="M734.32,369.06l-6.19,2.15c-1.81.61-5.57,1.36-13.16,1.36-8.07,0-15.53-2.55-15.53-21.09v-75h34.88V254H699.44v-31.7l-26.37,9.39V254l-25.5,0c-29.27,0-53,23.25-53,51.8v85.05h26.26v-82c0-18.44,13-31.41,29.83-32.36h22.45v71.86c0,17.49,3.18,28.59,10.25,35.91,6.5,7.22,16.38,10.9,29.38,10.9,8.39,0,15.54-1.06,21.22-3.17l4.49-1.66Z"/><path d="M285.48,254c-29.26,0-53.44,23.41-53.44,52v85h26.28V309c0-18.71,13.27-31.92,30.5-32.54,0,0,11.5-20.92,11.78-21.57a143.21,143.21,0,0,0-15.12-.88"/><path d="M130.73,391V309h8.94c23.6,0,39.35-1,48.17-3.14,12.39-3,22.29-8.93,29.43-17.66s10.8-20,10.8-33.29-3.72-24.45-11.08-33.32a52.08,52.08,0,0,0-28.23-17.5c-7.82-2-22.19-2.9-43.92-2.9H103.61V391Zm0-163h28.49c11.91,0,20.47,1,25.46,3A23.35,23.35,0,0,1,196,240.3,26.06,26.06,0,0,1,200.31,255,26.58,26.58,0,0,1,196,270a24.26,24.26,0,0,1-11.84,9.55c-5.35,2.09-14.2,3.16-26.24,3.16l-27.16-.32Z"/><path d="M510.33,201.21h-9.77L423,391h26.75l24.45-59.7H536L560.71,391h26.16Zm-25.43,104,20.47-50,20.37,50Z"/></g></svg></button>
 <div id="frPop" role="dialog" aria-label="自由寫作選單"><div id="frBar"><button id="frUndo" type="button">復原</button><button id="frClear" type="button">清空</button><button id="frSave" type="button">存圖</button><button id="frExit" type="button">離開</button></div>
-<button id="frPureB" type="button">全螢幕・只看紙</button>
+<div id="frTwo"><button id="frPureB" type="button">全螢幕・只看紙</button><button id="frMapB" type="button">全覽・移到別處</button></div>
 <label id="frSzL"><span>筆</span><span id="frDot"><i></i></span><input id="frSize" type="range" min="4" max="70" value="22" aria-label="筆的大小"><output id="frSizeN">22</output></label>
 <h3>紙</h3><div class="frG" id="frPaps"></div><h3>墨</h3><div class="frG" id="frInks"></div>
-<div id="frOpt"><button id="frFing" type="button">手指可寫：關</button><button id="frGyro" type="button">反光：跟著平板傾斜</button><button id="frHdrB" type="button">HDR 金光</button><button id="frFs" type="button">全螢幕</button></div><p id="frHdrT"></p><p>隱藏 LOGO 後，輕點紙的左上角仍會開啟選單；長按可叫回 LOGO。</p></div>
+<div id="frOpt"><button id="frFing" type="button">手指可寫：關</button><button id="frGyro" type="button">反光：跟著平板傾斜</button><button id="frHdrB" type="button">HDR 金光</button><button id="frFs" type="button">全螢幕</button></div><p id="frHow"></p><p id="frHdrT"></p><p>隱藏 LOGO 後，輕點紙的左上角仍會開啟選單；長按可叫回 LOGO。</p></div>
+<div id="frMap" role="dialog" aria-label="全覽"><button id="frMapB2" type="button" aria-label="作品全覽，點一下移到那裡"><i></i></button><span>點一下要去的地方</span></div>
 <div id="frMsg" aria-live="polite"></div></section>
 <section id="sheet" aria-label="設定">
  <div class="hubH"><svg viewBox="0 0 634.8 193.98" aria-hidden="true"><g transform="translate(-103.61 -201.21)"><path d="M419.24,289.23A68.2,68.2,0,0,0,393,262.78a69.86,69.86,0,0,0-34.73-9.44,68.12,68.12,0,0,0-30.1,7A72.76,72.76,0,0,0,308,274.72a69.77,69.77,0,0,0-14.71,22.16A71.44,71.44,0,0,0,287.77,325a67.06,67.06,0,0,0,2.64,18.42A74.47,74.47,0,0,0,298.1,361a72.65,72.65,0,0,0,14.17,16.55,69.28,69.28,0,0,0,45.91,17.3,70.19,70.19,0,0,0,35-9.43A67.88,67.88,0,0,0,419.3,359a69.08,69.08,0,0,0-.06-69.75M404,323.76a50,50,0,0,1-6.2,24.49,43.75,43.75,0,0,1-16.93,17.27c-14.43,8.18-30.49,8.27-45.32-.22a43.7,43.7,0,0,1-17-17.29,48.54,48.54,0,0,1-6-23.23,50.66,50.66,0,0,1,6.09-24.4,43.91,43.91,0,0,1,17.22-17.47c7.47-4.23,15-6.38,22.34-6.38a46,46,0,0,1,22.18,6.13,44.35,44.35,0,0,1,17.34,16.86A47.76,47.76,0,0,1,404,323.76"/><path d="M734.32,369.06l-6.19,2.15c-1.81.61-5.57,1.36-13.16,1.36-8.07,0-15.53-2.55-15.53-21.09v-75h34.88V254H699.44v-31.7l-26.37,9.39V254l-25.5,0c-29.27,0-53,23.25-53,51.8v85.05h26.26v-82c0-18.44,13-31.41,29.83-32.36h22.45v71.86c0,17.49,3.18,28.59,10.25,35.91,6.5,7.22,16.38,10.9,29.38,10.9,8.39,0,15.54-1.06,21.22-3.17l4.49-1.66Z"/><path d="M285.48,254c-29.26,0-53.44,23.41-53.44,52v85h26.28V309c0-18.71,13.27-31.92,30.5-32.54,0,0,11.5-20.92,11.78-21.57a143.21,143.21,0,0,0-15.12-.88"/><path d="M130.73,391V309h8.94c23.6,0,39.35-1,48.17-3.14,12.39-3,22.29-8.93,29.43-17.66s10.8-20,10.8-33.29-3.72-24.45-11.08-33.32a52.08,52.08,0,0,0-28.23-17.5c-7.82-2-22.19-2.9-43.92-2.9H103.61V391Zm0-163h28.49c11.91,0,20.47,1,25.46,3A23.35,23.35,0,0,1,196,240.3,26.06,26.06,0,0,1,200.31,255,26.58,26.58,0,0,1,196,270a24.26,24.26,0,0,1-11.84,9.55c-5.35,2.09-14.2,3.16-26.24,3.16l-27.16-.32Z"/><path d="M510.33,201.21h-9.77L423,391h26.75l24.45-59.7H536L560.71,391h26.16Zm-25.43,104,20.47-50,20.37,50Z"/></g></svg><b>設定</b><button id="sheetClose" type="button">完成</button></div>
@@ -366,7 +369,9 @@ function mkSmooth(step,level){const jit=level>.25?1-(level-.25)/.75*.88:1;const 
   return seg(B[k-2]||B[k-1],B[k-1],B[k],B[k])}}}
 function feed(st,g,pts,state){for(const q of pts){const dt=state.t==null?16:Math.max(.5,q[3]-state.t);state.t=q[3];simStep(st,g,q[0],q[1],q[2],dt,q[4]||0,q[5],q[6]||0)}}
 // 存檔點 → 畫布點
-function ptOf(q,W){return[q[0]*W,q[1]*W,q[2],q[3],q[4]||0,q.length>5?q[5]:0,q[6]||0]}
+// 每筆的座標框：以起筆處為準往左上退 64 磚，引擎內部座標永遠為正，紙卻可以往任何方向延伸
+function frameOf(st,q,W){st.fx=(Math.floor(q[0]*W/128)-64)*128;st.fy=(Math.floor(q[1]*W/128)-64)*128}
+function ptOf(q,W,st){return[q[0]*W-(st?st.fx:0),q[1]*W-(st?st.fy:0),q[2],q[3],q[4]||0,q.length>5?q[5]:0,q[6]||0]}
 
 
 // ---- 平滑強度預覽 ----
@@ -408,7 +413,7 @@ function saveInk(){try{localStorage.setItem('lt_inkL',inkLevel)}catch(_){}inkUI(
 function dip(){inkLevel=P().load;saveInk()}
 // ---- brush ----（v10 像素墨韻引擎：每筆自有「深度／著墨／停留」三層緩衝，依紙纖維上色；墨分濃淡・飛白・暈・出鋒）
 // 需先有 CD、rng、mkSmooth、smLevel、feed、ink；內部輔助名稱不外漏
-const{BR,INK,newSim,simStep,simTail,runStroke,inkTable,paperMap}=(()=>{
+const{BR,INK,newSim,simStep,simTail,runStroke,strokeGen,inkTable,paperMap}=(()=>{
 const BR={jian:{n:44,lag:.55,spread:1,stiff:.55,cap:1,hair:1},lang:{n:34,lag:.38,spread:.82,stiff:.85,cap:.85,hair:1.15},yang:{n:58,lag:.72,spread:1.22,stiff:.28,cap:1.3,hair:.8},
  shu:{n:30,lag:.32,spread:.76,stiff:.95,cap:.88,hair:1.18},zi:{n:24,lag:.26,spread:.64,stiff:1,cap:.72,hair:1.05},chang:{n:62,lag:.82,spread:1.06,stiff:.18,cap:1.7,hair:.82},dou:{n:70,lag:.6,spread:1.3,stiff:.5,cap:1.3,hair:1.75},mao:{n:22,lag:.48,spread:1.08,stiff:.8,cap:.66,hair:1.7}};
 const INK='#15100c',TS=128,TSH=7,HN=256,HR=128;
@@ -434,12 +439,12 @@ function paperMap(kind){if(PAPERS[kind])return PAPERS[kind];const N=512,r=rng(ki
 paperMap('xuan');setTimeout(()=>paperMap('maobian'),900);setTimeout(()=>paperMap('plain'),1500);   // 預熱，免得落筆頓一下
 // 緩衝磚池：只配置筆畫經過處
 const POOL=[],SCR={c:null,g:null,w:0,h:0,im:null};
-function newTile(){const t=POOL.pop()||{E:new Float32Array(TS*TS),T:new Float32Array(TS*TS),P:new Uint8Array(TS*TS),A:new Uint8Array(TS*TS)};t.b=null;t.E.fill(-1e4);t.T.fill(0);t.P.fill(0);t.A.fill(0);t.x0=t.y0=TS;t.x1=t.y1=-1;return t}
+function newTile(){const t=POOL.pop()||{E:new Float32Array(TS*TS),T:new Float32Array(TS*TS),P:new Uint8Array(TS*TS),A:new Uint8Array(TS*TS)};t.b=null;t.sk=false;t.E.fill(-1e4);t.T.fill(0);t.P.fill(0);t.A.fill(0);t.x0=t.y0=TS;t.x1=t.y1=-1;return t}
 function freeTiles(st){for(const t of st.tiles.values())if(POOL.length<64)POOL.push(t);st.tiles.clear()}
 function newSim(c,seed,ink0,Wc){c=Object.assign({},CD,c);const b=BR[c.brush]||BR.jian,r=rng(seed),bs=[];r();r();
  for(let i=0;i<b.n;i++)bs.push({k:ink0*(.86+.14*r()),d:.75+.5*r()});   // d：各束耗墨快慢不一
  const u=(Wc||ink.width)/600,xu=c.paper==='xuan',mb=c.paper==='maobian';
- return{b,bs,r,c,gold:c.ink==='gold',cap:c.ink==='gold'?Math.max(2.5,Math.min(9,c.size*.2))*u+1.5:3*u+1.5,H:null,D:null,vel:0,pp:0,hw:0,L:0,u,tiles:new Map(),pf:new Float32Array(HN+1),po:new Float64Array(HN+2),bv:new Float32Array(b.n),fi:u<1.2?48:u>5?32:12,rl:new Int32Array(0),rr:null,h0:r()*HN|0,r0:r()*HR,trav:0,sf:0,ln:0,LV:null,ms:0,fl:0,dw:0,wait:0,q:null,M:null,dirty:null,
+ return{b,bs,r,c,fx:0,fy:0,gold:c.ink==='gold',cap:c.ink==='gold'?Math.max(2.5,Math.min(9,c.size*.2))*u+1.5:3*u+1.5,H:null,D:null,vel:0,pp:0,hw:0,L:0,u,tiles:new Map(),pf:new Float32Array(HN+1),po:new Float64Array(HN+2),bv:new Float32Array(b.n),fi:u<1.2?48:u>5?32:12,rl:new Int32Array(0),rr:null,h0:r()*HN|0,r0:r()*HR,trav:0,sf:0,ln:0,LV:null,ms:0,fl:0,dw:0,wait:0,q:null,M:null,dirty:null,
   halo:xu?(1.5+11*c.wet)*u:mb?(.4+1.8*c.wet)*u:0,m0:(xu?2.6:mb?1.4:.8)*u+1.5,mg:(xu?2.6+9.4*c.wet:mb?1.4+1.8*c.wet:.8)*u+1.5}}
 // 毫束剖面：著墨量（>1 全黑，<1 依紙紋露白）
 function profile(st,dry,hw){const{bs,b,pf,c}=st,n=bs.length,row=(st.r0+st.trav/7)%HR,r0=row|0,f=row-r0,a=r0*HN,z=((r0+1)%HR)*HN,amp=(.8+.12*(1-c.wet))*b.hair,B=st.bv;
@@ -467,43 +472,43 @@ const EX=new Float32Array(512).map((_,i)=>1-Math.exp(-(i+.5)/64)),EB=Uint8Array.
 // 遮蓋力：濃墨近乎不透（描紅、格線、前一筆不透上來），濃淡改由墨色承擔；AB=遮蓋、AX=預乘墨色（紙色補償）
 const AB=new Float32Array(256);
 function inkTable(pc){const X=[0,1,2].map(()=>new Float32Array(256));for(let i=0;i<256;i++){const a=i/255;let q=(a-.74)/.16;q=q<0?0:q>1?1:q;const b=AB[i]=a+(1-a)*.78*q*q*(3-2*q),lt=a<.8?(.8-a)*36:0;[17,12,9].forEach((k,c)=>X[c][i]=(k+lt)*a+pc[c]*(b-a)*.9+k*(b-a)*.1)}return X}
-const AX0=inkTable([243,234,214]);
+const AX0=inkTable([243,234,214]),md=(a,n)=>(a%n+n)%n;
 // 上色：alpha=f(深度,著墨,停留,紙紋)，三者只增不減，故只需補上「差額」墨色：不重複加深，也不動舊筆畫
-// g 可以是 2D 畫布，或自由寫作的「整頁緩衝」（g.page）：後者每磚以落筆前的內容 t.b 為底，直接算出合成結果
+// g 可以是 2D 畫布，或自由寫作的紙（g.page，見 mkPage）：後者每磚以落筆前的內容 t.b 為底，直接算出合成結果
 function shade(st,g,x0,y0,x1,y1,fin){const w=x1-x0+1,h=y1-y0+1,S=SCR;if(w<1||h<1)return;const PG=g.page?g:null,AX=PG?PG.AX:AX0;if(PG&&st.gold){shadeG(st,g,x0,y0,x1,y1,fin);return}
  if(!S.c){S.c=document.createElement('canvas');S.g=S.c.getContext('2d',{willReadFrequently:true})}if(S.w<w||S.h<h){S.w=S.c.width=Math.max(S.w,(w+63)&~63);S.h=S.c.height=Math.max(S.h,(h+63)&~63);S.im=S.g.createImageData(S.w,S.h);S.b=new Uint32Array(S.im.data.buffer)}
  const{c,u,halo}=st,xu=c.paper==='xuan',mb=c.paper==='maobian',iu=1/u,wet=c.wet,L=paperMap(xu||mb?c.paper:'plain');let lv=0;while(lv<L.length-1&&.5*u*(1<<lv)<.6)lv++;
  const pm=L[lv].a,N=L[lv].n,K=N-1,sc=2*iu/(1<<lv),cs=sc*.085,amp=xu?.36+.5*wet:mb?.5:.1,wan=xu?.8:mb?.55:.2,sf=1/Math.max(1.3*iu,xu?.5+.6*wet:mb?.3:.2),gi=xu?.2:mb?.15:.24,gs=1/gi,pg=xu?.5:mb?.66:.36,HC=.8,I8=1/255,sure=(.6*gi+HC*pg+.6)*100;   // sure：著墨超過此值必無露白
- const th=fin?.006:.014,inn=2.2+amp*.6,out=-st.mg*iu,hr=halo*iu,hk=xu?430-200*wet:900,low=-amp*1.6-wan*.5-.6/sf,buf=S.b,sw=S.w;let any=false;
- for(let py=y0;py<=y1;py++){let bi=(py-y0)*sw,xs=x0,xz=x1;if(!fin){xs=st.rl[py];xz=st.rr[py];st.rl[py]=1e9;st.rr[py]=-1;if(xz<xs){buf.fill(0,bi,bi+w);continue}buf.fill(0,bi,bi+xs-x0);buf.fill(0,bi+xz-x0+1,bi+w);bi+=xs-x0}const ty=py>>TSH,yy=py*sc,Yi=yy|0,fy=yy-Yi,r0=(Yi&K)*N,r1=((Yi+1)&K)*N,yc=py*cs,Yc=yc|0,gy=yc-Yc,c0=((Yc+37)&K)*N,c1=((Yc+38)&K)*N;
+ const th=fin?.006:.014,inn=2.2+amp*.6,out=-st.mg*iu,hr=halo*iu,hk=xu?430-200*wet:900,low=-amp*1.6-wan*.5-.6/sf,buf=S.b,sw=S.w,fr=[md(st.fx*sc,N),md(st.fy*sc,N),md(st.fx*cs,N),md(st.fy*cs,N)];let any=false;
+ for(let py=y0;py<=y1;py++){let bi=(py-y0)*sw,xs=x0,xz=x1;if(!fin){xs=st.rl[py];xz=st.rr[py];st.rl[py]=1e9;st.rr[py]=-1;if(xz<xs){buf.fill(0,bi,bi+w);continue}buf.fill(0,bi,bi+xs-x0);buf.fill(0,bi+xz-x0+1,bi+w);bi+=xs-x0}const ty=py>>TSH,yy=py*sc+fr[1],Yi=yy|0,fy=yy-Yi,r0=(Yi&K)*N,r1=((Yi+1)&K)*N,yc=py*cs+fr[3],Yc=yc|0,gy=yc-Yc,c0=((Yc+37)&K)*N,c1=((Yc+38)&K)*N;
   for(let px=xs;px<=xz;){const tx=px>>TSH,xe=Math.min(xz,(tx<<TSH)+TS-1),t=st.tiles.get(ty*1024+tx);if(!t){for(;px<=xe;px++)buf[bi++]=0;continue}
-   if(PG&&!t.b)t.b=PG.touch(tx,ty);const E=t.E,P=t.P,T=t.T,A=t.A;let i=((py&(TS-1))<<TSH)+(px&(TS-1));
+   if(PG&&!t.b&&(t.sk||!(t.b=PG.touch(tx+(st.fx>>TSH),ty+(st.fy>>TSH),false)))){t.sk=true;bi+=xe-px+1;px=xe+1;continue}const E=t.E,P=t.P,T=t.T,A=t.A;let i=((py&(TS-1))<<TSH)+(px&(TS-1));
    for(;px<=xe;px++,i++,bi++){buf[bi]=0;const e=E[i]*iu,a0=A[i];if(e<=out||a0>250||fin&&e>inn)continue;
-    const Ti=T[i],Pn=P[i],x=px*sc,X=x|0,q0=X&K;let a=0;
+    const Ti=T[i],Pn=P[i],x=px*sc+fr[0],X=x|0,q0=X&K;let a=0;
     if(e>inn&&Pn>sure){const b=EB[11+(Pn*14+pm[r0+q0]*-.8>>4)+ST[Ti>2047?2047:Ti|0]];if(b-a0<4)continue;a=b*I8}   // 墨足的筆腹：免查紙紋（快）
     else{const sat=Ti/(Ti+240),Rb=hr*Ti/(Ti+hk);if(e<low&&Rb*2.03+e<=0)continue;const Pi=Pn*.01-.6,f=x-X,q1=(X+1)&K,hp=I8*((pm[r0+q0]*(1-f)+pm[r0+q1]*f)*(1-fy)+(pm[r1+q0]*(1-f)+pm[r1+q1]*f)*fy);   // 紙高
     let cv=(Pi+.1*sat-(hp<HC?hp:HC)*pg)*gs+.4;cv=cv<0?0:cv>1?1:cv;   // 紙高封頂：露白成絲，不成孤點
-    let ew=e,cf=0;if(e<inn){const X2=px*cs,U=X2|0,z=X2-U,u0=(U+11)&K,u1=(U+12)&K;cf=I8*((pm[c0+u0]*(1-z)+pm[c0+u1]*z)*(1-gy)+(pm[c1+u0]*(1-z)+pm[c1+u1]*z)*gy);ew=e+(.5-hp)*2*amp*(.2+1.1*cf)*(.5+.75*sat)+(cf-.5)*wan}   // 毛邊有疏有密：快處光、慢處毛
+    let ew=e,cf=0;if(e<inn){const X2=px*cs+fr[2],U=X2|0,z=X2-U,u0=(U+11)&K,u1=(U+12)&K;cf=I8*((pm[c0+u0]*(1-z)+pm[c0+u1]*z)*(1-gy)+(pm[c1+u0]*(1-z)+pm[c1+u1]*z)*gy);ew=e+(.5-hp)*2*amp*(.2+1.1*cf)*(.5+.75*sat)+(cf-.5)*wan}   // 毛邊有疏有密：快處光、慢處毛
     if(cv>0){let ce=ew*sf+.5;ce=ce<0?0:ce>1?1:ce;if(ce>0){const d=.9+1.37*(Pi<0?0:Pi)+2.1*sat+.2*(.5-hp);a=ce*cv*EX[d*64|0];
       if(fin&&ew<2.4){const q=(ew-.75)/.65;a+=(1-a)*ce*cv*Math.exp(-q*q)*(xu?.25+.4*wet:mb?.3:.12)*(.3+sat)}}}   // 收筆後乾燥：墨緣稍深
     if(hr>0&&ew<2){const R=Rb*(.3+1.1*cf)*(1.5-hp),dd=R+e;if(dd>0&&R>.3){let q=dd/(.4+R);q=q>1?1:q;let ha=q*(.1+.1*wet+.62*q*sat);if(fin){const z=(dd-.5)/.45;ha+=.12*sat*Math.exp(-z*z)}a+=(1-a)*ha*Math.max(0,Math.min(1,.35+Pi*.6))}}}  // 宣紙暈：隨停留推進的水線
     if(a-a0*I8<th)continue;const a1=a*255+.5|0,b0=AB[a0],f=(AB[a1]-b0)/(1-b0),n=f*255+.5|0;if(n<1||a1<=a0)continue;A[i]=a1;any=true;
-    if(PG){const j=(py*PG.W+px)*4,b=i*4,k=t.b.k,o=PG.ink,q=1-AB[a1];o[j]=AX[0][a1]+k[b]*q+.5;o[j+1]=AX[1][a1]+k[b+1]*q+.5;o[j+2]=AX[2][a1]+k[b+2]*q+.5;o[j+3]=AB[a1]*255+k[b+3]*q+.5;PG.gold[j+2]=t.b.g[b+2]*q*q*q+.5;continue}
+    if(PG){const b=i*4,k=t.b.k,o=t.b.K,G=t.b.G,q=1-AB[a1];o[b]=AX[0][a1]+k[b]*q+.5;o[b+1]=AX[1][a1]+k[b+1]*q+.5;o[b+2]=AX[2][a1]+k[b+2]*q+.5;o[b+3]=AB[a1]*255+k[b+3]*q+.5;if(G)G[b+2]=t.b.g[b+2]*q*q*q+.5;continue}
     let R=(AX[0][a1]-AX[0][a0]*(1-f))/f,G=(AX[1][a1]-AX[1][a0]*(1-f))/f,B=(AX[2][a1]-AX[2][a0]*(1-f))/f;R=R<0?0:R>90?90:R;G=G<0?0:G>90?90:G;B=B<0?0:B>90?90:B;
     buf[bi]=(n<<24|(B+.5|0)<<16|(G+.5|0)<<8|(R+.5|0))>>>0}}}
- if(!any)return;if(PG){PG.mark(x0,y0,x1,y1);return}S.g.putImageData(S.im,0,0,0,0,w,h);g.save();g.globalAlpha=1;g.imageSmoothingEnabled=false;g.drawImage(S.c,0,0,w,h,x0,y0,w,h);g.restore()}
+ if(!any)return;if(PG){PG.mark(x0+st.fx,y0+st.fy,x1+st.fx,y1+st.fy);return}S.g.putImageData(S.im,0,0,0,0,w,h);g.save();g.globalAlpha=1;g.imageSmoothingEnabled=false;g.drawImage(S.c,0,0,w,h,x0,y0,w,h);g.restore()}
 // 金墨：不暈染，記錄「高度（16 位元，單位 u/24）、覆蓋、細密度」，交給金屬著色器打光；乾筆處照樣露紙
 function shadeG(st,G,x0,y0,x1,y1,fin){const{c,u}=st,xu=c.paper==='xuan',mb=c.paper==='maobian',iu=1/u,L=paperMap(xu||mb?c.paper:'plain');let lv=0;while(lv<L.length-1&&.5*u*(1<<lv)<.6)lv++;
- const pm=L[lv].a,N=L[lv].n,K=N-1,sc=2*iu/(1<<lv),cu=st.cap*iu,ci=1/cu,pg=xu?.34:mb?.46:.26,sf=1/Math.max(1.4*iu,.34),I8=1/255,W=G.W,O=G.gold;
- for(let py=y0;py<=y1;py++){let xs=x0,xz=x1;if(!fin){xs=st.rl[py];xz=st.rr[py];st.rl[py]=1e9;st.rr[py]=-1;if(xz<xs)continue}const ty=py>>TSH,yy=py*sc,Yi=yy|0,fy=yy-Yi,r0=(Yi&K)*N,r1=((Yi+1)&K)*N;
-  for(let px=xs;px<=xz;){const tx=px>>TSH,xe=Math.min(xz,(tx<<TSH)+TS-1),t=st.tiles.get(ty*1024+tx);if(!t){px=xe+1;continue}if(!t.b)t.b=G.touch(tx,ty);
-   const E=t.E,P=t.P,T=t.T,B=t.b.g;let i=((py&(TS-1))<<TSH)+(px&(TS-1));
-   for(;px<=xe;px++,i++){const e=E[i]*iu;if(e<=-.6)continue;const Pi=P[i]*.01-.6,sat=T[i]/(T[i]+240),x=px*sc,X=x|0,q0=X&K,q1=(X+1)&K,f=x-X,hp=I8*((pm[r0+q0]*(1-f)+pm[r0+q1]*f)*(1-fy)+(pm[r1+q0]*(1-f)+pm[r1+q1]*f)*fy);
+ const pm=L[lv].a,N=L[lv].n,K=N-1,sc=2*iu/(1<<lv),cu=st.cap*iu,ci=1/cu,pg=xu?.34:mb?.46:.26,sf=1/Math.max(1.4*iu,.34),I8=1/255,bx=md(st.fx*sc,N),by=md(st.fy*sc,N);
+ for(let py=y0;py<=y1;py++){let xs=x0,xz=x1;if(!fin){xs=st.rl[py];xz=st.rr[py];st.rl[py]=1e9;st.rr[py]=-1;if(xz<xs)continue}const ty=py>>TSH,yy=py*sc+by,Yi=yy|0,fy=yy-Yi,r0=(Yi&K)*N,r1=((Yi+1)&K)*N;
+  for(let px=xs;px<=xz;){const tx=px>>TSH,xe=Math.min(xz,(tx<<TSH)+TS-1),t=st.tiles.get(ty*1024+tx);if(!t||t.sk){px=xe+1;continue}if(!t.b&&!(t.b=G.touch(tx+(st.fx>>TSH),ty+(st.fy>>TSH),true))){t.sk=true;px=xe+1;continue}
+   const E=t.E,P=t.P,T=t.T,B=t.b.g,O=t.b.G;let i=((py&(TS-1))<<TSH)+(px&(TS-1));
+   for(;px<=xe;px++,i++){const e=E[i]*iu;if(e<=-.6)continue;const Pi=P[i]*.01-.6,sat=T[i]/(T[i]+240),x=px*sc+bx,X=x|0,q0=X&K,q1=(X+1)&K,f=x-X,hp=I8*((pm[r0+q0]*(1-f)+pm[r0+q1]*f)*(1-fy)+(pm[r1+q0]*(1-f)+pm[r1+q1]*f)*fy);
     let cv=(Pi+.12*sat-(hp<.8?hp:.8)*pg)*5+.4;if(cv<=0)continue;if(cv>1)cv=1;let ce=(e+(.5-hp)*.3)*sf+.5;if(ce<=0)continue;if(ce>1)ce=1;const cov=cv*ce;if(cov<.012)continue;
     let d=e*ci;d=d<0?0:d>1?1:d;let rg=.5+.24*Pi;rg=rg<.3?.3:rg>1.08?1.08:rg;const h=d*(2-d)*rg*cu*(.78+.4*sat)*(.3+.7*cv),b=i*4,hb=(B[b]*256+B[b+1])/2730.6,cb=B[b+2]*I8;
-    let H=(hb+h*(1-.5*Math.min(1,hb/8)))*2730.6;H=H>65535?65535:H|0;const j=(py*W+px)*4;let rf=Pi*.42;rf=rf<0?0:rf>1?1:rf;
+    let H=(hb+h*(1-.5*Math.min(1,hb/8)))*2730.6;H=H>65535?65535:H|0;const j=b;let rf=Pi*.42;rf=rf<0?0:rf>1?1:rf;
     O[j]=H>>8;O[j+1]=H&255;O[j+2]=255*(1-(1-cb)*(1-cov))+.5;O[j+3]=B[b+3]*(1-cov)+255*rf*cov+.5}}}
- G.mark(x0,y0,x1,y1)}
+ G.mark(x0+st.fx,y0+st.fy,x1+st.fx,y1+st.fy)}
 function flush(st,g){st.fl=0;const d=st.dirty;st.dirty=null;if(d)shade(st,g,d[0],d[1],d[2],d[3],false)}
 // 收乾：只掃各磚實際著墨的範圍，補墨緣與水線
 function dry(st,g){flush(st,g);const cw=g.canvas.width-1,ch=g.canvas.height-1;for(const [key,t] of st.tiles){const tx=(key%1024)<<TSH,ty=(key/1024|0)<<TSH;if(t.x1>=0)shade(st,g,tx+t.x0,ty+t.y0,Math.min(cw,tx+t.x1),Math.min(ch,ty+t.y1),true)}freeTiles(st)}
@@ -546,11 +551,16 @@ function simTail(st,g){if(!st.H)return;const{c,u}=st;let k=0;for(const q of st.b
    for(let i=1;i<=n;i++){const t=i/n,s=len*t;st.trav+=len/n/u;sweep(st,g,q.x+gx*Math.min(1,t*3)+M.x*s,q.y+gy*Math.min(1,t*3)+M.y*s,w*Math.pow(1-t,.85)*(1-.15*t),D,4,wk,Math.min(.8,st.dry+.25*t),true)}}
   else{const V=st.LV,F=lean(D,.9,V);st.hold=!!V;sweep(st,g,x,y,w,D,14,wk,0,true);sweep(st,g,x+w*(V?-V.x*.25:.2),y+w*(V?-V.y*.25:.16),w*.84,F,10,wk,0,true);sweep(st,g,x+w*.05,y+w*.03,w*.9,F,8,wk,0,true)}}   // 回鋒收筆
  dry(st,g)}
-function runStroke(g,s,upto,Wo){const W=Wo||ink.width,c=s.c,st=newSim(c,s.seed,s.ink0,W),R=s.r,n=upto??R.length;let pt=0;
- const sL=s.smS!=null?s.smS:smLevel(s.sm);if(sL>0){const sm=mkSmooth(Math.max(1,st.u*1.1),sL),fs={t:null};for(let i=0;i<n;i++){const q=R[i];feed(st,g,sm.push(ptOf(q,W)),fs)}if(n===R.length){feed(st,g,sm.finish(),fs);simTail(st,g)}else dry(st,g);return st}
- for(let i=0;i<n;i++){const q=R[i];simStep(st,g,q[0]*W,q[1]*W,q[2],i?q[3]-pt:16,q[4]||0,q.length>5?q[5]:null,q[6]||0);pt=q[3]}
+function runStroke(g,s,upto,Wo){const W=Wo||ink.width,c=s.c,st=newSim(c,s.seed,s.ink0,W),R=s.r,n=upto??R.length;let pt=0;if(g.page&&R.length)frameOf(st,R[0],W);
+ const sL=s.smS!=null?s.smS:smLevel(s.sm);if(sL>0){const sm=mkSmooth(Math.max(1,st.u*1.1),sL),fs={t:null};for(let i=0;i<n;i++){const q=R[i];feed(st,g,sm.push(ptOf(q,W,st)),fs)}if(n===R.length){feed(st,g,sm.finish(),fs);simTail(st,g)}else dry(st,g);return st}
+ for(let i=0;i<n;i++){const q=R[i];simStep(st,g,q[0]*W-st.fx,q[1]*W-st.fy,q[2],i?q[3]-pt:16,q[4]||0,q.length>5?q[5]:null,q[6]||0);pt=q[3]}
  if(n===R.length)simTail(st,g);else dry(st,g);return st}
-return{BR,INK,newSim,simStep,simTail,runStroke,inkTable,paperMap}})();
+// 與 runStroke 相同的步驟，但可以中途停下（自由寫作在背景重建筆跡時，不擋住書寫與移動）
+function* strokeGen(g,s,W){const c=s.c,st=newSim(c,s.seed,s.ink0,W),R=s.r,n=R.length,sL=s.smS!=null?s.smS:smLevel(s.sm);if(n)frameOf(st,R[0],W);
+ if(sL>0){const sm=mkSmooth(Math.max(1,st.u*1.1),sL),fs={t:null};for(let i=0;i<n;i++){feed(st,g,sm.push(ptOf(R[i],W,st)),fs);if((i&3)===3)yield}feed(st,g,sm.finish(),fs)}
+ else{let pt=0;for(let i=0;i<n;i++){const q=R[i];simStep(st,g,q[0]*W-st.fx,q[1]*W-st.fy,q[2],i?q[3]-pt:16,q[4]||0,q.length>5?q[5]:null,q[6]||0);pt=q[3];if((i&3)===3)yield}}
+ yield;simTail(st,g)}
+return{BR,INK,newSim,simStep,simTail,runStroke,strokeGen,inkTable,paperMap}})();
 // 舊版筆跡相容
 function seg(g,a,b){const r1=a.w/2,r2=b.w/2,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/(Math.min(r1,r2)*0.35+0.5)));
  for(let i=1;i<=n;i++){const t=i/n;g.beginPath();g.arc(a.x+dx*t,a.y+dy*t,r1+(r2-r1)*t,0,7);g.fill()}}
@@ -560,17 +570,17 @@ function redraw(){SNAP.length=0;ix.clearRect(0,0,ink.width,ink.width);for(const 
 const SNAP=[];   // 復原快照（最近 3 筆）
 function snap(){const s=SNAP.length>2?SNAP.shift():{c:document.createElement('canvas')},W=ink.width;if(s.c.width!==W||s.c.height!==W)s.c.width=s.c.height=W;const g=s.c.getContext('2d');g.clearRect(0,0,W,W);g.drawImage(ink,0,0);s.n=strokes.length;SNAP.push(s)}
 function unsnap(){const s=SNAP.pop();if(!s)return false;if(s.n!==strokes.length||s.c.width!==ink.width){SNAP.length=0;return false}ix.clearRect(0,0,ink.width,ink.width);ix.drawImage(s.c,0,0);return true}
-// 目前的書寫目標：el 量位置、g 給引擎、U 單位寬、k 每 CSS px 的畫布像素
+// 目前的書寫目標：el 量位置、g 給引擎、U 單位寬、k 每 CSS px 的畫布像素；ox/oy 視窗在紙上的位置
 let TG={el:ink,g:ix,U:()=>ink.width,k:()=>dpr};
 let sim=null,t0=0,lastRaw=null,SMO=null,SMS={t:null};
 function _unusedTilt(e){if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<1.45)return Math.min(1,(1.45-e.altitudeAngle)/1.0);
  const tx=e.tiltX||0,ty=e.tiltY||0,t=Math.hypot(tx,ty);return t>8?Math.min(1,(t-8)/50):0}
-function add(e){const r=TG.el.getBoundingClientRect(),W=TG.U(),dpr=TG.k(),x=(e.clientX-r.left+CAL.dx)*dpr,y=(e.clientY-r.top+CAL.dy)*dpr;
+function add(e){const r=TG.el.getBoundingClientRect(),W=TG.U(),dpr=TG.k(),x=(e.clientX-r.left+CAL.dx)*dpr+(TG.ox?TG.ox():0),y=(e.clientY-r.top+CAL.dy)*dpr+(TG.oy?TG.oy():0);
  const pen=e.pointerType==='pen',p=pen?penP(e,cur.c,{x,y},W):e.pointerType==='touch'&&e.pressure>0&&e.pressure!==1&&e.pressure!==.5?e.pressure:flatP(.5,cur.c);
  if(pen&&p===0)return;if(pen&&!PST.nop&&cur.r.length>3)psAdd(p);
  const t=e.timeStamp-t0;if(lastRaw&&Math.hypot(x-lastRaw[0],y-lastRaw[1])<.6*dpr&&Math.abs(p-lastRaw[2])<.03)return;
  const tf=tiltInfo(e),ti=tiltAmt(tf.alt,tf.real),q=[+(x/W).toFixed(5),+(y/W).toFixed(5),+p.toFixed(3),Math.round(t),+ti.toFixed(2),+tf.az.toFixed(3),+leanAmt(tf.alt).toFixed(2)],dt=lastRaw?q[3]-lastRaw[3]:16;cur.r.push(q);
- lastRaw=[x,y,p,q[3]];if(SMO)feed(sim,TG.g,SMO.push(ptOf(q,W)),SMS);else simStep(sim,TG.g,q[0]*W,q[1]*W,q[2],dt,q[4],q[5],q[6])}
+ lastRaw=[x,y,p,q[3]];if(TG.g.page&&cur.r.length===1)frameOf(sim,q,W);if(SMO)feed(sim,TG.g,SMO.push(ptOf(q,W,sim)),SMS);else simStep(sim,TG.g,q[0]*W-sim.fx,q[1]*W-sim.fy,q[2],dt,q[4],q[5],q[6])}
 ink.addEventListener('pointerdown',e=>{
  if(penOnly&&e.pointerType!=='pen'&&e.pointerType!=='mouse')return;
  if(e.button===2||e.button===5){undo();return}           // S Pen 側鍵 = 復原
@@ -944,22 +954,64 @@ const PAPS=[
  {id:'hei',n:'黑紙',c:[27,26,28],tex:'plain',k:[.30,0,0]},{id:'heij',n:'黑紙金粉',c:[25,24,26],tex:'plain',k:[.30,1,0]},
  {id:'ci',n:'磁青紙',c:[24,40,72],tex:'plain',k:[.22,0,0]},{id:'cij',n:'磁青金粉',c:[23,38,69],tex:'plain',k:[.22,1,0]}];
 const INKS=[{id:'mo',n:'黑墨'},{id:'gold',n:'金墨'}];
-const FR={on:false,el:null,W:0,H:0,U:1,k:1,ar:0,strokes:[],undo:[],set:{pap:'hongj',ink:'gold',size:22},pg:null,gl:null,busy:0,L:{x:0,y:0,tx:0,ty:0,b0:null,raf:0},dr:null,q:false,lastUp:0,lastPen:0,lastEv:0,hdr:null};
+const FR={on:false,el:null,W:0,H:0,U:1,k:1,ar:0,uc:0,ox:0,oy:0,vs:null,strokes:[],undo:[],set:{pap:'hongj',ink:'gold',size:22},pg:null,gl:null,busy:0,L:{x:0,y:0,tx:0,ty:0,b0:null,raf:0},dr:null,q:false,lastUp:0,lastPen:0,lastEv:0,hdr:null};   // U：每單位的畫布像素、uc：每單位的 CSS 像素；ox/oy：視窗左上角在紙上的位置（畫布像素）；vs：視窗中心（單位 U）
 try{Object.assign(FR.set,JSON.parse(localStorage.getItem('lt_fr')||'{}'))}catch(_){}
 const frPap=()=>PAPS.find(p=>p.id===FR.set.pap)||PAPS[0],isDark=p=>p.c[0]*.3+p.c[1]*.59+p.c[2]*.11<60;
 function frP(){const c=P();c.size=+FR.set.size;c.ink=FR.set.ink;c.paper=frPap().tex;return c}
 function frSaveSet(){try{localStorage.setItem('lt_fr',JSON.stringify(FR.set))}catch(_){}}
 let frMT;function frMsg(t,ms){const e=$('frMsg');e.textContent=t;e.classList.add('show');clearTimeout(frMT);if(ms!==0)frMT=setTimeout(()=>e.classList.remove('show'),ms||1200)}
-// ---- 整頁緩衝 ----
-function mkPage(W,H,pap){const ink=new Uint8ClampedArray(W*H*4),gold=new Uint8Array(W*H*4),TS=128;
- const pg={page:true,W,H,canvas:{width:W,height:H},ink,gold,AX:inkTable(pap.c),snap:new Map(),d:null,
-  mark(x0,y0,x1,y1){const d=pg.d;if(!d)pg.d=[x0,y0,x1,y1];else{if(x0<d[0])d[0]=x0;if(y0<d[1])d[1]=y0;if(x1>d[2])d[2]=x1;if(y1>d[3])d[3]=y1}},
-  // 筆畫第一次碰到某磚時，留下落筆前的內容（合成的底，也是復原用的快照）
-  touch(tx,ty){const key=ty*1024+tx;let b=pg.snap.get(key);if(b)return b;b={k:new Uint8ClampedArray(TS*TS*4),g:new Uint8Array(TS*TS*4),tx,ty};pg.copy(b,true);pg.snap.set(key,b);return b},
-  copy(b,out){const x=b.tx*TS,y=b.ty*TS,w=Math.min(TS,W-x)*4,h=Math.min(TS,H-y);for(let r=0;r<h;r++){const p=((y+r)*W+x)*4,q=r*TS*4;if(out){b.k.set(ink.subarray(p,p+w),q);b.g.set(gold.subarray(p,p+w),q)}else{ink.set(b.k.subarray(q,q+w),p);gold.set(b.g.subarray(q,q+w),p)}}},
-  restore(snap){for(const b of snap.values()){pg.copy(b,false);pg.mark(b.tx*TS,b.ty*TS,Math.min(W,(b.tx+1)*TS)-1,Math.min(H,(b.ty+1)*TS)-1)}},
-  clear(){ink.fill(0);gold.fill(0);pg.snap=new Map();pg.mark(0,0,W-1,H-1)}};return pg}
-function frPushUndo(pg,list){list.push(pg.snap);pg.snap=new Map();let n=0;for(let i=list.length-1;i>=0;i--){n+=list[i].size;if(n>420||list.length-i>12){list.splice(0,i+1);break}}}   // 約 55 MB 上限
+// ---- 無邊的紙：以 128px 磚格存放墨與金，只有寫過的地方才佔記憶體；畫面是在紙上移動的視窗 ----
+// 筆跡（FR.strokes，座標單位 U）才是正本，磚只是快取：離太遠的可以丟掉，回來時再依筆跡重建
+const TZ=128,TK=(x,y)=>(y+32768)*65536+x+32768,ZT=new Uint8Array(TZ*TZ*4),TCAP=(navigator.deviceMemory||4)<4?1200:2400;   // 磚緩衝上限（每個 64 KB）
+function mkPage(U,pap){const tiles=new Map();
+ const pg={page:true,canvas:{width:16384,height:16384},U,tiles,AX:inkTable(pap.c),snap:new Map(),miss:new Set(),bb:null,d:null,
+  add(x,y){const r={K:null,G:null,ok:true,tx:x,ty:y,d:null};tiles.set(TK(x,y),r);return r},
+  mark(x0,y0,x1,y1){const d=pg.d;if(!d)pg.d=[x0,y0,x1,y1];else{if(x0<d[0])d[0]=x0;if(y0<d[1])d[1]=y0;if(x1>d[2])d[2]=x1;if(y1>d[3])d[3]=y1}
+   for(let ty=y0>>7;ty<=y1>>7;ty++)for(let tx=x0>>7;tx<=x1>>7;tx++){const r=tiles.get(TK(tx,ty));if(!r)continue;const a=Math.max(0,x0-tx*TZ),b=Math.max(0,y0-ty*TZ),c=Math.min(TZ-1,x1-tx*TZ),e=Math.min(TZ-1,y1-ty*TZ),q=r.d;if(!q)r.d=[a,b,c,e];else{if(a<q[0])q[0]=a;if(b<q[1])q[1]=b;if(c>q[2])q[2]=c;if(e>q[3])q[3]=e}}},
+  // 筆畫第一次碰到某磚時，留下落筆前的內容（合成的底，也是復原用的快照）；磚還沒重建好就先略過，之後重建時會包含這一筆
+  touch(tx,ty,gold){const key=TK(tx,ty),q=pg.bb;let b=pg.snap.get(key);if(b)return b;if(!q)pg.bb=[tx,ty,tx,ty];else{if(tx<q[0])q[0]=tx;if(ty<q[1])q[1]=ty;if(tx>q[2])q[2]=tx;if(ty>q[3])q[3]=ty}
+   const r=tiles.get(key);if(!r||!r.ok){pg.miss.add(key);return null}b={r,k:null,g:null,K:null,G:null};
+   if(gold){b.g=r.G?r.G.slice():ZT;b.G=r.G||(r.G=new Uint8Array(TZ*TZ*4))}else{b.k=r.K?r.K.slice():ZT;b.K=r.K||(r.K=new Uint8ClampedArray(TZ*TZ*4));if(r.G){b.g=r.G.slice();b.G=r.G}}
+   pg.snap.set(key,b);return b},
+  restore(snap){for(const[key,b]of snap){const r=tiles.get(key);if(!r||!r.ok)continue;if(b.k)r.K=b.k===ZT?null:b.k;if(b.g)r.G=b.g===ZT?null:b.g;pg.mark(r.tx*TZ,r.ty*TZ,r.tx*TZ+TZ-1,r.ty*TZ+TZ-1)}},
+  // 一筆寫完：交出快照，並記下這一筆實際碰到的範圍
+  done(s){const o={s:pg.snap,m:pg.miss,n:0};for(const b of o.s.values())o.n+=(b.k&&b.k!==ZT?1:0)+(b.g&&b.g!==ZT?1:0);const q=pg.bb;if(q&&!FR.pg.mini)BX.set(s,q.map((v,i)=>(v+(i>1?1:0))*TZ/U));pg.snap=new Map();pg.miss=new Set();pg.bb=null;return o}};return pg}
+function frPushUndo(o,list){list.push(o);let n=0;for(let i=list.length-1;i>=0;i--){n+=list[i].n;if(n>840||list.length-i>12){list.splice(0,i+1);break}}}   // 約 55 MB 上限
+// 筆跡的範圍（單位 U）：HX＝經過的點；BX＝著墨的範圍，寫過或重建過就是實際值，否則從寬估計
+const HX=new WeakMap(),BX=new WeakMap();
+function frHull(s){let h=HX.get(s);if(h)return h;h=[1e9,1e9,-1e9,-1e9];for(const q of s.r){if(q[0]<h[0])h[0]=q[0];if(q[1]<h[1])h[1]=q[1];if(q[0]>h[2])h[2]=q[0];if(q[1]>h[3])h[3]=q[1]}HX.set(s,h);return h}
+function frBB(s){let b=BX.get(s);if(b)return b;const h=frHull(s),c=Object.assign({},CD,s.c),B=BR[c.brush]||BR.jian;let t=0;for(const q of s.r)if(q[4]>t)t=q[4];const w=c.size*1.45*B.spread*c.thick*(1+1.2*t),m=(w*(2.5+1.5*Math.sqrt(B.cap)+1.4*c.tail)+42*c.tail+30)/600;b=[h[0]-m,h[1]-m,h[2]+m,h[3]+m];BX.set(s,b);return b}
+function frAll(){let h=null;for(const s of FR.strokes){const q=frHull(s);if(!h)h=q.slice();else{if(q[0]<h[0])h[0]=q[0];if(q[1]<h[1])h[1]=q[1];if(q[2]>h[2])h[2]=q[2];if(q[3]>h[3])h[3]=q[3]}}return h}
+// 視窗涵蓋的磚（含著色器取樣的邊，pad＝再往外多備一些）
+function frRect(pad,v){const[x,y,w,h]=v||[FR.ox,FR.oy,FR.W,FR.H],m=Math.ceil(FR.U/75+4)+(pad||0);return[Math.floor((x-m)/TZ),Math.floor((y-m)/TZ),Math.floor((x+w+m)/TZ),Math.floor((y+h+m)/TZ)]}
+// 範圍內需要重建的磚；沒有筆跡經過的直接記成空白
+function frMiss(r){const T=FR.pg.tiles,o=[];let S=null;for(let ty=r[1];ty<=r[3];ty++)for(let tx=r[0];tx<=r[2];tx++){const k=TK(tx,ty),t=T.get(k);if(t&&t.ok)continue;
+  if(!S){const f=FR.U/TZ;S=[];for(const s of FR.strokes){const b=frBB(s),q=[Math.floor(b[0]*f-.02),Math.floor(b[1]*f-.02),Math.floor(b[2]*f+.02),Math.floor(b[3]*f+.02)];if(q[0]<=r[2]&&q[2]>=r[0]&&q[1]<=r[3]&&q[3]>=r[1])S.push(q)}}
+  if(S.some(q=>q[0]<=tx&&q[2]>=tx&&q[1]<=ty&&q[3]>=ty))o.push([tx,ty,k]);else{FR.pg.add(tx,ty);if(t&&(t.K||t.G))frReq(true)}}return o}
+let frTok=0,frJR=false;   // frTok：筆跡被改動（復原、清空、換紙）就加一，進行中的重建作廢
+function frFill(){if(!FR.pg)return;const v=frMiss(frRect());FR.busy=v.length?1:0;if(!FR.busy&&FR.hold){FR.hold=false;frFit();frPaint(true)}if(!frJR)frJob()}
+async function frJob(){frJR=true;try{while(FR.on&&!FR.xp&&FR.pg){if(cur){await frNap(60);continue}const v=frMiss(frRect());FR.busy=v.length?1:0;if(v.length){await frMake(v,false);frEvict();continue}if(FR.hold)frFill();
+   if(PAN.on||frHot()){await frNap(120);continue}
+   // 閒著時先備好四周，滑過去就有字
+   const m=frMiss(frRect(.3*Math.max(FR.W,FR.H)));if(!m.length){frEvict();break}const cx=(FR.ox+FR.W/2)/TZ,cy=(FR.oy+FR.H/2)/TZ,D=t=>Math.max(Math.abs(t[0]-cx)/FR.W,Math.abs(t[1]-cy)/FR.H);let n=m[0];for(const t of m)if(D(t)<D(n))n=t;await frMake(m.filter(t=>t[0]>>3===n[0]>>3&&t[1]>>3===n[1]>>3),true)}}finally{frJR=false}}
+const frHot=()=>performance.now()-Math.max(FR.lastPen,FR.lastUp)<700;   // 筆還在附近：背景工作先讓開
+const frNap=ms=>new Promise(r=>setTimeout(r,ms||0));
+// 依筆跡重建一批磚：分段進行不卡畫面；完成才一次換上，期間新寫的筆畫也會補進去
+async function frMake(keys,bg,xp){const tk=frTok,U=FR.U,pap=frPap(),bp=mkPage(U,pap),f=U/TZ;for(const k of keys)bp.add(k[0],k[1]);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k of keys){x0=Math.min(x0,k[0]);y0=Math.min(y0,k[1]);x1=Math.max(x1,k[0]);y1=Math.max(y1,k[1])}
+ const hit=s=>{const b=frBB(s),a=Math.max(x0,Math.floor(b[0]*f-.02)),c=Math.min(x1,Math.floor(b[2]*f+.02)),e=Math.min(y1,Math.floor(b[3]*f+.02));for(let y=Math.max(y0,Math.floor(b[1]*f-.02));y<=e;y++)for(let x=a;x<=c;x++)if(bp.tiles.has(TK(x,y)))return true;return false};
+ const dead=()=>tk!==frTok||!FR.on||!!FR.xp!==!!xp||bg&&(PAN.on||FR.busy);const n=FR.strokes.reduce((a,s)=>a+(hit(s)?1:0),0),t0=performance.now();let t=t0,i=0,j=0,shown=false,ok=false;
+ for(;;){if(dead())break;if(i>=FR.strokes.length){if(cur){await frNap(60);continue}ok=true;break}const s=FR.strokes[i++];if(!hit(s))continue;const G=strokeGen(bp,{...s,c:{...s.c,paper:pap.tex}},U);
+  while(!G.next().done){if(performance.now()-t>(PAN.on||bg||frHot()?8:24)){if(!bg&&!xp&&!shown&&performance.now()-t0>250)shown=true;if(shown)frMsg(`重現筆跡 ${Math.min(j+1,n)} / ${n}`,0);await frNap();while((cur||bg&&frHot())&&!dead())await frNap(60);if(dead())break;t=performance.now()}}
+  if(dead())break;bp.done(s);j++}
+ if(shown&&!FR.xp)$('frMsg').classList.remove('show');if(!ok)return false;const r=frRect();let see=false;for(const[k,b]of bp.tiles){b.d=null;FR.pg.tiles.set(k,b);if(b.tx>=r[0]&&b.tx<=r[2]&&b.ty>=r[1]&&b.ty<=r[3])see=true}
+ if(!xp){if(!bg)frFill();if(see)frReq(true);if(!FR.busy){frTip();frDB.tell()}}return true}
+// 寫的時候還沒準備好的磚（多半在畫面外）：標成待重建，這一筆才會補上去
+function frSkip(m){if(!m.size)return;const T=FR.pg.tiles;for(const k of m){const r=T.get(k);if(r&&r.ok){if(r.K||r.G)r.ok=false;else T.delete(k)}}if(!frJR)frJob()}
+// 記憶體上限：先丟離畫面最遠的磚
+function frEvict(v){const T=FR.pg.tiles,sz=r=>(r.K?1:0)+(r.G?1:0);let n=0;for(const r of T.values())n+=sz(r);if(n<=TCAP&&T.size<=2e4)return;const k=frRect(v?0:.3*Math.max(FR.W,FR.H),v),cx=(k[0]+k[2])/2,cy=(k[1]+k[3])/2,L=[],q=v&&frRect();for(const[key,r]of T)if(!(q&&r.tx>=q[0]&&r.tx<=q[2]&&r.ty>=q[1]&&r.ty<=q[3])&&(r.tx<k[0]||r.tx>k[2]||r.ty<k[1]||r.ty>k[3]))L.push([Math.hypot(r.tx-cx,r.ty-cy),key,sz(r)]);
+ L.sort((a,b)=>b[0]-a[0]);for(const q of L){if(n<=TCAP*.75&&T.size<=1.5e4)break;T.delete(q[1]);n-=q[2]}}
+// 筆跡沒變、但畫法變了（換紙）：全部標成待重建，舊畫面先留著，做好才換
+function frStale(){const T=FR.pg.tiles;for(const[k,r]of T)if(r.K||r.G)r.ok=false;else T.delete(k);FR.undo=[];frTok++;frFill()}
 // ---- WebGL2 ----
 const FVS=`#version 300 es
 void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`;
@@ -967,6 +1019,10 @@ const FFS=`#version 300 es
 precision highp float;
 uniform sampler2D uInk,uGold,uPap,uFlk;   // 墨（預乘）、金（高度16位元・覆蓋・密度）、紙紋、灑金（法線xy・覆蓋・亂數）
 uniform vec2 uRes;                        // 畫布像素
+uniform vec2 uTex,uOrg;                   // 環狀磚貼圖的大小、視窗左上角在其中的位置
+uniform vec3 uPv;                         // 觀看中心 xy、1/長邊
+uniform float uSc;                        // 每個畫布像素對應的紙面像素（滑動中可降解析度）
+uniform vec2 uPp,uZo;uniform vec4 uFp;uniform float uYp;   // 紙紋、起伏、灑金、簾紋的相位（跟著紙走）
 uniform float uU,uDp,uHdr;                // 每單位像素、裝置像素比、1＝alpha 帶 HDR 倍率（1-.5*log2(倍率)/3）
 uniform vec3 uCol;                        // 紙色（線性）
 uniform vec4 uPk;                         // 纖維、灑金量、簾紋、紙紋格大小
@@ -998,28 +1054,28 @@ vec3 F(vec3 f0,float c){return f0+(1.-f0)*pow(1.-c,5.);}
 vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));}
 vec3 tone(vec3 c){float m=max(c.r,max(c.g,c.b));float k=m<.6?m:.6+.4*(1.-exp(-(m-.6)/.4));vec3 t=c*(k/max(m,1e-4));float w=clamp((m-1.)/3.,0.,1.);return mix(t,vec3(1.,.975,.88)*k,w*.80);}
 void main(){
- vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y),ir=1./uRes;
- float fb=texture(uPap,p/(uPk.w)).r-.5;
+ vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)*uSc,ir=1./uTex,wq=p+uOrg,pp=p/uPk.w+uPp;
+ float fb=texture(uPap,pp).r-.5;
  // 紙
  vec3 col=uCol*(1.+fb*uPk.x);
- col*=1.+uPk.z*.05*cos(p.y/uDp*1.35);
+ col*=1.+uPk.z*.05*cos(p.y/uDp*1.35+uYp);
  vec2 L=normalize(vec2(-.55,-.83)+uLit*.9);
- vec2 pv=(p-.5*uRes)/max(uRes.x,uRes.y);        // 近距離觀看：視線隨位置改變，平面也會映出漸層
+ vec2 pv=(p-uPv.xy)*uPv.z;        // 近距離觀看：視線隨位置改變，平面也會映出漸層
  float mt=0.;   // 金屬比例：只有金屬做高光壓縮，紙與墨保持原色
  const vec3 f0=vec3(1.,.63,.135);
  // 灑金：大片＋細粉
  if(uPk.y>0.){
-  vec4 a=texture(uFlk,p/(uDp*512.)),b=texture(uFlk,mat2(.8,.6,-.6,.8)*p/(uDp*331.)+.37);
+  vec4 a=texture(uFlk,p/(uDp*512.)+uFp.xy),b=texture(uFlk,mat2(.8,.6,-.6,.8)*p/(uDp*331.)+.37+uFp.zw);
   for(int i=0;i<2;i++){vec4 f=i==0?a:b;float m=smoothstep(.35,.65,f.b)*uPk.y;if(m<=0.)continue;
    vec3 N=normalize(vec3((f.rg-.5)*1.5,1.)),R=reflect(vec3(pv*.5,-1.),N);
    vec3 g=(env(R,.10)+.15)*F(f0,N.z);col=mix(col,g,m);mt=max(mt,m);}
  }
  // 墨
- vec4 k=texture(uInk,p*ir);mt*=1.-k.a;vec3 ik=k.a>0.?k.rgb/k.a:vec3(0.);ik=pow(ik,vec3(2.2));
+ vec4 k=texture(uInk,wq*ir);mt*=1.-k.a;vec3 ik=k.a>0.?k.rgb/k.a:vec3(0.);ik=pow(ik,vec3(2.2));
  col=mix(col,ik,k.a);
- vec4 t0=texture(uGold,p*ir);float c0=t0.b,h0=H(t0);
+ vec4 t0=texture(uGold,wq*ir);float c0=t0.b,h0=H(t0);
  // 金墨投影（浮起處在紙上落影）：越遠越淡越軟
- if(c0<.995){float sh=0.;for(int i=0;i<5;i++){float d=.25+float(i)*1.45*TH;vec4 t=texture(uGold,(p+L*d*uU)*ir);
+ if(c0<.995){float sh=0.;for(int i=0;i<5;i++){float d=.25+float(i)*1.45*TH;vec4 t=texture(uGold,(wq+L*d*uU)*ir);
    sh=max(sh,smoothstep(0.,1.5*TH+d*.40,H(t)*1.25*TH-d*.50)*t.b*(1.-.085*d));}
   col*=1.-.30*sh*(1.-c0);}
  if(c0>.003){
@@ -1028,17 +1084,17 @@ void main(){
   vec2 d=vec2(1.,0.);const mat2 RT=mat2(-.7373688,.6754903,-.6754903,-.7373688);
   float sa=1./(.50*uU*uU+.6),sb=1./(.073*RD*RD*uU*uU+1.),sc=1./(.51*RD*RD*uU*uU+2.);
   for(int i=0;i<16;i++){float f=(float(i)+.5)/16.,r=.8+RD*uU*pow(f,1.25);vec2 e=d*r;
-   float hp=Hs(texture(uGold,(p+e)*ir)),hn=Hs(texture(uGold,(p-e)*ir)),sl=(hp-hn)*uU/(2.*r),r2=r*r,q=r2*f;
+   float hp=Hs(texture(uGold,(wq+e)*ir)),hn=Hs(texture(uGold,(wq-e)*ir)),sl=(hp-hn)*uU/(2.*r),r2=r*r,q=r2*f;
    vec3 m=vec3(d.x*d.x,d.x*d.y,d.y*d.y);float w;
    w=q*exp(-r2*sa);A+=w*m;ga+=w*sl*d;w=q*exp(-r2*sb);B+=w*m;gb+=w*sl*d;hm+=w*(hp+hn)*.5;hw+=w;w=q*exp(-r2*sc);C+=w*m;gc+=w*sl*d;
    d=RT*d;}
   #define SOLVE(M,g) (vec2(M.z*g.x-M.y*g.y,M.x*g.y-M.y*g.x)/max(M.x*M.z-M.y*M.y,1e-9))
   ga=SOLVE(A,ga);gb=SOLVE(B,gb);gc=SOLVE(C,gc);hm/=hw;
-  float den=t0.a;vec2 z=p/uU;
+  float den=t0.a;vec2 z=p/uU+uZo;
   vec2 und=.11*vec2(sin(z.x*.061+1.7*sin(z.y*.037)),sin(z.y*.053+1.9*sin(z.x*.033)+1.3)); // 手工金面的極緩起伏
   ga*=TH;gb*=TH;gc*=TH;float bv=smoothstep(.05,.38,length(gc));   // 0＝頂面（抹平筆毛紋）→ 1＝斜面（保留銳利轉折）
   vec2 g=gb*mix(.12,.55,bv)+gc*mix(1.6,1.4,bv)+clamp(ga-gb,-.8,.8)*mix(ST,.3,bv);
-  vec2 px=vec2(max(1.,uDp),0.);g+=GR*vec2(texture(uPap,(p-px)/uPk.w).r-texture(uPap,(p+px)/uPk.w).r,texture(uPap,(p-px.yx)/uPk.w).r-texture(uPap,(p+px.yx)/uPk.w).r);   // 金層薄，順著紙面起伏
+  vec2 px=vec2(max(1.,uDp),0.)/uPk.w;g+=GR*vec2(texture(uPap,pp-px).r-texture(uPap,pp+px).r,texture(uPap,pp-px.yx).r-texture(uPap,pp+px.yx).r);   // 金層薄，順著紙面起伏
   g=g/sqrt(1.+.25*dot(g,g))+und;
   vec3 N=normalize(vec3(-g,1.));
   vec3 V=normalize(vec3(-pv*.60,1.)),R=reflect(-V,N);
@@ -1063,7 +1119,7 @@ function frGL(){const cv=$('frCv');let g=FR.gl;if(!g){g=cv.getContext('webgl2',{
 function frGLInit(){const g=FR.gl,sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())console.error(g.getShaderInfoLog(o));return o};
  const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,FVS));g.attachShader(p,sh(g.FRAGMENT_SHADER,FFS));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return false;
  g.useProgram(p);const T=FR.T={p,u:{},ink:g.createTexture(),gold:g.createTexture(),pap:g.createTexture(),flk:g.createTexture(),papK:null};
- for(const n of['uInk','uGold','uPap','uFlk','uRes','uU','uDp','uHdr','uCol','uPk','uLit'])T.u[n]=g.getUniformLocation(p,n);
+ for(const n of['uInk','uGold','uPap','uFlk','uRes','uU','uDp','uHdr','uCol','uPk','uLit','uTex','uOrg','uPv','uSc','uPp','uZo','uFp','uYp'])T.u[n]=g.getUniformLocation(p,n);
  g.uniform1i(T.u.uInk,0);g.uniform1i(T.u.uGold,1);g.uniform1i(T.u.uPap,2);g.uniform1i(T.u.uFlk,3);g.pixelStorei(g.UNPACK_ALIGNMENT,1);
  g.bindVertexArray(g.createVertexArray());g.disable(g.BLEND);g.disable(g.DEPTH_TEST);
  g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,T.flk);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,1024,1024,0,g.RGBA,g.UNSIGNED_BYTE,flakeTex());g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);return true}
@@ -1073,37 +1129,60 @@ let FLK=null;function flakeTex(){if(FLK)return FLK;const N=1024,a=new Uint8Array
   const B=Math.ceil(R*1.2)+1;for(let y=-B;y<=B;y++)for(let x=-B;x<=B;x++){let d=1e9;for(let i=0;i<n;i++){const p=v[i],q=v[(i+1)%n],x0=Math.cos(p[0])*p[1],y0=Math.sin(p[0])*p[1],x1=Math.cos(q[0])*q[1],y1=Math.sin(q[0])*q[1],l=Math.hypot(x1-x0,y1-y0)||1;d=Math.min(d,((x1-x0)*(y-y0)-(y1-y0)*(x-x0))/l)}
    const m=Math.max(0,Math.min(1,d+.5))*255;if(m<1)continue;const j=(((cy+y)&1023)*N+((cx+x)&1023))*4;if(m>=a[j+2]){a[j]=nx;a[j+1]=ny;a[j+2]=m;a[j+3]=id}}};
  for(let i=0;i<5200;i++)put(r()*N|0,r()*N|0,.5+.9*r()*r(),4,.9);for(let i=0;i<190;i++)put(r()*N|0,r()*N|0,1.6+2.6*r(),5,.55);for(let i=0;i<34;i++)put(r()*N|0,r()*N|0,4+8*r()*r(),6,.4);return FLK=a}
-// 建立整頁貼圖並送入全部內容
-function frTex(){const g=FR.gl,T=FR.T,pg=FR.pg;if(!T||!pg)return;[[0,T.ink,pg.ink],[1,T.gold,pg.gold]].forEach(([u,t,d])=>{g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,pg.W,pg.H,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(d.buffer));
-  for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v)});pg.d=null}
-function frUp(){const g=FR.gl,T=FR.T,pg=FR.pg,d=pg.d;if(!d)return null;pg.d=null;const w=d[2]-d[0]+1,h=d[3]-d[1]+1;g.pixelStorei(g.UNPACK_ROW_LENGTH,pg.W);const o=(d[1]*pg.W+d[0])*4,n=((h-1)*pg.W+w)*4;   // 只交出需要的範圍（Safari 會把跳過的列也整段複製）
- [[0,T.ink,pg.ink],[1,T.gold,pg.gold]].forEach(([u,t,a])=>{g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,t);g.texSubImage2D(g.TEXTURE_2D,0,d[0],d[1],w,h,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(a.buffer,o,n))});
- g.pixelStorei(g.UNPACK_ROW_LENGTH,0);return d}
-// 重畫：full＝整頁（換紙、光源移動），否則只畫有變動的範圍
-function frPaint(full,sdr){const hd=FR.hdr&&!FR.hp&&!sdr;let R=null;const g=FR.gl,T=FR.T,pg=FR.pg;if(!g||!T||!pg||g.isContextLost())return;const d=frUp();if(!full&&!d)return;const pap=frPap();
+// 磚貼圖排成環狀（座標取餘數）：視窗移動時只需補上新露出來的磚
+function frTex(){const g=FR.gl,T=FR.T;if(!T||!FR.pg)return;const m=2*Math.ceil(FR.U/75+4),w=Math.ceil((FR.W+m)/TZ)+1,h=Math.ceil((FR.H+m)/TZ)+1;if(T.tw===w&&T.th===h)return;T.tw=w;T.th=h;T.sl=new Array(w*h).fill(0);
+ [[0,T.ink],[1,T.gold]].forEach(([u,t])=>{g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w*TZ,h*TZ,0,g.RGBA,g.UNSIGNED_BYTE,null);
+  for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.REPEAT],[g.TEXTURE_WRAP_T,g.REPEAT]])g.texParameteri(g.TEXTURE_2D,k,v)})}
+function frSync(v){const g=FR.gl,T=FR.T,r=frRect(0,v),M=FR.pg.tiles;g.pixelStorei(g.UNPACK_ROW_LENGTH,TZ);
+ for(let ty=r[1];ty<=r[3];ty++)for(let tx=r[0];tx<=r[2];tx++){const X=(tx%T.tw+T.tw)%T.tw,Y=(ty%T.th+T.th)%T.th,i=Y*T.tw+X,t=M.get(TK(tx,ty)),w=t&&(t.K||t.G)?t:0;let d=null;if(T.sl[i]!==w)d=[0,0,TZ-1,TZ-1];else if(w)d=w.d;if(w)w.d=null;if(!d)continue;T.sl[i]=w;
+  const W=d[2]-d[0]+1,H=d[3]-d[1]+1,o=(d[1]*TZ+d[0])*4,n=((H-1)*TZ+W)*4;[[0,T.ink,w&&w.K],[1,T.gold,w&&w.G]].forEach(([u,q,a])=>{g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,q);g.texSubImage2D(g.TEXTURE_2D,0,X*TZ+d[0],Y*TZ+d[1],W,H,g.RGBA,g.UNSIGNED_BYTE,a?new Uint8Array(a.buffer,o,n):ZT.subarray(o,o+n))})}
+ g.pixelStorei(g.UNPACK_ROW_LENGTH,0)}
+// 把紙上從 (ox,oy) 起的一塊畫到目前的繪圖目標（cw×ch）；sc＝每像素對應的紙面像素、pv＝觀看中心與 1/長邊、R＝只畫這個範圍
+const fr1=v=>v-Math.floor(v);
+function frDraw(ox,oy,cw,ch,sc,pv,hd,R){const g=FR.gl,T=FR.T,u=T.u,pap=frPap(),uu=FR.U/600,pw=256*uu,dp=FR.k,tw=T.tw*TZ,th=T.th*TZ;
  if(T.papK!==pap.tex){T.papK=pap.tex;const m=paperMap(pap.tex)[0];g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,T.pap);g.texImage2D(g.TEXTURE_2D,0,g.R8,m.n,m.n,0,g.RED,g.UNSIGNED_BYTE,m.a);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)}
- const u=T.u,W=pg.W,H=pg.H,uu=FR.U/600;g.viewport(0,0,W,H);g.uniform2f(u.uRes,W,H);g.uniform1f(u.uU,uu);g.uniform1f(u.uDp,FR.k);g.uniform1f(u.uHdr,hd?1:0);g.uniform3f(u.uCol,s2l(pap.c[0]),s2l(pap.c[1]),s2l(pap.c[2]));g.uniform4f(u.uPk,pap.k[0],pap.k[1],pap.k[2],256*uu);g.uniform2f(u.uLit,FR.L.x,FR.L.y);
- if(full)g.disable(g.SCISSOR_TEST);else{const m=Math.ceil(uu*8+4),x=Math.max(0,d[0]-m),y=Math.max(0,d[1]-m),x1=Math.min(W,d[2]+m+1),y1=Math.min(H,d[3]+m+1);g.enable(g.SCISSOR_TEST);g.scissor(x,H-y1,x1-x,y1-y);R=[x,y,x1,y1]}
- g.drawArrays(g.TRIANGLES,0,3);if(hd)FR.hdr.draw(R)}
-function frReq(full){if(full)FR.qf=true;if(FR.q)return;FR.q=true;requestAnimationFrame(()=>{FR.q=false;const f=FR.qf;FR.qf=false;if(FR.on)frPaint(f)})}
-// ---- 版面：頁面比例在第一筆時定下，之後旋轉或換螢幕只等比縮放 ----
+ g.viewport(0,0,cw,ch);g.uniform2f(u.uRes,cw,ch);g.uniform1f(u.uSc,sc);g.uniform2f(u.uTex,tw,th);g.uniform2f(u.uOrg,(ox%tw+tw)%tw,(oy%th+th)%th);g.uniform3f(u.uPv,pv[0],pv[1],pv[2]);g.uniform1f(u.uU,uu);g.uniform1f(u.uDp,dp);g.uniform1f(u.uHdr,hd?1:0);
+ g.uniform3f(u.uCol,s2l(pap.c[0]),s2l(pap.c[1]),s2l(pap.c[2]));g.uniform4f(u.uPk,pap.k[0],pap.k[1],pap.k[2],pw);g.uniform2f(u.uLit,FR.L.x,FR.L.y);
+ g.uniform2f(u.uPp,fr1(ox/pw),fr1(oy/pw));g.uniform2f(u.uZo,ox/uu,oy/uu);g.uniform4f(u.uFp,fr1(ox/dp/512),fr1(oy/dp/512),fr1((.8*ox-.6*oy)/dp/331),fr1((.6*ox+.8*oy)/dp/331));g.uniform1f(u.uYp,oy/dp*1.35%6.283185307);
+ if(R){g.enable(g.SCISSOR_TEST);g.scissor(R[0],ch-R[3],R[2]-R[0],R[3]-R[1])}else g.disable(g.SCISSOR_TEST);g.drawArrays(g.TRIANGLES,0,3)}
+// 重畫：full＝整個畫面（移動、換紙、光源移動），否則只畫有變動的範圍
+function frPaint(full){const hd=FR.hdr&&!FR.hp,g=FR.gl,pg=FR.pg;if(!g||!FR.T||!pg||FR.hold||FR.xp||g.isContextLost())return;const d=pg.d;pg.d=null;if(!full&&!d)return;frSync();const W=FR.W,H=FR.H;let R=null;
+ if(!full&&!FR.lo){const m=Math.ceil(FR.U/75+4),x=Math.max(0,d[0]-FR.ox-m),y=Math.max(0,d[1]-FR.oy-m),x1=Math.min(W,d[2]-FR.ox+m+1),y1=Math.min(H,d[3]-FR.oy+m+1);if(x1<=x||y1<=y)return;R=[x,y,x1,y1]}
+ const cv=$('frCv');frDraw(FR.ox,FR.oy,cv.width,cv.height,FR.lo?2:1,[W/2,H/2,1/Math.max(W,H)],hd,R);if(hd)FR.hdr.draw(R)}
+function frReq(full){if(full&&PAN.on){PAN.dirty=true;return}if(full)FR.qf=true;if(FR.q)return;FR.q=true;requestAnimationFrame(()=>{FR.q=false;const f=FR.qf;FR.qf=false;if(FR.on)frPaint(f)})}
+// ---- 版面：紙永遠鋪滿畫面。字的大小在第一筆時定下，之後旋轉、分割畫面只改變看得到的範圍 ----
 const FR_MAX=6.3e6;
-function frLayout(){if(!FR.on||!FR.loaded||cur)return;const st=$('frStage').getBoundingClientRect(),w=Math.max(50,st.width),h=Math.max(50,st.height),d=window.devicePixelRatio||1,has=FR.strokes.length;if(!has||!FR.ar)FR.ar=w/h;
- let pw=w,ph=w/FR.ar;if(ph>h+.5){ph=h;pw=h*FR.ar}const k=Math.min(d,Math.sqrt(FR_MAX/(pw*ph)));const W=Math.round(pw*k),H=Math.round(ph*k);
- const el=FR.el;el.style.width=pw+'px';el.style.height=ph+'px';el.style.left=(w-pw)/2+'px';el.style.top=(h-ph)/2+'px';$('free').style.setProperty('--px',(w-pw)/2+'px');$('free').style.setProperty('--py',(h-ph)/2+'px');FR.pw=pw;dpr=d;const b=$('b3d');b.width=Math.round(w*d);b.height=Math.round(h*d);b3Req();
- if(FR.pg&&(FR.pg.W===W&&FR.pg.H===H||has&&Math.abs(W/FR.pg.W-1)<.15)){FR.tg=null;FR.k=FR.pg.W/pw;frDot();return}   // 尺寸差不多：沿用現有畫面，只縮放
- if(has&&FR.pg){FR.tg=[W,H];frReplay();return}   // 先保留舊畫面（由 CSS 縮放），新尺寸重建好再換上
- frSwap(mkPage(W,H,frPap()),[]);if(has)frReplay()}
-function frSwap(pg,un){FR.tg=null;FR.pg=pg;FR.undo=un;FR.W=pg.W;FR.H=pg.H;FR.U=Math.min(pg.W,pg.H);FR.k=pg.W/FR.pw;for(const c of[$('frCv'),$('frHdr')])if(c.width!==pg.W||c.height!==pg.H){c.width=pg.W;c.height=pg.H}frTex();frPaint(true);frDot()}
-// 依筆跡重建整頁（開啟、換尺寸、換會影響暈染的紙）：分段進行，不卡畫面
-let frTok=0;async function frReplay(){const tk=++frTok,pap=frPap(),[W,H]=FR.tg||[FR.W,FR.H],pg=mkPage(W,H,pap),U=Math.min(W,H),L=FR.strokes.slice(),un=[];FR.busy=1;let t=performance.now(),shown=false;const t0=t;
- for(let i=0;i<L.length;i++){const s=L[i];runStroke(pg,{...s,c:{...s.c,paper:pap.tex}},undefined,U);frPushUndo(pg,un);if(performance.now()-t>24){if(t-t0>250){shown=true;frMsg(`重現筆跡 ${i+1} / ${L.length}`,0)}await new Promise(r=>setTimeout(r));if(tk!==frTok)return;t=performance.now()}}
- FR.busy=0;FR.tg=null;if(shown)$('frMsg').classList.remove('show');frSwap(pg,un);frTip();frDB.tell()}
+function frLayout(){if(FR.xp){FR.rl=true;return}if(!FR.on||!FR.loaded||cur)return;frPanStop();const st=$('frStage').getBoundingClientRect(),w=Math.max(50,st.width),h=Math.max(50,st.height),d=window.devicePixelRatio||1,has=FR.strokes.length>0;
+ if(!has){FR.uc=Math.min(w,h);FR.ar=w/h}else if(!FR.uc){const a=FR.ar||w/h,pw=Math.min(w,h*a);FR.uc=Math.min(pw,pw/a);FR.vs=FR.vs||[a>=1?a/2:.5,a>=1?.5:.5/a]}   // 舊作品（固定大小的一頁）：照原來的大小置中
+ const kt=Math.min(d,Math.sqrt(FR_MAX/(w*h)));if(!(has&&FR.pg&&FR.kd===d&&FR.k<=kt*1.12&&FR.k>=kt*.8))FR.k=kt;FR.kd=d;if(FR.pw&&Math.abs(w-FR.pw)>1)frMapHide();const U=Math.max(1,Math.round(FR.uc*FR.k));FR.W=Math.round(w*FR.k);FR.H=Math.round(h*FR.k);FR.pw=w;
+ dpr=d;const b=$('b3d');b.width=Math.round(w*d);b.height=Math.round(h*d);b3Req();
+ if(!has){FR.vs=null;if(FR.set.v){delete FR.set.v;frSaveSet()}}if(!FR.vs)FR.vs=[FR.W/2/U,FR.H/2/U];FR.ox=Math.round(FR.vs[0]*U-FR.W/2);FR.oy=Math.round(FR.vs[1]*U-FR.H/2);
+ if(!FR.pg||FR.pg.U!==U){frTok++;FR.hold=has&&!!FR.pg;FR.pg=mkPage(U,frPap());FR.U=U;FR.undo=[]}   // 解析度變了：舊畫面先留著，字重建好再換上
+ if(!FR.hold){frFit();frPaint(true)}frFill();frDot()}
+function frFit(){const s=FR.lo?2:1,W=Math.ceil(FR.W/s),H=Math.ceil(FR.H/s);for(const c of[$('frCv'),$('frHdr')])if(c.width!==W||c.height!==H){c.width=W;c.height=H}frTex()}
+// ---- 移動紙面：手指滑動（手指寫字時用兩指）、滾輪、方向鍵 ----
+const PAN={on:false,x:0,y:0,raf:0,dirty:false,pt:false,h:[],fl:null,tw:null,av:16,sl:0,ov:0,wh:false,wt:0};
+// 可到達的範圍：所有字跡再往外一整個畫面；寫到哪裡，範圍就跟著延伸
+function frView(x,y){const U=FR.U,W=FR.W,H=FR.H,q=frAll()||[0,0,W/U,H/U],c=(v,a,b,o)=>Math.max(Math.min(a,o),Math.min(Math.max(b,o),v));x=c(x,q[0]*U-W,q[2]*U,FR.ox);y=c(y,q[1]*U-H,q[3]*U,FR.oy);PAN.x=x;PAN.y=y;x=Math.round(x);y=Math.round(y);
+ if(x===FR.ox&&y===FR.oy)return false;FR.ox=x;FR.oy=y;FR.vs=[(x+W/2)/U,(y+H/2)/U];FR.busy=frMiss(frRect()).length?1:0;if(FR.busy&&!frJR)frJob();frReq(true);return true}
+function frPanOn(){if(PAN.on)return;PAN.on=true;PAN.x=FR.ox;PAN.y=FR.oy;PAN.h=[];PAN.fl=PAN.tw=null;PAN.pt=false;PAN.sl=0;PAN.ov=0;PAN.wh=false;PAN.av=16;B3.pen.vis=false;b3Req();if(FR.hdr&&FR.hdr.slow){FR.hp=true;$('frHdr').classList.remove('on');PAN.dirty=true}if(!PAN.raf)PAN.raf=requestAnimationFrame(frPanLoop)}
+function frPanBy(dx,dy,t){frPanOn();PAN.fl=PAN.tw=null;PAN.h.push([t,dx,dy]);while(PAN.h.length&&t-PAN.h[0][0]>90)PAN.h.shift();const x=PAN.x-dx*FR.k,y=PAN.y-dy*FR.k;frView(x,y);
+ PAN.ov+=Math.hypot(PAN.x-x,PAN.y-y);if(!PAN.tip&&PAN.ov>60*FR.k){PAN.tip=true;frNote('再往外沒有字了；在這裡寫字，紙就會繼續延伸',2600)}}
+// 放開：帶一點慣性滑行
+function frPanUp(t){if(!PAN.on)return;let x=0,y=0;const h=PAN.h.filter(q=>t-q[0]<70);for(const q of h.slice(1)){x+=q[1];y+=q[2]}const dt=h.length>1?h[h.length-1][0]-h[0][0]:0;if(dt>8&&!frRM){const s=Math.min(1,4/(Math.hypot(x,y)/dt+1e-6));PAN.fl=[x/dt*s,y/dt*s];if(Math.hypot(...PAN.fl)>.12)return}frPanStop()}
+function frPanTo(x,y){frPanOn();if(frRM){frView(x,y);frPanStop();return}PAN.fl=null;PAN.tw=[PAN.x,PAN.y,x,y,performance.now()]}
+function frPanLoop(n){PAN.raf=0;if(!PAN.on)return;const dt=Math.min(200,n-(PAN.ln||n));PAN.ln=n;
+ if(PAN.pt&&dt>0&&!FR.busy){PAN.av=PAN.av*.7+Math.min(dt,45)*.3;PAN.sl=PAN.av>27?PAN.sl+1:0;if(PAN.sl>3&&!FR.lo){FR.lo=true;FR.hp=!!FR.hdr;$('frHdr').classList.remove('on');frFit();PAN.dirty=true}}   // 這台畫不快：滑動中先降解析度，停下就恢復
+ let end=false;if(PAN.tw){const q=PAN.tw,a=Math.min(1,(n-q[4])/280),e=a<0?0:1-Math.pow(1-a,3);frView(q[0]+(q[2]-q[0])*e,q[1]+(q[3]-q[1])*e);end=a>=1}
+ else if(PAN.fl&&dt>0){const v=PAN.fl,m=frView(PAN.x-v[0]*dt*FR.k,PAN.y-v[1]*dt*FR.k),e=Math.exp(-dt/320);v[0]*=e;v[1]*=e;end=!m&&Math.hypot(...v)*dt*FR.k>1||Math.hypot(...v)<.03}
+ PAN.pt=PAN.dirty;if(PAN.dirty){PAN.dirty=false;frPaint(true)}if(end)frPanStop();else PAN.raf=requestAnimationFrame(frPanLoop)}
+function frPanStop(){clearTimeout(PAN.wt);if(!PAN.on)return;PAN.on=false;PAN.fl=PAN.tw=null;cancelAnimationFrame(PAN.raf);PAN.raf=0;PAN.ln=0;if(FR.lo){FR.lo=false;frFit();PAN.dirty=true}if(PAN.dirty){PAN.dirty=false;frPaint(true)}if(FR.hp)frHpEnd(1200);FR.set.v=FR.vs.map(v=>+v.toFixed(4));frSaveSet();frFill()}
+function frHpEnd(ms){clearTimeout(FR.ht);FR.ht=setTimeout(()=>{if(PAN.on||FR.xp||FR.hold)frHpEnd(ms);else if(!cur&&FR.on){FR.hp=false;frHdrShow()}},ms)}
 // ---- 書寫 ----
 function frPopHide(){const o=$('frPop').classList.contains('show');$('frPop').classList.remove('show');$('frLogo').setAttribute('aria-expanded','false');return o}
 function frPopShow(){if(frPopHide())return;frFing();if(!FR.busy)$('frMsg').classList.remove('show');$('frPop').classList.add('show');$('frLogo').setAttribute('aria-expanded','true');if(!FR.set.seen){FR.set.seen=true;frSaveSet()}}
 // ---- LOGO：點一下開選單，長按隱藏成純紙；隱藏後輕點原位置仍會開選單、長按叫回 LOGO（從那裡起筆寫字不受影響） ----
-const FR_LP=550,frTip=()=>{if(!FR.tp||!FR.on||FR.busy)return;FR.tp=false;if(FR.pure)frMsg('點紙的左上角可開啟選單',2200);else if(!FR.set.seen)frMsg('點紙左上角的 ProArt 開啟選單，長按可隱藏',4000)},frNote=(t,ms)=>{if(!FR.pure)frMsg(t,ms)};   // frNote：純紙畫面時不打擾
+const FR_LP=550,frTip=()=>{if(!FR.tp||!FR.on||FR.busy)return;FR.tp=false;if(!FR.set.pan){FR.set.pan=true;frSaveSet();frMsg((penOnly?'手指':'兩指')+'滑動可以移動紙面，上下左右都能繼續寫',4000)}else if(FR.pure)frMsg('點紙的左上角可開啟選單',2200);else if(!FR.set.seen)frMsg('點紙左上角的 ProArt 開啟選單，長按可隱藏',4000)},frNote=(t,ms)=>{if(!FR.pure)frMsg(t,ms)};   // frNote：純紙畫面時不打擾
 function frPure(on,quiet){$('free').classList.toggle('pure',on);FR.pure=on;$('frLogo').classList.remove('prs');$('frPureB').textContent=on?'顯示 LOGO':'全螢幕・只看紙';if(FR.set.pure!==on){FR.set.pure=on;frSaveSet()}if(on&&!quiet){frPopHide();frMsg('點紙的左上角可開啟選單',2200)}}
 function frLogoInit(){const b=$('frLogo');let q=0,long=false,lx=0,ly=0;const off=()=>{clearTimeout(q);q=0;b.classList.remove('prs')};b.addEventListener('contextmenu',e=>e.preventDefault());
  b.addEventListener('pointermove',e=>{if(q&&Math.hypot(e.clientX-lx,e.clientY-ly)>18)off()});b.addEventListener('pointerdown',e=>{long=false;lx=e.clientX;ly=e.clientY;clearTimeout(q);if(e.button>0)return;b.classList.add('prs');q=setTimeout(()=>{q=0;long=true;frPure(true)},FR_LP)});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,off);
@@ -1117,41 +1196,51 @@ function frHold(e,k){const h=FR.lh,tc=e.pointerType==='touch';
  if(mv){if(h.on)frPure(h.pure,true);return}
  if(!h.on&&(!h.tap||e.type!=='pointerup'||!tc&&h.far>5))return;if(cur&&e.pointerId===FR.pid)frDrop();clearTimeout(FR.wt);$('free').classList.remove('wr');if(!h.on)frPopShow()}
 // 丟棄尚未完成的一筆（手掌先碰到、或其實是兩指手勢）
-function frDrop(){FR.pg.restore(FR.pg.snap);FR.pg.snap=new Map();cur=sim=SMO=null;if(FR.hp){clearTimeout(FR.ht);FR.ht=setTimeout(()=>{if(!cur&&FR.on){FR.hp=false;frHdrShow()}},4000)}frBar();frReq()}
+function frDrop(){const p=FR.pg;p.restore(p.snap);p.snap=new Map();p.miss=new Set();p.bb=null;cur=sim=SMO=null;if(FR.hp)frHpEnd(4000);frBar();frReq()}
 function frBar(){clearTimeout(FR.wt);FR.wt=setTimeout(()=>{if(!cur)$('free').classList.remove('wr')},600)}   // 連續書寫時 LOGO 不接收點按，筆畫可以直接寫過去
 function frDown(e){const tc=e.pointerType==='touch',open=frPopHide();if(!open)frHold(e,0);if(!tc)FR.lastPen=e.timeStamp;if(tc)frTouch(e,0);
  if(tc&&penOnly)return;if(open){if(!tc)e.preventDefault();return}if(e.button===2||e.button===5){frUndo();return}e.preventDefault();if(e.button>0)return;
  if(cur){if(FR.pt==='touch'&&(!tc||frT.p.size>1&&e.timeStamp-t0<250)){frDrop();if(tc)return}else if(e.timeStamp-FR.lastEv>600)frEnd(e.timeStamp);else return}if(tc&&frT.p.size>1)return;
- if(FR.busy||!FR.pg){frMsg('正在重現筆跡，請稍候');return}
+ frPanStop();if(FR.xp){frMsg('正在整理圖片，請稍候');return}if(FR.hold||!FR.pg){frMsg('正在重現筆跡，請稍候');return}
  try{FR.el.setPointerCapture(e.pointerId)}catch(_){}FR.pid=e.pointerId;FR.pt=e.pointerType;FR.lastEv=e.timeStamp;const c=frP();if($('reload').value==='stroke'||e.timeStamp-FR.lastUp>1200||inkLevel<.3)inkLevel=c.load;   // 停頓一下就當作蘸過墨
  const lv=Math.round(+$('smooth').value)/100;cur={v:2,c,seed:(Math.random()*1e9)|0,ink0:+inkLevel.toFixed(3),r:[],smS:lv};sim=newSim(c,cur.seed,cur.ink0,FR.U);SMO=lv>0?mkSmooth(Math.max(1,sim.u*1.1),lv):null;SMS={t:null};t0=e.timeStamp;lastRaw=null;PST.o=null;
  clearTimeout(FR.wt);clearTimeout(FR.ht);$('free').classList.add('wr');if(FR.hdr&&FR.hdr.slow&&!FR.hp){FR.hp=true;requestAnimationFrame(frHdrShow)}add(e);if(!tc)b3Pointer(e,true);frReq()}
 function frMove(e){const tc=e.pointerType==='touch';frHold(e,1);if(tc)frTouch(e,1);else FR.lastPen=e.timeStamp;if(tc&&penOnly)return;if(!cur){if(!tc)b3Pointer(e,false);return}if(e.pointerId!==FR.pid)return;e.preventDefault();FR.lastEv=e.timeStamp;
  const l=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const c of(l.length?l:[e]))add(c);if(!tc)b3Pointer(e,true);frReq()}
 function frEnd(ts){if(!cur)return;const c=cur;cur=null;
- if(c.r.length){if(SMO)feed(sim,FR.pg,SMO.finish(),SMS);simTail(sim,FR.pg);FR.strokes.push(c);frPushUndo(FR.pg,FR.undo);let k=0;for(const q of sim.bs)k+=q.k;inkLevel=Math.max(0,k/sim.bs.length);psSave();penStat();if(inkLevel<.06)frNote('筆快乾了，停一下會自動蘸墨');frDB.put(FR.strokes.length-1,c)}
- SMO=null;sim=null;FR.lastUp=ts;frBar();if(FR.hp){clearTimeout(FR.ht);FR.ht=setTimeout(()=>{if(!cur&&FR.on){FR.hp=false;frHdrShow()}},4000)}frReq()}
+ if(c.r.length){if(SMO)feed(sim,FR.pg,SMO.finish(),SMS);simTail(sim,FR.pg);FR.strokes.push(c);const o=FR.pg.done(c);frPushUndo(o,FR.undo);frSkip(o.m);if(!FR.set.v){FR.set.v=FR.vs.map(v=>+v.toFixed(4));frSaveSet()}let k=0;for(const q of sim.bs)k+=q.k;inkLevel=Math.max(0,k/sim.bs.length);psSave();penStat();if(inkLevel<.06)frNote('筆快乾了，停一下會自動蘸墨');frDB.put(FR.strokes.length-1,c)}
+ SMO=null;sim=null;FR.lastUp=ts;frBar();if(FR.hp)frHpEnd(4000);frReq()}
 function frUp2(e){const tc=e.pointerType==='touch';frHold(e,2);if(tc)frTouch(e,e.type==='pointercancel'?3:2);else FR.lastPen=e.timeStamp;if(tc&&penOnly||!cur||e.pointerId!==FR.pid)return;frEnd(e.timeStamp);if(!tc)b3Pointer(e,false)}
-function frUndo(){if(cur||FR.busy||!FR.strokes.length)return false;const s=FR.strokes.pop();frDB.del(FR.strokes.length);if(s.ink0>inkLevel)inkLevel=s.ink0;const b=FR.undo.pop();if(b){FR.pg.restore(b);frReq()}else frReplay();return true}
-let frCT=0;function frClear(){if(cur||!FR.loaded)return;const b=$('frClear');if(!FR.strokes.length){frMsg('這張紙是空的');return}if(!frCT){b.textContent='確定清空';b.classList.add('on');frCT=setTimeout(()=>{frCT=0;b.textContent='清空';b.classList.remove('on')},3000);return}
- clearTimeout(frCT);frCT=0;b.textContent='清空';b.classList.remove('on');frTok++;FR.busy=0;$('frMsg').classList.remove('show');FR.strokes=[];FR.undo=[];frDB.clear();FR.pg.clear();FR.pg.AX=inkTable(frPap().c);FR.ar=0;frLayout();inkLevel=P().load;frReq(true)}
-// ---- 光：平板傾斜或手指滑動帶動反光 ----
-const frT={p:new Map(),t0:0,max:0,mv:false,x:0,y:0};
-function frTouch(e,k){if(k===0){if(!frT.p.size){frT.t0=e.timeStamp;frT.max=0;frT.mv=false}frT.p.set(e.pointerId,{x:e.clientX,y:e.clientY});frT.max=Math.max(frT.max,frT.p.size);return}
- const q=frT.p.get(e.pointerId);if(!q)return;if(k===3){frT.p.delete(e.pointerId);frT.max=9;return}   // 系統判定為手掌而取消：不是手勢
- if(k===1){const dx=e.clientX-q.x,dy=e.clientY-q.y;if(!frT.mv&&Math.hypot(dx,dy)<18)return;frT.mv=true;q.x=e.clientX;q.y=e.clientY;
-  if(penOnly&&frT.p.size===1&&!cur&&e.timeStamp-FR.lastPen>900){if(!FR.lastPen&&!FR.tip){FR.tip=true;frMsg('目前只接受筆寫字；要用手指寫，請點紙的左上角，打開「手指可寫」',3200)}const r=FR.el.getBoundingClientRect();frLight(FR.L.tx+dx/r.width*2.4,FR.L.ty+dy/r.height*2.4)}return}
- frT.p.delete(e.pointerId);if(!frT.p.size&&frT.max===2&&!frT.mv&&e.timeStamp-frT.t0<350&&!cur&&e.timeStamp-FR.lastPen>900&&frUndo())frNote('復原')}
+function frUndo(){if(cur||!FR.loaded||!FR.pg||FR.xp||!FR.strokes.length)return false;const s=FR.strokes[FR.strokes.length-1],h=frHull(s),U=FR.U,T=FR.pg.tiles;
+ if(h[2]*U<FR.ox||h[0]*U>FR.ox+FR.W||h[3]*U<FR.oy||h[1]*U>FR.oy+FR.H)frPanTo((h[0]+h[2])/2*U-FR.W/2,(h[1]+h[3])/2*U-FR.H/2);   // 那一筆在畫面外：移過去讓人看到
+ FR.strokes.pop();frDB.del(FR.strokes.length);if(s.ink0>inkLevel)inkLevel=s.ink0;frTok++;const b=FR.undo.pop(),old=k=>{const r=T.get(k);if(r&&(r.K||r.G))r.ok=false};
+ if(b){FR.pg.restore(b.s);b.m.forEach(old)}else{const q=frBB(s),f=U/TZ;for(const[k,r]of T)if(r.tx>=Math.floor(q[0]*f-.02)&&r.tx<=q[2]*f+.02&&r.ty>=Math.floor(q[1]*f-.02)&&r.ty<=q[3]*f+.02)old(k)}frFill();frReq();return true}
+let frCT=0;function frClear(){if(cur||!FR.loaded||FR.xp)return;const b=$('frClear');if(!FR.strokes.length){frMsg('這張紙是空的');return}if(!frCT){const h=frAll(),U=FR.U;if(h[0]*U<FR.ox||h[1]*U<FR.oy||h[2]*U>FR.ox+FR.W||h[3]*U>FR.oy+FR.H)frMsg('畫面外的字也會一起清掉',3000);b.textContent='確定清空';b.classList.add('on');frCT=setTimeout(()=>{frCT=0;b.textContent='清空';b.classList.remove('on')},3000);return}
+ clearTimeout(frCT);frCT=0;b.textContent='清空';b.classList.remove('on');frTok++;FR.busy=0;FR.hold=false;$('frMsg').classList.remove('show');FR.strokes=[];FR.undo=[];frDB.clear();FR.pg=null;delete FR.set.v;frSaveSet();frLayout();inkLevel=P().load}
+// ---- 手勢：滑動＝移動紙面，兩指輕點＝復原 ----
+const frT={p:new Map(),t0:0,max:0,mv:false};
+function frTouch(e,k){const T=frT.p;
+ if(k===0){if(!T.size){frT.t0=e.timeStamp;frT.max=0;frT.mv=false}if(PAN.on){frPanStop();frT.mv=true}   // 按住就停下滑行
+  T.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,palm:Math.max(e.width||0,e.height||0)>64||e.timeStamp-FR.lastPen<350});frT.max=Math.max(frT.max,T.size);return}
+ const q=T.get(e.pointerId);if(!q)return;const ok=()=>{let n=0;for(const v of T.values())if(!v.palm&&v.t>FR.lastPen)n++;return n};
+ if(k===1&&!q.palm&&Math.max(e.width||0,e.height||0)>64){q.palm=true;if(PAN.on&&!PAN.tw&&!ok())frPanStop()}   // 手掌剛碰到時接觸面小，攤開後才認得出來
+ if(k===1){const dx=e.clientX-q.x,dy=e.clientY-q.y;if(!frT.mv){if(Math.hypot(dx,dy)<14)return;frT.mv=true;q.x=e.clientX;q.y=e.clientY;return}q.x=e.clientX;q.y=e.clientY;
+  const n=ok();if(cur||q.palm||q.t<=FR.lastPen||!FR.pg||FR.xp||FR.hold||!n||!penOnly&&n<2)return;   // 筆靠近之後，原本貼著的手掌不會拖動紙
+  if(penOnly&&!FR.lastPen&&!FR.set.tip&&!FR.pure){FR.set.tip=true;frSaveSet();frMsg('手指滑動是移動紙面；要用手指寫字，請點紙的左上角，打開「手指可寫」',3600)}frPanBy(dx/n,dy/n,e.timeStamp);return}
+ T.delete(e.pointerId);if(k===3)frT.max=9;   // 系統判定為手掌而取消：不是手勢
+ const n=ok();if(PAN.on&&!PAN.tw&&!PAN.fl&&!PAN.wh&&(!n||!penOnly&&n<2)){if(k===3)frPanStop();else frPanUp(e.timeStamp)}
+ if(k===2&&!T.size&&frT.max===2&&!frT.mv&&e.timeStamp-frT.t0<350&&!cur&&e.timeStamp-FR.lastPen>900&&frUndo())frNote('復原')}
+// ---- 光：平板傾斜帶動反光；移動紙面時，金色也會隨位置變化 ----
 function frShiny(){return frPap().k[1]>0||FR.strokes.some(s=>s.c.ink==='gold')}
 function frLight(x,y){const L=FR.L;L.tx=Math.max(-1,Math.min(1,x));L.ty=Math.max(-1,Math.min(1,y));if(!L.raf&&FR.on)L.raf=requestAnimationFrame(frLStep)}
-function frLStep(){const L=FR.L;L.raf=0;if(!FR.on)return;const n=performance.now();if(cur||n-(L.t||0)<30){L.raf=requestAnimationFrame(frLStep);return}L.t=n;const dx=L.tx-L.x,dy=L.ty-L.y;if(Math.hypot(dx,dy)<.004)return;L.x+=dx*.34;L.y+=dy*.34;if(frShiny())frPaint(true);L.raf=requestAnimationFrame(frLStep)}
+function frLStep(){const L=FR.L;L.raf=0;if(!FR.on)return;const n=performance.now();if(cur||PAN.on||n-(L.t||0)<30){L.raf=requestAnimationFrame(frLStep);return}L.t=n;const dx=L.tx-L.x,dy=L.ty-L.y;if(Math.hypot(dx,dy)<.004)return;L.x+=dx*.34;L.y+=dy*.34;if(frShiny())frPaint(true);L.raf=requestAnimationFrame(frLStep)}
 // 平板傾角 → 光源：把重力方向換算到螢幕座標，以進入時的姿勢為中心，並緩慢歸中
 // iPad 的 screen.orientation.angle 以橫向為 0，與感測器座標不符，所以優先用 window.orientation
 const scrA=()=>{let a=window.orientation;if(typeof a!=='number')a=screen.orientation?screen.orientation.angle:0;return a*Math.PI/180};
 function frOri(e){if(!FR.on||e.beta==null||e.gamma==null||document.hidden)return;if(!FR.gy){FR.gy=true;frGyL()}const L=FR.L,D=Math.PI/180,b=e.beta*D,g=e.gamma*D,t=scrA(),x=-Math.cos(b)*Math.sin(g),y=Math.sin(b),X=x*Math.cos(t)-y*Math.sin(t),Y=x*Math.sin(t)+y*Math.cos(t);
  if(!L.b0||L.a0!==t){L.b0=[X,Y];L.a0=t}L.b0[0]+=(X-L.b0[0])*.002;L.b0[1]+=(Y-L.b0[1])*.002;const nx=(X-L.b0[0])*2.6,ny=-(Y-L.b0[1])*2.6;if(L.ox!=null&&Math.hypot(nx-L.ox,ny-L.oy)<.012)return;L.ox=nx;L.oy=ny;frLight(nx,ny)}
 const frRM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,frGyOn=()=>FR.set.gyro!==undefined?FR.set.gyro:!frRM;
-function frGyro(ask){const D=window.DeviceOrientationEvent,off=()=>{removeEventListener('deviceorientation',frOri);FR.gl0=FR.gy=false;FR.L.b0=null},alt=penOnly?'，可用手指在紙上滑動來移動反光':'';
+function frGyro(ask){const D=window.DeviceOrientationEvent,off=()=>{removeEventListener('deviceorientation',frOri);FR.gl0=FR.gy=false;FR.L.b0=null},alt='，滑動紙面時金色一樣會流動';
  if(ask&&FR.gy){off();FR.set.gyro=false;frSaveSet();frLight(0,0);frGyL();frMsg('反光已固定');return}if(ask){FR.set.gyro=true;frSaveSet()}if(!frGyOn())return;
  if(!FR.gl0){FR.gl0=true;addEventListener('deviceorientation',frOri)}if(!ask)return;
  const chk=()=>{frMsg('傾斜平板，金色會跟著流動',1800);setTimeout(()=>{if(FR.on&&!FR.gy)frMsg('這台裝置沒有傾斜感測'+alt,2800)},1500)};
@@ -1161,12 +1250,12 @@ function frGyL(){const b=$('frGyro');b.classList.toggle('on',!!FR.gy);b.setAttri
 // 鍵＝筆序；若有任何一筆沒存成功（空間不足、連線中斷），下次寫入時整份重存，避免錯位或覆蓋別筆
 const frDB={p:null,dirty:false,ro:false,open(){return this.p||(this.p=new Promise(r=>{try{const q=indexedDB.open('lanting_free',1);q.onupgradeneeded=()=>{q.result.createObjectStore('s')};q.onsuccess=()=>{const d=q.result;d.onclose=()=>{this.p=null};d.onversionchange=()=>{d.close();this.p=null};r(d)};q.onerror=q.onblocked=()=>{this.p=null;r(null)}}catch(_){this.p=null;r(null)}}))},
  bad(){this.dirty=true;frMsg('剛才的筆跡沒有存到，離開前請先按「存圖」',3200)},
- all(o){o.clear();FR.strokes.forEach((s,i)=>o.put(s,i));o.put({ar:FR.ar,n:FR.strokes.length},'meta')},
+ all(o){o.clear();FR.strokes.forEach((s,i)=>o.put(s,i));o.put({ar:FR.ar,u:FR.uc,n:FR.strokes.length},'meta')},
  async run(f,again){if(this.ro)return;const d=await this.open();if(!d){this.bad();return}let t;try{t=d.transaction('s','readwrite')}catch(_){this.p=null;if(again)this.bad();else this.run(f,true);return}
   const w=this.dirty;try{const o=t.objectStore('s');w?this.all(o):f(o)}catch(_){this.bad();return}t.oncomplete=()=>{if(w)this.dirty=false};t.onabort=()=>this.bad()},
- put(i,s){if(!this.k){this.k=1;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(_){}}this.run(o=>{o.put(s,i);o.put({ar:FR.ar,n:i+1},'meta')})},
- del(n){this.run(o=>{o.delete(IDBKeyRange.lowerBound(n));o.delete(IDBKeyRange.bound(n,1e9));o.put({ar:FR.ar,n},'meta')})},clear(){this.run(o=>o.clear())},
- async load(){const d=await this.open();if(!d)return null;return new Promise(r=>{try{const o=d.transaction('s').objectStore('s'),m=o.get('meta'),a=o.getAll(IDBKeyRange.bound(0,1e9));a.onsuccess=()=>{const M=m.result;if(!M){r(null);return}if(a.result.length!==M.n)this.dirty=true;r({ar:M.ar,s:a.result.slice(0,M.n).filter(s=>s&&s.r&&s.r.length)})};a.onerror=()=>r(null)}catch(_){r(null)}})},
+ put(i,s){if(!this.k){this.k=1;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(_){}}this.run(o=>{o.put(s,i);o.put({ar:FR.ar,u:FR.uc,n:i+1},'meta')})},
+ del(n){this.run(o=>{o.delete(IDBKeyRange.lowerBound(n));o.delete(IDBKeyRange.bound(n,1e9));o.put({ar:FR.ar,u:FR.uc,n},'meta')})},clear(){this.run(o=>o.clear())},
+ async load(){const d=await this.open();if(!d)return false;return new Promise(r=>{try{const o=d.transaction('s').objectStore('s'),m=o.get('meta'),a=o.getAll(IDBKeyRange.bound(0,1e9));a.onsuccess=()=>{const M=m.result;if(!M){r(null);return}if(a.result.length!==M.n)this.dirty=true;r({ar:M.ar,u:M.u,s:a.result.slice(0,M.n).filter(s=>s&&s.r&&s.r.length)})};a.onerror=m.onerror=()=>r(false)}catch(_){this.p=null;r(false)}})},
  // 同時開兩個分頁時只讓第一個存檔，避免互相覆蓋
  tell(){if(this.ro&&!this.td&&FR.loaded&&!FR.busy){this.td=true;frMsg('另一個分頁正在使用自由寫作，這裡寫的不會存檔',4000)}},
  lock(){if(this.lk||!navigator.locks)return;this.lk=true;navigator.locks.request('lanting_free',{ifAvailable:true},l=>{if(!l){this.ro=true;this.tell();return}return new Promise(()=>{})}).catch(()=>{})}};
@@ -1175,30 +1264,52 @@ function frDot(){const v=+FR.set.size,i=$('frDot').firstElementChild,px=5+27*Mat
 // 拖動滑桿時，在紙面上顯示實際粗細（約為中等力道）
 function frPrev(){const e=$('frPrev'),z=FR.set.size*1.7*FR.U/600/FR.k;e.style.width=e.style.height=z+'px';e.classList.add('show');$('free').classList.add('szp');clearTimeout(FR.pt2);FR.pt2=setTimeout(()=>{e.classList.remove('show');$('free').classList.remove('szp')},700)}
 function frSet(k,v){const op=frPap();FR.set[k]=v;if(k==='pap'){const p=frPap();const bk=FR.strokes.some(s=>s.c.ink!=='gold');if(isDark(p)&&(FR.set.ink==='mo'||bk&&!isDark(op))){FR.set.ink='gold';frMsg(bk?'深色紙上黑墨不明顯，接下來改用金墨':'深色紙，已換成金墨',2600)}frSaveSet();
-  if(FR.pg){const bl=FR.strokes.some(s=>s.c.ink!=='gold');if(FR.strokes.length&&(op.tex!==p.tex||bl)){frReq(true);frReplay()}else{FR.pg.AX=inkTable(p.c);frReq(true)}}}else{frSaveSet();if(k==='ink'&&v==='mo'&&isDark(frPap()))frMsg('深色紙上黑墨幾乎看不見，建議用金墨',2600)}frUI()}
+  if(FR.pg){const bl=FR.strokes.some(s=>s.c.ink!=='gold');FR.pg.AX=inkTable(p.c);frReq(true);if(FR.strokes.length&&(op.tex!==p.tex||bl))frStale()}}else{frSaveSet();if(k==='ink'&&v==='mo'&&isDark(frPap()))frMsg('深色紙上黑墨幾乎看不見，建議用金墨',2600)}frUI()}
 function frUI(){const p=frPap();$('frPaps').querySelectorAll('button').forEach(b=>{const on=b.dataset.id===p.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('frInks').querySelectorAll('button').forEach(b=>{const on=b.dataset.id===FR.set.ink;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  $('frLogo').style.setProperty('--pc',`rgb(${p.c})`);$('frLogo').classList.toggle('gold',p.c[0]*.3+p.c[1]*.59+p.c[2]*.11<110);   // 紅、黑（與深藍）紙用金色，其他用黑色
  frDot();b3Req()}
-function frSw(host,list,draw,k){host.innerHTML='';for(const it of list){const b=document.createElement('button');b.type='button';b.dataset.id=it.id;const c=document.createElement('canvas'),s=document.createElement('span');c.width=184;c.height=112;s.textContent=it.n;draw(c.getContext('2d'),it);b.append(c,s);b.onclick=()=>{if(cur||FR.busy)return;frSet(k,it.id)};host.append(b)}}
+function frSw(host,list,draw,k){host.innerHTML='';for(const it of list){const b=document.createElement('button');b.type='button';b.dataset.id=it.id;const c=document.createElement('canvas'),s=document.createElement('span');c.width=184;c.height=112;s.textContent=it.n;draw(c.getContext('2d'),it);b.append(c,s);b.onclick=()=>{if(cur||FR.xp)return;frSet(k,it.id)};host.append(b)}}
 function frSwInit(){frSw($('frPaps'),PAPS,(g,p)=>{g.fillStyle=`rgb(${p.c})`;g.fillRect(0,0,184,112);const r=rng(9);if(p.k[2]){g.fillStyle='rgba(120,90,40,.12)';for(let y=0;y<112;y+=5)g.fillRect(0,y,184,1.5)}for(let i=0;i<60;i++){g.strokeStyle=`rgba(${isDark(p)?'255,255,255':'90,60,20'},.06)`;g.beginPath();const x=r()*184,y=r()*112,a=r()*6;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*22,y+Math.sin(a)*22);g.stroke()}
   if(p.k[1])for(let i=0;i<150;i++){const v=r(),z=i<14?2+r()*4:.6+r()*.9;g.fillStyle=`rgb(${190+v*65},${140+v*85},${50+v*100})`;g.beginPath();const x=r()*184,y=r()*112,a=r()*6;for(let j=0;j<5;j++)g.lineTo(x+Math.cos(a+j*1.26)*z*(.6+r()*.6),y+Math.sin(a+j*1.26)*z*(.6+r()*.6));g.fill()}},'pap');
  frSw($('frInks'),INKS,(g,k)=>{g.fillStyle='#8f1518';g.fillRect(0,0,184,112);if(k.id==='gold'){const l=g.createLinearGradient(20,20,170,100);[[0,'#6d430a'],[.3,'#ffe08a'],[.42,'#fffbe6'],[.55,'#c98f25'],[.75,'#ffdf8c'],[1,'#80520f']].forEach(q=>l.addColorStop(...q));g.strokeStyle=l}else{g.fillStyle='#f3ead6';g.fillRect(0,0,184,112);g.strokeStyle='#15100c'}g.lineCap='round';g.lineWidth=26;g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=k.id==='gold'?8:0;g.shadowOffsetY=k.id==='gold'?4:0;g.beginPath();g.moveTo(34,70);g.quadraticCurveTo(90,30,150,52);g.stroke()},'ink')}
 // ---- 匯出 ----
-async function frExport(){if(cur||FR.busy||!FR.pg)return null;if(!FR.T||FR.gl.isContextLost()){frMsg('畫面正在恢復，請稍後再試');return null}frPaint(true,true);const c=document.createElement('canvas');c.width=FR.W;c.height=FR.H;c.getContext('2d').drawImage($('frCv'),0,0);if(FR.hdr)frPaint(true);return new Promise(r=>c.toBlob(r,'image/png'))}
-async function frSave(){const b=await frExport();if(!b)return;const D=new Date(),n=`自由寫作_${D.getFullYear()}-${String(D.getMonth()+1).padStart(2,'0')}-${String(D.getDate()).padStart(2,'0')}.png`,f=new File([b],n,{type:'image/png'});if(IS_IOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
- const a=document.createElement('a');a.download=n;a.href=URL.createObjectURL(b);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);frMsg('已存成圖片')}
+// 把紙上 (X,Y,CW,CH) 畫成一張圖：分塊重建、打光、縮放後拼起來，不必一次放進記憶體
+// mini＝先縮小再重建（全覽用）：快得多，也不動到畫面的磚
+async function frShot(X,Y,CW,CH,lim,side,mini){const g=FR.gl;if(FR.xp||cur)return null;if(!FR.T||g.isContextLost()){frMsg('畫面正在恢復，請稍後再試');return null}frPanStop();FR.xp=true;let ft=null,fb=null;const tk=frTok,big=CW*CH>FR.W*FR.H*1.5,sv=[FR.pg,FR.U,FR.k];
+ try{while(frJR)await frNap(10);let s=Math.min(1,Math.sqrt(lim/(CW*CH)),side/CW,side/CH);FR.xs=s;if(mini&&s<1){const u=Math.max(40,Math.round(FR.U*s)),z=u/FR.U;FR.pg=mkPage(u,frPap());FR.pg.mini=true;FR.U=u;FR.k*=z;X*=z;Y*=z;CW*=z;CH*=z;s=1}
+  const o=document.createElement('canvas');o.width=Math.max(1,Math.round(CW*s));o.height=Math.max(1,Math.round(CH*s));const oc=o.getContext('2d');oc.imageSmoothingQuality='high';
+  const DW=Math.max(16,Math.floor((Math.min(1280,FR.W)-4)*s)),DH=Math.max(16,Math.floor((Math.min(1280,FR.H)-4)*s)),pv=1/Math.max(CW,CH),tm=document.createElement('canvas'),N=Math.ceil(o.width/DW)*Math.ceil(o.height/DH);ft=g.createTexture();fb=g.createFramebuffer();let n=0;
+  for(let dy=0;dy<o.height;dy+=DH)for(let dx=0;dx<o.width;dx+=DW){const w=Math.min(DW,o.width-dx),h=Math.min(DH,o.height-dy),sx=X+dx/s,sy=Y+dy/s,x=Math.floor(sx),y=Math.floor(sy),cw=Math.min(FR.W,Math.ceil(sx+w/s)-x),ch=Math.min(FR.H,Math.ceil(sy+h/s)-y),v=[x,y,cw,ch];if(big)frMsg(`整理圖片 ${++n} / ${N}`,0);
+   const m=frMiss(frRect(0,v));if(m.length&&!await frMake(m,false,true)||!FR.on||tk!==frTok||!FR.T||g.isContextLost())return null;frSync(v);
+   g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,ft);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,cw,ch,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,ft,0);
+   const px=new Uint8Array(cw*ch*4);frDraw(x,y,cw,ch,1,[X+CW/2-x,Y+CH/2-y,pv],false,null);g.readPixels(0,0,cw,ch,g.RGBA,g.UNSIGNED_BYTE,px);g.bindFramebuffer(g.FRAMEBUFFER,null);
+   const im=new ImageData(cw,ch);for(let r=0;r<ch;r++)im.data.set(px.subarray((ch-1-r)*cw*4,(ch-r)*cw*4),r*cw*4);tm.width=cw;tm.height=ch;tm.getContext('2d').putImageData(im,0,0);const cx=Math.min(cw-(sx-x),w/s),cy=Math.min(ch-(sy-y),h/s);oc.drawImage(tm,sx-x,sy-y,cx,cy,dx,dy,w,h);frEvict(v);if(big)await frNap()}
+  return o}catch(_){return null}finally{g.bindFramebuffer(g.FRAMEBUFFER,null);ft&&g.deleteTexture(ft);fb&&g.deleteFramebuffer(fb);[FR.pg,FR.U,FR.k]=sv;FR.xp=false;if(big)$('frMsg').classList.remove('show');if(FR.on&&FR.pg){if(FR.rl){FR.rl=false;frLayout()}frEvict();frFill();frReq(true)}}}
+// 所有字跡的範圍（畫布像素，含留白）
+const TX=new WeakMap();async function frArt(){const V=400,E={k:ZT,g:ZT,K:new Uint8ClampedArray(ZT.length),G:new Uint8Array(ZT.length)};let q=null,t=performance.now(),b=null,sh=false;const p={page:true,canvas:{width:16384,height:16384},AX:FR.pg.AX,touch:()=>E,mark(x,y,X,Y){q=q?[Math.min(q[0],x),Math.min(q[1],y),Math.max(q[2],X+1),Math.max(q[3],Y+1)]:[x,y,X+1,Y+1]}};
+ for(let i=0;i<FR.strokes.length;i++){const s=FR.strokes[i];if(TX.has(s))continue;q=null;runStroke(p,s,undefined,V);TX.set(s,(q||frHull(s).map(v=>v*V)).map(v=>v/V));if(performance.now()-t>24){sh=true;frMsg('整理圖片…',0);await frNap();if(!FR.on)return null;t=performance.now()}}
+ if(sh)$('frMsg').classList.remove('show');for(const s of FR.strokes){const h=TX.get(s);if(h)b=b?[Math.min(b[0],h[0]),Math.min(b[1],h[1]),Math.max(b[2],h[2]),Math.max(b[3],h[3])]:h}if(!b)return null;let z=0;for(const s of FR.strokes)z=Math.max(z,s.c.size*(s.c.thick||1)*(BR[s.c.brush]||BR.jian).spread);const U=FR.U,m=.045+z*5e-4,x=Math.floor((b[0]-m)*U),y=Math.floor((b[1]-m)*U);return[x,y,Math.ceil((b[2]+m)*U)-x,Math.ceil((b[3]+m)*U)-y]}
+// 存圖：字都在畫面裡就存這個畫面，否則存整張（所有字跡）
+async function frExport(){if(cur||FR.hold||FR.xp||!FR.pg)return null;const h=frAll(),U=FR.U,v=[FR.ox,FR.oy,FR.W,FR.H],a=h&&(h[0]*U<v[0]||h[1]*U<v[1]||h[2]*U>v[0]+v[2]||h[3]*U>v[1]+v[3])?await frArt():v,c=a&&await frShot(...a,1.6e7,3e4);FR.whole=a!==v;return c&&new Promise(r=>c.toBlob(r,'image/png'))}
+// ---- 全覽：看整張作品，點一下就移到那裡 ----
+async function frMap(){if(cur||FR.xp)return;frPopHide();if(!FR.strokes.length){frMsg('這張紙是空的');return}if(FR.hold){frMsg('正在重現筆跡，請稍候');return}const a=await frArt();if(!a||!FR.on||cur||FR.hold)return;const v=[FR.ox,FR.oy,FR.W,FR.H],x=Math.min(a[0],v[0]),y=Math.min(a[1],v[1]),w=Math.max(a[0]+a[2],v[0]+v[2])-x,h=Math.max(a[1]+a[3],v[1]+v[3])-y,c=await frShot(x,y,w,h,FR.W*FR.H,4096,true);if(!c||!FR.on)return;
+ const m=$('frMap'),b=$('frMapB2'),f=b.firstElementChild,r=$('frStage').getBoundingClientRect(),z=Math.min((r.width-24)/w,(r.height-76)/h);b.style.width=w*z+'px';b.style.height=h*z+'px';b.querySelectorAll('canvas').forEach(q=>q.remove());b.prepend(c);const i=b.querySelector('i');i.style.cssText=`left:${(v[0]-x)*z}px;top:${(v[1]-y)*z}px;width:${v[2]*z}px;height:${v[3]*z}px`;
+ b.onclick=e=>{const q=b.getBoundingClientRect(),k=e.detail||e.clientX;m.classList.remove('show');$('free').focus({preventScroll:true});if(k)frPanTo(x+(e.clientX-q.left)/z-FR.W/2,y+(e.clientY-q.top)/z-FR.H/2)};m.classList.add('show');b.focus({preventScroll:true})}
+function frMapHide(){const m=$('frMap'),o=m.classList.contains('show');m.classList.remove('show');if(o)$('free').focus({preventScroll:true});return o}
+async function frSave(){if(cur||FR.xp)return;if(FR.hold){frMsg('正在重現筆跡，請稍候再存');return}if(FR.sv)return;FR.sv=true;const b=await frExport().catch(()=>null);FR.sv=false;if(!b){if(FR.on)frMsg('圖片沒有存成，請再試一次',3200);return}const D=new Date(),n=`自由寫作_${D.getFullYear()}-${String(D.getMonth()+1).padStart(2,'0')}-${String(D.getDate()).padStart(2,'0')}.png`,f=new File([b],n,{type:'image/png'});if(IS_IOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.download=n;a.href=URL.createObjectURL(b);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);frMsg(FR.whole?FR.xs<.5?'已存成圖片（整張作品，因為很大，已縮小）':'已存成圖片（整張作品）':'已存成圖片')}
 // ---- 進出 ----
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function frFull(on){const d=document,el=d.documentElement;try{if(on){const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return false;const r=f.call(el,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}else if(fsEl()){const r=(d.exitFullscreen||d.webkitExitFullscreen).call(d);r&&r.catch&&r.catch(()=>{})}return true}catch(_){return false}}
 const frBg=on=>{for(const i of['app','sheet'])$(i).inert=on};
 async function frOpen(){if(FR.on||cur)return;closeSheet();$('free').classList.add('show');if(!frGL()){$('free').classList.remove('show');toast('此裝置不支援 WebGL2，無法使用自由寫作');return}
- FR.on=true;FR.ink0=inkLevel;FR.fs0=!!fsEl();if(!IS_IOS&&!FR.fs0)frFull(true);TG={el:FR.el,get g(){return FR.pg},U:()=>FR.U,k:()=>FR.k};$('frStage').append($('b3d'));B3.pen.vis=false;frBg(true);frPure(!!FR.set.pure,true);$('free').focus({preventScroll:true});if(!FR.sw){FR.sw=true;frSwInit()}
+ FR.on=true;FR.ink0=inkLevel;FR.fs0=!!fsEl();if(!IS_IOS&&!FR.fs0)frFull(true);TG={el:FR.el,get g(){return FR.pg},U:()=>FR.U,k:()=>FR.k,ox:()=>FR.ox,oy:()=>FR.oy};$('frStage').append($('b3d'));B3.pen.vis=false;frBg(true);frPure(!!FR.set.pure,true);$('free').focus({preventScroll:true});if(!FR.sw){FR.sw=true;frSwInit()}
  $('frFs').hidden=navigator.standalone===true;frUI();frFing();
- if(!FR.loaded){if(FR.ld)return;FR.ld=true;frDB.lock();const o=await frDB.load();if(o&&o.s.length){FR.strokes=o.s;FR.ar=o.ar}FR.loaded=true;if(!FR.on)return}
- inkLevel=P().load;frLayout();frGyro(false);frGyL();frHdrOn();FR.tp=true;frTip();frDB.tell()}
-function frClose(){if(!FR.on)return;frEnd(performance.now());FR.on=false;frTok++;if(FR.busy){FR.busy=0;FR.pg=null}inkLevel=FR.ink0;saveInk();TG={el:ink,g:ix,U:()=>ink.width,k:()=>dpr};$('app').append($('b3d'));B3.pen.vis=false;frPopHide();clearTimeout(FR.wt);clearTimeout(FR.ht);FR.hp=false;$('frMsg').classList.remove('show');clearTimeout(FR.lt);$('free').classList.remove('show','wr');frBg(false);$('openFree').focus({preventScroll:true});
+ if(!FR.loaded){if(FR.ld)return;FR.ld=true;frDB.lock();let o=await frDB.load();for(let i=0;i<3&&o===false;i++){await frNap(300);o=await frDB.load()}if(o===false){frDB.ro=frDB.td=FR.lf=true}if(o&&o.s.length){FR.strokes=o.s;FR.ar=o.ar;FR.uc=o.u||0;const v=FR.set.v;if(o.u&&Array.isArray(v)&&v.every(Number.isFinite))FR.vs=v}FR.loaded=true;if(!FR.on)return}
+ inkLevel=P().load;frLayout();frGyro(false);frGyL();frHdrOn();FR.tp=!FR.lf;frTip();if(FR.lf)frMsg('讀不到之前的作品，這次寫的不會存檔；請重新開啟這個網頁',8000);frDB.tell()}
+function frClose(){if(!FR.on)return;frEnd(performance.now());frPanStop();frMapHide();FR.on=false;frTok++;inkLevel=FR.ink0;saveInk();TG={el:ink,g:ix,U:()=>ink.width,k:()=>dpr};$('app').append($('b3d'));B3.pen.vis=false;frPopHide();clearTimeout(FR.wt);clearTimeout(FR.ht);FR.hp=false;$('frMsg').classList.remove('show');clearTimeout(FR.lt);$('free').classList.remove('show','wr');frBg(false);$('openFree').focus({preventScroll:true});
  if(!FR.fs0)frFull(false);if(FR.gl0){removeEventListener('deviceorientation',frOri);FR.gl0=FR.gy=false;FR.L.b0=null}resize();b3Req()}
-function frFing(){const b=$('frFing');b.classList.toggle('on',!penOnly);b.setAttribute('aria-pressed',!penOnly);b.textContent=penOnly?'手指可寫：關':'手指可寫：開'}
+function frFing(){const b=$('frFing');$('frHow').textContent=(penOnly?'手指':'兩指')+'滑動可以移動紙面，上下左右都能繼續寫。兩指輕點＝復原。';b.classList.toggle('on',!penOnly);b.setAttribute('aria-pressed',!penOnly);b.textContent=penOnly?'手指可寫：關':'手指可寫：開'}
 // ---- HDR：WebGL 畫好的畫面交給 WebGPU 疊加層，把金屬高光推到超過螢幕白（Chrome 129+、Safari 26+；不支援就維持一般金屬反光） ----
 // WebGL 以 alpha＝1－.5×(log2 倍率／3) 帶出高光強度（alpha 不低於 .5，色彩才不會在交接時損失）
 const HWG=`@group(0) @binding(0) var s:texture_2d<f32>;
@@ -1223,14 +1334,13 @@ function frHdrShow(){$('frHdr').classList.toggle('on',!!FR.hdr&&!FR.hp);$('frHdr
  $('frHdrT').textContent=FR.hdr?'HDR 已啟用：金色高光會亮過螢幕的白色。把螢幕亮度調到中間左右，效果最明顯。':FR.set.hdr===false?'HDR 已關閉，以一般亮度呈現金屬反光。':'這個瀏覽器或螢幕目前不提供網頁 HDR，以一般亮度呈現金屬反光。';if(FR.on&&FR.pg)frPaint(true)}
 let frHB=false;async function frHdrOn(){if(frHB||!FR.on)return;frHB=true;if(FR.set.hdr===false||!hdrQ.matches){if(FR.hdr){FR.hdr.destroy();FR.hdr=null}}else if(!FR.hdr)FR.hdr=await mkHdr();frHB=false;frHdrShow()}
 if(hdrQ.addEventListener)hdrQ.addEventListener('change',frHdrOn);
-function frInit(){FR.el=$('frPage');const el=FR.el;$('openFree').onclick=frOpen;$('frExit').onclick=frClose;el.addEventListener('pointerdown',frDown);el.addEventListener('pointermove',frMove);el.addEventListener('pointerup',frUp2);el.addEventListener('pointercancel',frUp2);el.addEventListener('lostpointercapture',e=>{if(cur&&FR.on&&e.pointerId===FR.pid)frEnd(e.timeStamp)});document.addEventListener('visibilitychange',()=>{if(!FR.on||!document.hidden)return;if(FR.lh){clearTimeout(FR.lt);if(cur&&FR.lh.id===FR.pid)frDrop();FR.lh=null}frEnd(performance.now())});let sq=null;const fs=$('frStage');fs.addEventListener('pointerdown',e=>{sq=null;if(e.target===fs&&!frPopHide()&&FR.pure&&!cur&&!$('free').classList.contains('wr'))sq={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}});
- fs.addEventListener('pointerup',e=>{const q=sq;if(!q||q.id!==e.pointerId)return;sq=null;if(!cur&&e.timeStamp-q.t<350&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<=9)frPopShow()});fs.addEventListener('pointercancel',()=>sq=null);   // 紙外空白處的輕點也能開選單，手掌靠著不算
-
+function frInit(){FR.el=$('frPage');const el=FR.el;$('openFree').onclick=frOpen;$('frExit').onclick=frClose;el.addEventListener('pointerdown',frDown);el.addEventListener('pointermove',frMove);el.addEventListener('pointerup',frUp2);el.addEventListener('pointercancel',frUp2);el.addEventListener('lostpointercapture',e=>{if(cur&&FR.on&&e.pointerId===FR.pid)frEnd(e.timeStamp)});document.addEventListener('visibilitychange',()=>{if(!FR.on||!document.hidden)return;if(FR.lh){clearTimeout(FR.lt);if(cur&&FR.lh.id===FR.pid)frDrop();FR.lh=null}frPanStop();frEnd(performance.now())});
+ el.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();if(cur||!FR.pg||FR.xp||FR.hold)return;const m=e.deltaMode===1?20:e.deltaMode===2?FR.H/FR.k*.8:1,h=e.shiftKey&&!e.deltaX;frPanBy(-(h?e.deltaY:e.deltaX)*m,-(h?0:e.deltaY)*m,e.timeStamp);PAN.wh=true;clearTimeout(PAN.wt);PAN.wt=setTimeout(frPanStop,180)},{passive:false});
  el.addEventListener('pointerleave',()=>{if(!cur){B3.pen.vis=false;b3Req()}});el.addEventListener('contextmenu',e=>e.preventDefault());for(const t of['touchstart','touchmove'])$('frStage').addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
- frLogoInit();$('frPureB').onclick=()=>{if(FR.pure){frPure(false);frPopHide()}else{if(!IS_IOS&&!fsEl())frFull(true);frPure(true)}};$('frFing').onclick=()=>{$('penOnly').click();frFing()};$('frUndo').onclick=()=>{frUndo()};$('frClear').onclick=frClear;$('frSave').onclick=frSave;$('frGyro').onclick=()=>frGyro(true);
+ frLogoInit();$('frPureB').onclick=()=>{if(FR.pure){frPure(false);frPopHide()}else{if(!IS_IOS&&!fsEl())frFull(true);frPure(true)}};$('frFing').onclick=()=>{$('penOnly').click();frFing()};$('frUndo').onclick=()=>{frUndo()};$('frClear').onclick=frClear;$('frMapB').onclick=frMap;$('frMap').onclick=e=>{if(e.target.id==='frMap')frMapHide()};$('frSave').onclick=frSave;$('frGyro').onclick=()=>frGyro(true);
  $('frFs').onclick=()=>{if(IS_IOS){frMsg('用 Safari「分享 → 加入主畫面」開啟，就沒有網址列',3200);return}if(fsEl()){frFull(false);return}if(!frFull(true))frMsg('此瀏覽器不支援全螢幕')};$('frHdrB').onclick=()=>{FR.set.hdr=FR.hdr?false:true;frSaveSet();frHdrOn()};
  $('frSize').oninput=e=>{FR.set.size=+e.target.value;frDot();frPrev();frSaveSet()};
- addEventListener('keydown',e=>{if(!FR.on)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();frUndo()}else if(e.key==='Escape'&&!frPopHide()){if(FR.pure)frPure(false);else if(!fsEl())frClose()}});
+ addEventListener('keydown',e=>{if(!FR.on)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();if(!$('frMap').classList.contains('show'))frUndo()}else if(/^Arrow/.test(e.key)&&!/^(INPUT|SELECT)$/.test(e.target.tagName)&&!cur&&FR.pg&&!FR.xp&&!FR.hold&&!$('frMap').classList.contains('show')){e.preventDefault();const q=PAN.tw?[PAN.tw[2],PAN.tw[3]]:[FR.ox,FR.oy],z=Math.min(FR.W,FR.H)*.3;frPanTo(q[0]+(e.key==='ArrowRight')*z-(e.key==='ArrowLeft')*z,q[1]+(e.key==='ArrowDown')*z-(e.key==='ArrowUp')*z)}else if(e.key==='Escape'&&!frMapHide()&&!frPopHide()){if(FR.pure)frPure(false);else if(!fsEl())frClose()}});
  if('ResizeObserver'in window){let q=0;const go=()=>{if(cur){q=setTimeout(go,250);return}frLayout()};new ResizeObserver(()=>{clearTimeout(q);q=setTimeout(go,120)}).observe($('frStage'))}}
 // ===== 3D 毛筆（WebGL）・懸浮・傾斜感應 =====
 const B3={gl:null,prog:null,buf:null,ibuf:null,n:0,pen:{x:0,y:0,vis:false,contact:0,D:{x:0,y:1},L:0,hw:0,alt:Math.PI/2,az:0,ink:1},dirty:false,tiltSeen:false};
@@ -1306,7 +1416,7 @@ function angDraw(){ANG.q=false;const e=$('ang'),d=ANG.d;if(!e||!d)return;if($('a
 function b3Req(){if(!B3.dirty){B3.dirty=true;requestAnimationFrame(b3Draw)}}
 function b3Pointer(e,contact){const pen=B3.pen,q=stageXY(e,!contact);pen.x=q.x;pen.y=q.y;pen.vis=true;
  const ti=tiltInfo(e);pen.alt=ti.alt;pen.az=ti.az;angReq(ti,contact);
- if(contact&&sim&&sim.D){pen.contact=Math.max(.05,sim.pp);pen.D=sim.D;pen.L=sim.L;const bo=boxOff();const fk=dpr/TG.k();pen.x=sim.H.x*fk+bo.x*dpr;pen.y=sim.H.y*fk+bo.y*dpr;pen.L=sim.L*fk;let k=0;for(const q of sim.bs)k+=q.k;pen.ink=k/sim.bs.length}
+ if(contact&&sim&&sim.D){pen.contact=Math.max(.05,sim.pp);pen.D=sim.D;pen.L=sim.L;const bo=boxOff();const fk=dpr/TG.k();pen.x=(sim.H.x+sim.fx-(TG.ox?TG.ox():0))*fk+bo.x*dpr;pen.y=(sim.H.y+sim.fy-(TG.oy?TG.oy():0))*fk+bo.y*dpr;pen.L=sim.L*fk;let k=0;for(const q of sim.bs)k+=q.k;pen.ink=k/sim.bs.length}
  else{pen.contact=contact?.05:0;pen.ink=inkLevel;if(!contact)pen.D={x:Math.cos(pen.az),y:Math.sin(pen.az)}}b3Req()}
 
 function undo(){const s=strokes.pop();if(s&&s.ink0>inkLevel){inkLevel=s.ink0;saveInk()}if(!unsnap())redraw();store();strip()}
