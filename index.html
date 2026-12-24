@@ -82,25 +82,30 @@ input[type=range]{width:100%;height:32px;accent-color:var(--red)}
  #sheet{left:auto;width:min(420px,90vw);top:0;max-height:none;border-radius:16px 0 0 16px;transform:translateX(105%)}
  #sheet.show{transform:none}
 }
-#free{position:fixed;inset:0;z-index:15;background:#0e0c0a;display:none}#free.show{display:block}
+#free{position:fixed;inset:0;z-index:15;background:#0e0c0a;display:none}#free{outline:none}#free.show{display:block}
 #frStage{position:absolute;inset:0;overflow:hidden}
 #frPage{position:absolute;touch-action:none;box-shadow:0 0 40px rgba(0,0,0,.6)}#frPage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#frHdr{pointer-events:none;visibility:hidden}#frHdr.on{visibility:visible}
-#frBar,#frPop{position:absolute;z-index:6;background:rgba(30,25,19,.92);border:1px solid var(--line);border-radius:18px;transition:opacity .2s}
-#frBar{left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center;padding:6px;max-width:calc(100vw - 16px)}
-#frBar button{min-width:48px;min-height:48px;padding:4px 8px;font-size:14px;border-radius:12px;white-space:nowrap}
-#frBar .sw{display:flex;align-items:center;gap:7px}#frBar .sw i{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.35);display:block;flex:0 0 auto}
-#frBar label{display:flex;align-items:center;gap:6px;font-size:13px;padding:0 4px;white-space:nowrap}#frSize{width:clamp(80px,16vw,170px);height:48px}#frSizeN{min-width:1.6em;text-align:right;opacity:.8}
-#frPrev{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(127,127,127,.35);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}#frPrev.show{opacity:1}
+/* 左上角 LOGO：唯一常駐的介面，跟著紙的左上角（--px/--py 由 frLayout 設定） */
+#frLogo{--w:88px;position:absolute;z-index:7;left:calc(max(var(--px,0px),env(safe-area-inset-left)) + 6px);top:calc(max(var(--py,0px),env(safe-area-inset-top)) + 4px);min-width:0;min-height:48px;padding:10px 12px;background:none;border:0;border-radius:12px;box-shadow:none;color:#15120f;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .25s,visibility 0s}
+#frLogo svg{width:var(--w);height:auto;display:block;overflow:visible;filter:drop-shadow(0 0 1px var(--pc)) drop-shadow(0 0 1.5px var(--pc)) drop-shadow(0 0 2px var(--pc));pointer-events:none;transition:opacity .5s}#frLogo path{fill:currentColor}#frLogo.gold path{fill:url(#frLgG)}#frLogo.prs svg{opacity:.35}#frLogo:focus-visible{outline:2px solid currentColor;outline-offset:-4px}#frLogo.gold:focus-visible{outline-color:#e8c36a}
+#free.pure #frLogo{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}#free.wr #frLogo{pointer-events:none}
+#frPop{--pw:min(560px,calc(100vw - 16px));position:absolute;z-index:6;background:rgba(30,25,19,.95);border:1px solid var(--line);border-radius:18px;left:max(8px,min(calc(max(var(--px,0px),env(safe-area-inset-left)) + 8px),calc(100vw - var(--pw) - 8px)));top:calc(max(var(--py,0px),env(safe-area-inset-top)) + 56px);width:var(--pw);max-height:calc(100dvh - max(var(--py,0px),env(safe-area-inset-top)) - 66px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;padding:12px;display:none}#frPop.show{display:block}
+#frBar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#frBar button{min-width:0;min-height:48px;padding:4px 6px;font-size:14px;border-radius:12px;white-space:nowrap}
+#frPureB{width:100%;min-height:48px;margin-top:8px;border-radius:12px;font-size:15px;color:var(--gold);border-color:var(--gold)}
+#frSzL{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 2px 8px}#frSize{flex:1;min-width:0;height:48px}#frSizeN{min-width:1.6em;text-align:right;opacity:.8}
+#frOpt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#frPrev{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(127,127,127,.35);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);opacity:0;transition:opacity .2s;pointer-events:none;z-index:8}#frPrev.show{opacity:1}
 #frDot{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}#frDot i{display:block;border-radius:50%;background:var(--fg)}
-#free.fold #frBar>:not(#frFold){display:none}#free.fold #frBar{left:auto;right:calc(10px + env(safe-area-inset-right));transform:none}
-#free.wr #frBar,#free.wr #frPop{opacity:0;pointer-events:none}#free.wz #frBar,#free.wz #frPop{pointer-events:none}
-#frPop{left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 110px);overflow:auto;padding:12px;display:none}#frPop.show{display:block}
 #frPop h3{margin:2px 0 8px;font-size:14px;color:var(--gold);font-weight:600}
 .frG{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:10px}
 .frG button{padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:0;border-radius:12px;font-size:13px}.frG button canvas{width:100%;height:56px;display:block}.frG button span{padding:5px 2px 6px;width:100%}.frG button.on{background:#2c251d;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);color:var(--gold)}
 #frPop p{font-size:12px;opacity:.7;margin:6px 0 0;line-height:1.5}
-#frMsg{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;background:rgba(0,0,0,.75);color:#fff;padding:7px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}#frMsg.show{opacity:1}
-@media (max-width:640px){#frBar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 16px)}#free.fold #frBar{width:auto}#frBar button{min-width:44px;padding:4px 7px;font-size:13px}#frSize{width:28vw}#frPop{bottom:calc(140px + env(safe-area-inset-bottom));max-height:calc(100dvh - 166px)}}
+#frMsg{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(0,0,0,.75);color:#fff;padding:7px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;text-align:center}#frMsg.show{opacity:1}
+@media (max-width:899px){#free.szp #frPop{background:transparent;border-color:transparent}#free.szp #frPop>:not(#frSzL){opacity:0}#free.szp #frSzL{background:rgba(30,25,19,.95);border-radius:12px;padding:0 8px;margin:6px -6px 8px}}
+@media (min-width:641px) and (max-width:899px) and (min-height:900px){#frPrev{top:calc(100% - 200px)}}
+@media (min-width:900px){#frPrev{left:calc(50% + 290px)}}
+@media (max-width:640px){#frLogo{--w:76px}}
+@media (max-height:560px){#frLogo{--w:76px}#frPop{--l:calc(max(var(--px,0px),env(safe-area-inset-left)) + 112px);left:var(--l);top:calc(8px + env(safe-area-inset-top));width:min(560px,calc(100vw - var(--l) - 8px - env(safe-area-inset-right)));max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 
 #dock button{white-space:nowrap}@media(max-width:420px){#dock{gap:4px;padding-left:5px;padding-right:5px}#dock button{font-size:12px}}@media(max-width:345px){#dock button{font-size:11px}}
 #frPop [hidden]{display:none}
@@ -140,12 +145,14 @@ input[type=range]{width:100%;height:32px;accent-color:var(--red)}
 <div id="ptStat" aria-live="polite">用 S Pen 在下方紙上書寫或懸浮…</div>
 <div class="ptCharts"><div><span>壓力時間線（灰：原始・紅：校正後・藍：對應粗細）</span><canvas id="ptGraph"></canvas></div><div><span>壓力→粗細曲線（目前設定）＋你的壓力分布</span><canvas id="ptCurve"></canvas></div></div>
 <canvas id="ptPad"></canvas></section>
-<section id="free" aria-label="自由寫作"><div id="frStage"><div id="frPage"><canvas id="frCv"></canvas><canvas id="frHdr"></canvas></div><div id="frPrev" aria-hidden="true"></div></div>
-<div id="frPop" role="dialog" aria-label="紙與墨"><h3>紙</h3><div class="frG" id="frPaps"></div><h3>墨</h3><div class="frG" id="frInks"></div>
-<div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px"><button id="frFing" type="button">手指可寫：關</button><button id="frGyro" type="button">反光：跟著平板傾斜</button><button id="frHdrB" type="button">HDR 金光</button><button id="frFs" type="button">全螢幕</button></div><p id="frHdrT"></p></div>
-<nav id="frBar" aria-label="自由寫作工具"><button id="frExit" type="button">離開</button><button id="frMat" type="button" class="sw" aria-haspopup="dialog" aria-expanded="false"><i id="frSwP"></i><i id="frSwI"></i>紙墨</button>
-<label><span id="frDot"><i></i></span><input id="frSize" type="range" min="4" max="70" value="22" aria-label="筆的大小"><output id="frSizeN">22</output></label>
-<button id="frUndo" type="button">復原</button><button id="frClear" type="button">清空</button><button id="frSave" type="button">存圖</button><button id="frFold" type="button" aria-expanded="true">收起</button></nav><div id="frMsg" aria-live="polite"></div></section>
+<section id="free" tabindex="-1" aria-label="自由寫作"><div id="frStage"><div id="frPage"><canvas id="frCv"></canvas><canvas id="frHdr"></canvas></div><div id="frPrev" aria-hidden="true"></div></div>
+<button id="frLogo" type="button" aria-label="ProArt 選單（長按隱藏）" aria-haspopup="dialog" aria-expanded="false" aria-controls="frPop"><svg viewBox="0 0 634.8 193.98" aria-hidden="true"><defs><linearGradient id="frLgG" gradientUnits="userSpaceOnUse" x1="103" y1="201" x2="738" y2="395"><stop offset="0" stop-color="#f6dc93"/><stop offset=".3" stop-color="#d9a441"/><stop offset=".5" stop-color="#fff0bd"/><stop offset=".72" stop-color="#cf9733"/><stop offset="1" stop-color="#f0cf7c"/></linearGradient></defs><g transform="translate(-103.61 -201.21)"><path d="M419.24,289.23A68.2,68.2,0,0,0,393,262.78a69.86,69.86,0,0,0-34.73-9.44,68.12,68.12,0,0,0-30.1,7A72.76,72.76,0,0,0,308,274.72a69.77,69.77,0,0,0-14.71,22.16A71.44,71.44,0,0,0,287.77,325a67.06,67.06,0,0,0,2.64,18.42A74.47,74.47,0,0,0,298.1,361a72.65,72.65,0,0,0,14.17,16.55,69.28,69.28,0,0,0,45.91,17.3,70.19,70.19,0,0,0,35-9.43A67.88,67.88,0,0,0,419.3,359a69.08,69.08,0,0,0-.06-69.75M404,323.76a50,50,0,0,1-6.2,24.49,43.75,43.75,0,0,1-16.93,17.27c-14.43,8.18-30.49,8.27-45.32-.22a43.7,43.7,0,0,1-17-17.29,48.54,48.54,0,0,1-6-23.23,50.66,50.66,0,0,1,6.09-24.4,43.91,43.91,0,0,1,17.22-17.47c7.47-4.23,15-6.38,22.34-6.38a46,46,0,0,1,22.18,6.13,44.35,44.35,0,0,1,17.34,16.86A47.76,47.76,0,0,1,404,323.76"/><path d="M734.32,369.06l-6.19,2.15c-1.81.61-5.57,1.36-13.16,1.36-8.07,0-15.53-2.55-15.53-21.09v-75h34.88V254H699.44v-31.7l-26.37,9.39V254l-25.5,0c-29.27,0-53,23.25-53,51.8v85.05h26.26v-82c0-18.44,13-31.41,29.83-32.36h22.45v71.86c0,17.49,3.18,28.59,10.25,35.91,6.5,7.22,16.38,10.9,29.38,10.9,8.39,0,15.54-1.06,21.22-3.17l4.49-1.66Z"/><path d="M285.48,254c-29.26,0-53.44,23.41-53.44,52v85h26.28V309c0-18.71,13.27-31.92,30.5-32.54,0,0,11.5-20.92,11.78-21.57a143.21,143.21,0,0,0-15.12-.88"/><path d="M130.73,391V309h8.94c23.6,0,39.35-1,48.17-3.14,12.39-3,22.29-8.93,29.43-17.66s10.8-20,10.8-33.29-3.72-24.45-11.08-33.32a52.08,52.08,0,0,0-28.23-17.5c-7.82-2-22.19-2.9-43.92-2.9H103.61V391Zm0-163h28.49c11.91,0,20.47,1,25.46,3A23.35,23.35,0,0,1,196,240.3,26.06,26.06,0,0,1,200.31,255,26.58,26.58,0,0,1,196,270a24.26,24.26,0,0,1-11.84,9.55c-5.35,2.09-14.2,3.16-26.24,3.16l-27.16-.32Z"/><path d="M510.33,201.21h-9.77L423,391h26.75l24.45-59.7H536L560.71,391h26.16Zm-25.43,104,20.47-50,20.37,50Z"/></g></svg></button>
+<div id="frPop" role="dialog" aria-label="自由寫作選單"><div id="frBar"><button id="frUndo" type="button">復原</button><button id="frClear" type="button">清空</button><button id="frSave" type="button">存圖</button><button id="frExit" type="button">離開</button></div>
+<button id="frPureB" type="button">全螢幕・只看紙</button>
+<label id="frSzL"><span>筆</span><span id="frDot"><i></i></span><input id="frSize" type="range" min="4" max="70" value="22" aria-label="筆的大小"><output id="frSizeN">22</output></label>
+<h3>紙</h3><div class="frG" id="frPaps"></div><h3>墨</h3><div class="frG" id="frInks"></div>
+<div id="frOpt"><button id="frFing" type="button">手指可寫：關</button><button id="frGyro" type="button">反光：跟著平板傾斜</button><button id="frHdrB" type="button">HDR 金光</button><button id="frFs" type="button">全螢幕</button></div><p id="frHdrT"></p><p>隱藏 LOGO 後，輕點紙的左上角仍會開啟選單；長按可叫回 LOGO。</p></div>
+<div id="frMsg" aria-live="polite"></div></section>
 <section id="sheet" aria-label="設定">
  <div class="grab"></div><button id="sheetClose" type="button">完成</button>
  <h3>字帖</h3>
@@ -917,7 +924,7 @@ function frReq(full){if(full)FR.qf=true;if(FR.q)return;FR.q=true;requestAnimatio
 const FR_MAX=6.3e6;
 function frLayout(){if(!FR.on||!FR.loaded||cur)return;const st=$('frStage').getBoundingClientRect(),w=Math.max(50,st.width),h=Math.max(50,st.height),d=window.devicePixelRatio||1,has=FR.strokes.length;if(!has||!FR.ar)FR.ar=w/h;
  let pw=w,ph=w/FR.ar;if(ph>h+.5){ph=h;pw=h*FR.ar}const k=Math.min(d,Math.sqrt(FR_MAX/(pw*ph)));const W=Math.round(pw*k),H=Math.round(ph*k);
- const el=FR.el;el.style.width=pw+'px';el.style.height=ph+'px';el.style.left=(w-pw)/2+'px';el.style.top=(h-ph)/2+'px';FR.pw=pw;dpr=d;const b=$('b3d');b.width=Math.round(w*d);b.height=Math.round(h*d);b3Req();
+ const el=FR.el;el.style.width=pw+'px';el.style.height=ph+'px';el.style.left=(w-pw)/2+'px';el.style.top=(h-ph)/2+'px';$('free').style.setProperty('--px',(w-pw)/2+'px');$('free').style.setProperty('--py',(h-ph)/2+'px');FR.pw=pw;dpr=d;const b=$('b3d');b.width=Math.round(w*d);b.height=Math.round(h*d);b3Req();
  if(FR.pg&&(FR.pg.W===W&&FR.pg.H===H||has&&Math.abs(W/FR.pg.W-1)<.15)){FR.tg=null;FR.k=FR.pg.W/pw;frDot();return}   // 尺寸差不多：沿用現有畫面，只縮放
  if(has&&FR.pg){FR.tg=[W,H];frReplay();return}   // 先保留舊畫面（由 CSS 縮放），新尺寸重建好再換上
  frSwap(mkPage(W,H,frPap()),[]);if(has)frReplay()}
@@ -925,25 +932,35 @@ function frSwap(pg,un){FR.tg=null;FR.pg=pg;FR.undo=un;FR.W=pg.W;FR.H=pg.H;FR.U=M
 // 依筆跡重建整頁（開啟、換尺寸、換會影響暈染的紙）：分段進行，不卡畫面
 let frTok=0;async function frReplay(){const tk=++frTok,pap=frPap(),[W,H]=FR.tg||[FR.W,FR.H],pg=mkPage(W,H,pap),U=Math.min(W,H),L=FR.strokes.slice(),un=[];FR.busy=1;let t=performance.now(),shown=false;const t0=t;
  for(let i=0;i<L.length;i++){const s=L[i];runStroke(pg,{...s,c:{...s.c,paper:pap.tex}},undefined,U);frPushUndo(pg,un);if(performance.now()-t>24){if(t-t0>250){shown=true;frMsg(`重現筆跡 ${i+1} / ${L.length}`,0)}await new Promise(r=>setTimeout(r));if(tk!==frTok)return;t=performance.now()}}
- FR.busy=0;FR.tg=null;if(shown)$('frMsg').classList.remove('show');frSwap(pg,un);frDB.tell()}
+ FR.busy=0;FR.tg=null;if(shown)$('frMsg').classList.remove('show');frSwap(pg,un);frTip();frDB.tell()}
 // ---- 書寫 ----
-function frPopHide(){const o=$('frPop').classList.contains('show');$('frPop').classList.remove('show');$('frMat').setAttribute('aria-expanded','false');return o}
+function frPopHide(){const o=$('frPop').classList.contains('show');$('frPop').classList.remove('show');$('frLogo').setAttribute('aria-expanded','false');return o}
+function frPopShow(){if(frPopHide())return;frFing();if(!FR.busy)$('frMsg').classList.remove('show');$('frPop').classList.add('show');$('frLogo').setAttribute('aria-expanded','true');if(!FR.set.seen){FR.set.seen=true;frSaveSet()}}
+// ---- LOGO：點一下開選單，長按隱藏成純紙；隱藏後輕點原位置仍會開選單、長按叫回 LOGO（從那裡起筆寫字不受影響） ----
+const FR_LP=550,frTip=()=>{if(!FR.tp||!FR.on||FR.busy)return;FR.tp=false;if(FR.pure)frMsg('點紙的左上角可開啟選單',2200);else if(!FR.set.seen)frMsg('點紙左上角的 ProArt 開啟選單，長按可隱藏',4000)},frNote=(t,ms)=>{if(!FR.pure)frMsg(t,ms)};   // frNote：純紙畫面時不打擾
+function frPure(on,quiet){$('free').classList.toggle('pure',on);FR.pure=on;$('frLogo').classList.remove('prs');$('frPureB').textContent=on?'顯示 LOGO':'全螢幕・只看紙';if(FR.set.pure!==on){FR.set.pure=on;frSaveSet()}if(on&&!quiet){frPopHide();frMsg('點紙的左上角可開啟選單',2200)}}
+function frLogoInit(){const b=$('frLogo');let q=0,long=false;const off=()=>{clearTimeout(q);q=0;b.classList.remove('prs')};b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('pointerdown',e=>{long=false;clearTimeout(q);if(e.button>0)return;b.classList.add('prs');q=setTimeout(()=>{q=0;long=true;frPure(true)},FR_LP)});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,off);
+ b.onclick=e=>{if(long&&e.detail){long=false;return}frPopShow()}}
+// 純紙時的原 LOGO 位置：輕點＝開選單，按住＝叫回 LOGO，一移動就是寫字；連續書寫中的點仍是筆畫
+function frHold(e,k){if(k===0){clearTimeout(FR.lt);FR.lh=null;if(!FR.pure)return;const r=$('frLogo').getBoundingClientRect(),x=e.clientX,y=e.clientY;if(x>r.right||y>r.bottom||x<r.left-8||y<r.top-8)return;FR.lh=[e.pointerId,x,y,!$('free').classList.contains('wr')];FR.lt=setTimeout(()=>{FR.lh=null;if(cur&&e.pointerId===FR.pid)frDrop();frT.max=9;clearTimeout(FR.wt);$('free').classList.remove('wr');frPure(false)},700);return}
+ const h=FR.lh;if(!h||h[0]!==e.pointerId)return;const mv=Math.hypot(e.clientX-h[1],e.clientY-h[2])>9;if(k===1&&!mv)return;clearTimeout(FR.lt);FR.lh=null;if(k===2&&!mv&&h[3]&&e.type==='pointerup'){if(cur&&e.pointerId===FR.pid)frDrop();clearTimeout(FR.wt);$('free').classList.remove('wr');frPopShow()}}
 // 丟棄尚未完成的一筆（手掌先碰到、或其實是兩指手勢）
 function frDrop(){FR.pg.restore(FR.pg.snap);FR.pg.snap=new Map();cur=sim=SMO=null;frBar();frReq()}
-function frBar(){clearTimeout(FR.wt);FR.wt=setTimeout(()=>{if(cur)return;const f=$('free').classList;f.remove('wr');f.add('wz');FR.wt=setTimeout(()=>f.remove('wz'),260)},950)}   // 停筆約 1 秒工具列才回來，完全浮現後才能按
-function frDown(e){const tc=e.pointerType==='touch',open=frPopHide();if(!tc)FR.lastPen=e.timeStamp;if(tc)frTouch(e,0);
+function frBar(){clearTimeout(FR.wt);FR.wt=setTimeout(()=>{if(!cur)$('free').classList.remove('wr')},600)}   // 連續書寫時 LOGO 不接收點按，筆畫可以直接寫過去
+function frDown(e){const tc=e.pointerType==='touch',open=frPopHide();if(!open)frHold(e,0);if(!tc)FR.lastPen=e.timeStamp;if(tc)frTouch(e,0);
  if(tc&&penOnly)return;if(open){if(!tc)e.preventDefault();return}if(e.button===2||e.button===5){frUndo();return}e.preventDefault();if(e.button>0)return;
  if(cur){if(FR.pt==='touch'&&(!tc||frT.p.size>1&&e.timeStamp-t0<250)){frDrop();if(tc)return}else if(e.timeStamp-FR.lastEv>600)frEnd(e.timeStamp);else return}if(tc&&frT.p.size>1)return;
  if(FR.busy||!FR.pg){frMsg('正在重現筆跡，請稍候');return}
  try{FR.el.setPointerCapture(e.pointerId)}catch(_){}FR.pid=e.pointerId;FR.pt=e.pointerType;FR.lastEv=e.timeStamp;const c=frP();if($('reload').value==='stroke'||e.timeStamp-FR.lastUp>1200||inkLevel<.3)inkLevel=c.load;   // 停頓一下就當作蘸過墨
  const lv=Math.round(+$('smooth').value)/100;cur={v:2,c,seed:(Math.random()*1e9)|0,ink0:+inkLevel.toFixed(3),r:[],smS:lv};sim=newSim(c,cur.seed,cur.ink0,FR.U);SMO=lv>0?mkSmooth(Math.max(1,sim.u*1.1),lv):null;SMS={t:null};t0=e.timeStamp;lastRaw=null;PST.o=null;
- clearTimeout(FR.wt);clearTimeout(FR.ht);$('free').classList.remove('wz');$('free').classList.add('wr');if(FR.hdr&&FR.hdr.slow&&!FR.hp){FR.hp=true;requestAnimationFrame(frHdrShow)}add(e);if(!tc)b3Pointer(e,true);frReq()}
-function frMove(e){const tc=e.pointerType==='touch';if(tc)frTouch(e,1);else FR.lastPen=e.timeStamp;if(tc&&penOnly)return;if(!cur){if(!tc)b3Pointer(e,false);return}if(e.pointerId!==FR.pid)return;e.preventDefault();FR.lastEv=e.timeStamp;
+ clearTimeout(FR.wt);clearTimeout(FR.ht);$('free').classList.add('wr');if(FR.hdr&&FR.hdr.slow&&!FR.hp){FR.hp=true;requestAnimationFrame(frHdrShow)}add(e);if(!tc)b3Pointer(e,true);frReq()}
+function frMove(e){const tc=e.pointerType==='touch';frHold(e,1);if(tc)frTouch(e,1);else FR.lastPen=e.timeStamp;if(tc&&penOnly)return;if(!cur){if(!tc)b3Pointer(e,false);return}if(e.pointerId!==FR.pid)return;e.preventDefault();FR.lastEv=e.timeStamp;
  const l=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const c of(l.length?l:[e]))add(c);if(!tc)b3Pointer(e,true);frReq()}
 function frEnd(ts){if(!cur)return;const c=cur;cur=null;
- if(c.r.length){if(SMO)feed(sim,FR.pg,SMO.finish(),SMS);simTail(sim,FR.pg);FR.strokes.push(c);frPushUndo(FR.pg,FR.undo);let k=0;for(const q of sim.bs)k+=q.k;inkLevel=Math.max(0,k/sim.bs.length);psSave();penStat();if(inkLevel<.06)frMsg('筆快乾了，停一下會自動蘸墨');frDB.put(FR.strokes.length-1,c)}
+ if(c.r.length){if(SMO)feed(sim,FR.pg,SMO.finish(),SMS);simTail(sim,FR.pg);FR.strokes.push(c);frPushUndo(FR.pg,FR.undo);let k=0;for(const q of sim.bs)k+=q.k;inkLevel=Math.max(0,k/sim.bs.length);psSave();penStat();if(inkLevel<.06)frNote('筆快乾了，停一下會自動蘸墨');frDB.put(FR.strokes.length-1,c)}
  SMO=null;sim=null;FR.lastUp=ts;frBar();if(FR.hp){clearTimeout(FR.ht);FR.ht=setTimeout(()=>{if(!cur&&FR.on){FR.hp=false;frHdrShow()}},4000)}frReq()}
-function frUp2(e){const tc=e.pointerType==='touch';if(tc)frTouch(e,e.type==='pointercancel'?3:2);else FR.lastPen=e.timeStamp;if(tc&&penOnly||!cur||e.pointerId!==FR.pid)return;frEnd(e.timeStamp);if(!tc)b3Pointer(e,false)}
+function frUp2(e){const tc=e.pointerType==='touch';frHold(e,2);if(tc)frTouch(e,e.type==='pointercancel'?3:2);else FR.lastPen=e.timeStamp;if(tc&&penOnly||!cur||e.pointerId!==FR.pid)return;frEnd(e.timeStamp);if(!tc)b3Pointer(e,false)}
 function frUndo(){if(cur||FR.busy||!FR.strokes.length)return false;const s=FR.strokes.pop();frDB.del(FR.strokes.length);if(s.ink0>inkLevel)inkLevel=s.ink0;const b=FR.undo.pop();if(b){FR.pg.restore(b);frReq()}else frReplay();return true}
 let frCT=0;function frClear(){if(cur||!FR.loaded)return;const b=$('frClear');if(!FR.strokes.length){frMsg('這張紙是空的');return}if(!frCT){b.textContent='確定清空';b.classList.add('on');frCT=setTimeout(()=>{frCT=0;b.textContent='清空';b.classList.remove('on')},3000);return}
  clearTimeout(frCT);frCT=0;b.textContent='清空';b.classList.remove('on');frTok++;FR.busy=0;$('frMsg').classList.remove('show');FR.strokes=[];FR.undo=[];frDB.clear();FR.pg.clear();FR.pg.AX=inkTable(frPap().c);FR.ar=0;frLayout();inkLevel=P().load;frReq(true)}
@@ -952,8 +969,8 @@ const frT={p:new Map(),t0:0,max:0,mv:false,x:0,y:0};
 function frTouch(e,k){if(k===0){if(!frT.p.size){frT.t0=e.timeStamp;frT.max=0;frT.mv=false}frT.p.set(e.pointerId,{x:e.clientX,y:e.clientY});frT.max=Math.max(frT.max,frT.p.size);return}
  const q=frT.p.get(e.pointerId);if(!q)return;if(k===3){frT.p.delete(e.pointerId);frT.max=9;return}   // 系統判定為手掌而取消：不是手勢
  if(k===1){const dx=e.clientX-q.x,dy=e.clientY-q.y;if(!frT.mv&&Math.hypot(dx,dy)<18)return;frT.mv=true;q.x=e.clientX;q.y=e.clientY;
-  if(penOnly&&frT.p.size===1&&!cur&&e.timeStamp-FR.lastPen>900){if(!FR.lastPen&&!FR.tip){FR.tip=true;frMsg('目前只接受筆寫字；要用手指寫，請在「紙墨」打開「手指可寫」',3200)}const r=FR.el.getBoundingClientRect();frLight(FR.L.tx+dx/r.width*2.4,FR.L.ty+dy/r.height*2.4)}return}
- frT.p.delete(e.pointerId);if(!frT.p.size&&frT.max===2&&!frT.mv&&e.timeStamp-frT.t0<350&&!cur&&e.timeStamp-FR.lastPen>900&&frUndo())frMsg('復原')}
+  if(penOnly&&frT.p.size===1&&!cur&&e.timeStamp-FR.lastPen>900){if(!FR.lastPen&&!FR.tip){FR.tip=true;frMsg('目前只接受筆寫字；要用手指寫，請點紙的左上角，打開「手指可寫」',3200)}const r=FR.el.getBoundingClientRect();frLight(FR.L.tx+dx/r.width*2.4,FR.L.ty+dy/r.height*2.4)}return}
+ frT.p.delete(e.pointerId);if(!frT.p.size&&frT.max===2&&!frT.mv&&e.timeStamp-frT.t0<350&&!cur&&e.timeStamp-FR.lastPen>900&&frUndo())frNote('復原')}
 function frShiny(){return frPap().k[1]>0||FR.strokes.some(s=>s.c.ink==='gold')}
 function frLight(x,y){const L=FR.L;L.tx=Math.max(-1,Math.min(1,x));L.ty=Math.max(-1,Math.min(1,y));if(!L.raf&&FR.on)L.raf=requestAnimationFrame(frLStep)}
 function frLStep(){const L=FR.L;L.raf=0;if(!FR.on)return;const n=performance.now();if(cur||n-(L.t||0)<30){L.raf=requestAnimationFrame(frLStep);return}L.t=n;const dx=L.tx-L.x,dy=L.ty-L.y;if(Math.hypot(dx,dy)<.004)return;L.x+=dx*.34;L.y+=dy*.34;if(frShiny())frPaint(true);L.raf=requestAnimationFrame(frLStep)}
@@ -985,11 +1002,12 @@ const frDB={p:null,dirty:false,ro:false,open(){return this.p||(this.p=new Promis
 // ---- 介面 ----
 function frDot(){const v=+FR.set.size,i=$('frDot').firstElementChild,px=5+27*Math.sqrt(Math.max(0,v-4)/66);i.style.width=i.style.height=px+'px';$('frSize').value=v;$('frSizeN').textContent=v}
 // 拖動滑桿時，在紙面上顯示實際粗細（約為中等力道）
-function frPrev(){const e=$('frPrev'),z=FR.set.size*1.7*FR.U/600/FR.k;e.style.width=e.style.height=z+'px';e.classList.add('show');clearTimeout(FR.pt2);FR.pt2=setTimeout(()=>e.classList.remove('show'),700)}
+function frPrev(){const e=$('frPrev'),z=FR.set.size*1.7*FR.U/600/FR.k;e.style.width=e.style.height=z+'px';e.classList.add('show');$('free').classList.add('szp');clearTimeout(FR.pt2);FR.pt2=setTimeout(()=>{e.classList.remove('show');$('free').classList.remove('szp')},700)}
 function frSet(k,v){const op=frPap();FR.set[k]=v;if(k==='pap'){const p=frPap();const bk=FR.strokes.some(s=>s.c.ink!=='gold');if(isDark(p)&&(FR.set.ink==='mo'||bk&&!isDark(op))){FR.set.ink='gold';frMsg(bk?'深色紙上黑墨不明顯，接下來改用金墨':'深色紙，已換成金墨',2600)}frSaveSet();
   if(FR.pg){const bl=FR.strokes.some(s=>s.c.ink!=='gold');if(FR.strokes.length&&(op.tex!==p.tex||bl)){frReq(true);frReplay()}else{FR.pg.AX=inkTable(p.c);frReq(true)}}}else{frSaveSet();if(k==='ink'&&v==='mo'&&isDark(frPap()))frMsg('深色紙上黑墨幾乎看不見，建議用金墨',2600)}frUI()}
 function frUI(){const p=frPap();$('frPaps').querySelectorAll('button').forEach(b=>{const on=b.dataset.id===p.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('frInks').querySelectorAll('button').forEach(b=>{const on=b.dataset.id===FR.set.ink;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- $('frSwP').style.background=(p.k[1]?'radial-gradient(circle at 30% 35%,#f3cf73 0 9%,transparent 10%),radial-gradient(circle at 70% 65%,#e9bd55 0 11%,transparent 12%),radial-gradient(circle at 65% 22%,#e9bd55 0 6%,transparent 7%),':'')+`linear-gradient(rgb(${p.c}),rgb(${p.c}))`;$('frSwI').style.background=FR.set.ink==='gold'?'linear-gradient(135deg,#7a4d0c,#ffe9a6 38%,#c98f25 60%,#fff3c9 74%,#8a5a12)':'linear-gradient(135deg,#3a3430,#0b0908)';frDot();b3Req()}
+ $('frLogo').style.setProperty('--pc',`rgb(${p.c})`);$('frLogo').classList.toggle('gold',p.c[0]*.3+p.c[1]*.59+p.c[2]*.11<110);   // 紅、黑（與深藍）紙用金色，其他用黑色
+ frDot();b3Req()}
 function frSw(host,list,draw,k){host.innerHTML='';for(const it of list){const b=document.createElement('button');b.type='button';b.dataset.id=it.id;const c=document.createElement('canvas'),s=document.createElement('span');c.width=184;c.height=112;s.textContent=it.n;draw(c.getContext('2d'),it);b.append(c,s);b.onclick=()=>{if(cur||FR.busy)return;frSet(k,it.id)};host.append(b)}}
 function frSwInit(){frSw($('frPaps'),PAPS,(g,p)=>{g.fillStyle=`rgb(${p.c})`;g.fillRect(0,0,184,112);const r=rng(9);if(p.k[2]){g.fillStyle='rgba(120,90,40,.12)';for(let y=0;y<112;y+=5)g.fillRect(0,y,184,1.5)}for(let i=0;i<60;i++){g.strokeStyle=`rgba(${isDark(p)?'255,255,255':'90,60,20'},.06)`;g.beginPath();const x=r()*184,y=r()*112,a=r()*6;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*22,y+Math.sin(a)*22);g.stroke()}
   if(p.k[1])for(let i=0;i<150;i++){const v=r(),z=i<14?2+r()*4:.6+r()*.9;g.fillStyle=`rgb(${190+v*65},${140+v*85},${50+v*100})`;g.beginPath();const x=r()*184,y=r()*112,a=r()*6;for(let j=0;j<5;j++)g.lineTo(x+Math.cos(a+j*1.26)*z*(.6+r()*.6),y+Math.sin(a+j*1.26)*z*(.6+r()*.6));g.fill()}},'pap');
@@ -1003,11 +1021,11 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function frFull(on){const d=document,el=d.documentElement;try{if(on){const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return false;const r=f.call(el,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}else if(fsEl()){const r=(d.exitFullscreen||d.webkitExitFullscreen).call(d);r&&r.catch&&r.catch(()=>{})}return true}catch(_){return false}}
 const frBg=on=>{for(const i of['app','sheet'])$(i).inert=on};
 async function frOpen(){if(FR.on||cur)return;closeSheet();$('free').classList.add('show');if(!frGL()){$('free').classList.remove('show');toast('此裝置不支援 WebGL2，無法使用自由寫作');return}
- FR.on=true;FR.ink0=inkLevel;FR.fs0=!!fsEl();if(!IS_IOS&&!FR.fs0)frFull(true);TG={el:FR.el,get g(){return FR.pg},U:()=>FR.U,k:()=>FR.k};$('frStage').append($('b3d'));B3.pen.vis=false;frBg(true);$('frMat').focus({preventScroll:true});if(!FR.sw){FR.sw=true;frSwInit()}
+ FR.on=true;FR.ink0=inkLevel;FR.fs0=!!fsEl();if(!IS_IOS&&!FR.fs0)frFull(true);TG={el:FR.el,get g(){return FR.pg},U:()=>FR.U,k:()=>FR.k};$('frStage').append($('b3d'));B3.pen.vis=false;frBg(true);frPure(!!FR.set.pure,true);$('free').focus({preventScroll:true});if(!FR.sw){FR.sw=true;frSwInit()}
  $('frFs').hidden=navigator.standalone===true;frUI();frFing();
  if(!FR.loaded){if(FR.ld)return;FR.ld=true;frDB.lock();const o=await frDB.load();if(o&&o.s.length){FR.strokes=o.s;FR.ar=o.ar}FR.loaded=true;if(!FR.on)return}
- inkLevel=P().load;frLayout();frGyro(false);frGyL();frHdrOn();frDB.tell()}
-function frClose(){if(!FR.on)return;frEnd(performance.now());FR.on=false;frTok++;if(FR.busy){FR.busy=0;FR.pg=null}inkLevel=FR.ink0;saveInk();TG={el:ink,g:ix,U:()=>ink.width,k:()=>dpr};$('stage').insertBefore($('b3d'),$('ang'));B3.pen.vis=false;frPopHide();clearTimeout(FR.wt);clearTimeout(FR.ht);FR.hp=false;$('frMsg').classList.remove('show');$('free').classList.remove('show','wr','wz');frBg(false);$('openFree').focus({preventScroll:true});
+ inkLevel=P().load;frLayout();frGyro(false);frGyL();frHdrOn();FR.tp=true;frTip();frDB.tell()}
+function frClose(){if(!FR.on)return;frEnd(performance.now());FR.on=false;frTok++;if(FR.busy){FR.busy=0;FR.pg=null}inkLevel=FR.ink0;saveInk();TG={el:ink,g:ix,U:()=>ink.width,k:()=>dpr};$('stage').insertBefore($('b3d'),$('ang'));B3.pen.vis=false;frPopHide();clearTimeout(FR.wt);clearTimeout(FR.ht);FR.hp=false;$('frMsg').classList.remove('show');clearTimeout(FR.lt);$('free').classList.remove('show','wr');frBg(false);$('openFree').focus({preventScroll:true});
  if(!FR.fs0)frFull(false);if(FR.gl0){removeEventListener('deviceorientation',frOri);FR.gl0=FR.gy=false;FR.L.b0=null}resize();b3Req()}
 function frFing(){const b=$('frFing');b.classList.toggle('on',!penOnly);b.setAttribute('aria-pressed',!penOnly);b.textContent=penOnly?'手指可寫：關':'手指可寫：開'}
 // ---- HDR：WebGL 畫好的畫面交給 WebGPU 疊加層，把金屬高光推到超過螢幕白（Chrome 129+、Safari 26+；不支援就維持一般金屬反光） ----
@@ -1034,12 +1052,12 @@ function frHdrShow(){$('frHdr').classList.toggle('on',!!FR.hdr&&!FR.hp);$('frHdr
  $('frHdrT').textContent=FR.hdr?'HDR 已啟用：金色高光會亮過螢幕的白色。把螢幕亮度調到中間左右，效果最明顯。':FR.set.hdr===false?'HDR 已關閉，以一般亮度呈現金屬反光。':'這個瀏覽器或螢幕目前不提供網頁 HDR，以一般亮度呈現金屬反光。';if(FR.on&&FR.pg)frPaint(true)}
 let frHB=false;async function frHdrOn(){if(frHB||!FR.on)return;frHB=true;if(FR.set.hdr===false||!hdrQ.matches){if(FR.hdr){FR.hdr.destroy();FR.hdr=null}}else if(!FR.hdr)FR.hdr=await mkHdr();frHB=false;frHdrShow()}
 if(hdrQ.addEventListener)hdrQ.addEventListener('change',frHdrOn);
-function frInit(){FR.el=$('frPage');const el=FR.el;$('openFree').onclick=frOpen;$('frExit').onclick=frClose;el.addEventListener('pointerdown',frDown);el.addEventListener('pointermove',frMove);el.addEventListener('pointerup',frUp2);el.addEventListener('pointercancel',frUp2);el.addEventListener('lostpointercapture',e=>{if(cur&&FR.on&&e.pointerId===FR.pid)frEnd(e.timeStamp)});document.addEventListener('visibilitychange',()=>{if(FR.on&&document.hidden)frEnd(performance.now())});$('frStage').addEventListener('pointerdown',e=>{if(e.target===e.currentTarget)frPopHide()});
+function frInit(){FR.el=$('frPage');const el=FR.el;$('openFree').onclick=frOpen;$('frExit').onclick=frClose;el.addEventListener('pointerdown',frDown);el.addEventListener('pointermove',frMove);el.addEventListener('pointerup',frUp2);el.addEventListener('pointercancel',frUp2);el.addEventListener('lostpointercapture',e=>{if(cur&&FR.on&&e.pointerId===FR.pid)frEnd(e.timeStamp)});document.addEventListener('visibilitychange',()=>{if(FR.on&&document.hidden)frEnd(performance.now())});$('frStage').addEventListener('pointerdown',e=>{if(e.target===e.currentTarget&&!frPopHide()&&FR.pure)frPopShow()});
  el.addEventListener('pointerleave',()=>{if(!cur){B3.pen.vis=false;b3Req()}});el.addEventListener('contextmenu',e=>e.preventDefault());for(const t of['touchstart','touchmove'])$('frStage').addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
- $('frMat').onclick=()=>{if(frPopHide())return;frFing();$('frPop').classList.add('show');$('frMat').setAttribute('aria-expanded','true')};$('frFing').onclick=()=>{$('penOnly').click();frFing()};$('frUndo').onclick=()=>{frUndo()};$('frClear').onclick=frClear;$('frSave').onclick=frSave;$('frGyro').onclick=()=>frGyro(true);
+ frLogoInit();$('frPureB').onclick=()=>{if(FR.pure){frPure(false);frPopHide()}else{if(!IS_IOS&&!fsEl())frFull(true);frPure(true)}};$('frFing').onclick=()=>{$('penOnly').click();frFing()};$('frUndo').onclick=()=>{frUndo()};$('frClear').onclick=frClear;$('frSave').onclick=frSave;$('frGyro').onclick=()=>frGyro(true);
  $('frFs').onclick=()=>{if(IS_IOS){frMsg('用 Safari「分享 → 加入主畫面」開啟，就沒有網址列',3200);return}if(fsEl()){frFull(false);return}if(!frFull(true))frMsg('此瀏覽器不支援全螢幕')};$('frHdrB').onclick=()=>{FR.set.hdr=FR.hdr?false:true;frSaveSet();frHdrOn()};
- $('frFold').onclick=()=>{const f=$('free').classList.toggle('fold');$('frFold').textContent=f?'工具':'收起';$('frFold').setAttribute('aria-expanded',!f);frPopHide()};$('frSize').oninput=e=>{FR.set.size=+e.target.value;frDot();frPrev();frSaveSet()};
- addEventListener('keydown',e=>{if(!FR.on)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();frUndo()}else if(e.key==='Escape'&&!frPopHide()&&!fsEl())frClose()});
+ $('frSize').oninput=e=>{FR.set.size=+e.target.value;frDot();frPrev();frSaveSet()};
+ addEventListener('keydown',e=>{if(!FR.on)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();frUndo()}else if(e.key==='Escape'&&!frPopHide()){if(FR.pure)frPure(false);else if(!fsEl())frClose()}});
  if('ResizeObserver'in window){let q=0;const go=()=>{if(cur){q=setTimeout(go,250);return}frLayout()};new ResizeObserver(()=>{clearTimeout(q);q=setTimeout(go,120)}).observe($('frStage'))}}
 // ===== 3D 毛筆（WebGL）・懸浮・傾斜感應 =====
 const B3={gl:null,prog:null,buf:null,ibuf:null,n:0,pen:{x:0,y:0,vis:false,contact:0,D:{x:0,y:1},L:0,hw:0,alt:Math.PI/2,az:0,ink:1},dirty:false,tiltSeen:false};
