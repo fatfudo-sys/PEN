@@ -72,6 +72,11 @@ input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
 #sheet label{display:grid;grid-template-columns:4em 1fr 2.4em;align-items:center;gap:8px;font-size:14px;min-height:44px}
 #sheet label output{text-align:right;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
 #smPrev{width:100%;height:64px;display:block;border-radius:6px;background:#f3ead6;margin:2px 0}
+#rack{padding:0;overflow:hidden;grid-column:1/-1}#rkBox{position:relative}#rkCv{display:block;width:100%;height:250px}@media (max-height:520px){#rkCv{height:200px}}#rkBtns{position:absolute;inset:0 0 -34px;pointer-events:none}
+#rkBtns button{position:absolute;top:0;bottom:0;padding:0 0 6px;min-height:0;background:none;border:0;border-radius:0;color:var(--mut);display:flex;align-items:flex-end;justify-content:center;font-size:13px;white-space:nowrap;pointer-events:auto}#rkBtns button.cur{color:var(--gold);font-weight:600}#rkBtns button.cur:after{content:'';position:absolute;bottom:0;left:22%;right:22%;height:2px;background:var(--gold)}
+#rkD{margin-top:34px;padding:12px 14px 14px;border-top:1px solid var(--line);display:grid;gap:8px 16px}#rkH{display:flex;align-items:baseline;gap:10px}#rkN{font:600 22px var(--serif)}#rkT{font-size:13px;color:var(--gold)}#rkD p{margin:0;font-size:13px;color:#c9ccd1}#rkD #rkU{color:var(--mut);font-size:12px}
+#rkInk{width:100%;height:96px;border-radius:6px;display:block;background:#f3ead6}#rkM{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 10px;align-items:center;font-size:12px;color:var(--mut)}#rkM i{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--v),var(--card2) 0)}
+@media (min-width:700px){#rkD{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}#rkH,#rkF,#rkU{grid-column:1}#rkD{grid-template-rows:auto auto 1fr auto}#rkInk{grid-column:2;grid-row:1/4;height:120px;align-self:start}#rkM{grid-column:1/-1;grid-template-columns:repeat(4,auto 1fr)}}
 #adj{display:none;position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8;gap:6px;padding:8px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:13px;background:rgba(20,21,24,.96);border:1px solid var(--line);border-radius:10px}
 #adj.show{display:flex}#adj button{padding:6px 12px}
 #file,#hrfile{display:none}
@@ -178,7 +183,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
  <nav id="hubNav" aria-label="設定分類"><button type="button" data-t="copy" class="on" aria-current="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6"/></svg><span>字帖</span></button><button type="button" data-t="pen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 8-3 10-3-10z"/><path d="M9 11h6"/></svg><span>筆</span></button><button type="button" data-t="hold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L18 6"/><path d="M15 4l5 5"/><path d="M5 19a9 9 0 0 1 9-3"/></svg><span>握筆</span></button><button type="button" data-t="ink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c3.500 4.500 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-5.500 5.500-10z"/></svg><span>墨</span></button><button type="button" data-t="work"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg><span>作品</span></button><button type="button" data-t="more"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>操作</span></button></nav>
  <div id="hubBody">
   <div class="hubS on" data-t="copy"><div class="card"><h3>版本與格線</h3><div class="row"><select id="ver" aria-label="版本"><option value="vec">向量本（梁志和集）</option><option value="sl">神龍本・描紅</option><option value="slv">神龍本＋線圖疊合</option><option value="slo">神龍本・原跡</option><option value="font">標準字型</option></select><select id="grid" aria-label="格線"><option value="mi">米字格</option><option value="jiu">九宮格</option><option value="tian">田字格</option><option value="none">無格</option></select></div><label>濃淡<input id="op" type="range" min="0" max="60" value="22"><output>22</output></label><p>濃淡：描紅底字的深淺。</p></div><div class="card"><h3>線圖</h3><div class="row"><button id="lineOn" type="button" class="on">線圖疊合：開</button><span id="alnInfo"></span></div></div></div>
-  <div class="hubS" data-t="pen"><div class="card"><h3>建議設定</h3><div class="row"><button id="penPre" type="button">套用 S Pen 建議值</button><button id="penFit" type="button">依我的筆壓微調</button></div><p id="penStat"></p></div><div class="card"><h3>筆毫與紙</h3><div class="row"><select id="brush" aria-label="筆毫"><option value="jian">兼毫（剛柔適中）</option><option value="lang">狼毫（硬挺・鋒利）</option><option value="yang">羊毫（柔軟・豐潤）</option></select><select id="paper" aria-label="紙張"><option value="xuan">宣紙（微暈染）</option><option value="maobian">毛邊紙（紙紋飛白）</option><option value="plain">平滑（無紙紋）</option></select></div></div><div class="card"><h3>筆觸</h3><label>筆徑<input id="size" type="range" min="6" max="60" value="26"><output>26</output></label><label>粗細<input id="thick" type="range" min="60" max="170" value="115"><output>115</output></label><label>筆鋒<input id="tip" type="range" min="1" max="35" value="8"><output>8</output></label><label>出鋒<input id="tail" type="range" min="30" max="220" value="100"><output>100</output></label><p>筆徑：整體大小｜粗細：最重壓時的最大寬度｜筆鋒：越小越尖｜出鋒：快速提筆時鋒尾的長度</p></div><div class="card"><h3>壓力</h3><label>壓感<input id="pr" type="range" min="0" max="100" value="80"><output>80</output></label><label>力道<input id="gam" type="range" min="40" max="250" value="110"><output>110</output></label><p>力道：數值越大，要壓得越重才會變粗。</p></div><div class="card"><h3>平滑</h3><label>平滑<input id="smooth" type="range" min="0" max="100" step="5" value="35" aria-describedby="smDesc"><output>35</output></label><canvas id="smPrev" aria-hidden="true"></canvas><p id="smDesc"></p></div></div>
+  <div class="hubS" data-t="pen"><div class="card" id="rack"><div id="rkBox"><canvas id="rkCv" aria-hidden="true"></canvas><div id="rkBtns" role="radiogroup" aria-label="筆架：選一支筆"></div></div><div id="rkD"><div id="rkH"><b id="rkN"></b><span id="rkT"></span></div><p id="rkF"></p><p id="rkU"></p><canvas id="rkInk" role="img" aria-label="這支筆的試寫"></canvas><div id="rkM"></div></div><select id="brush" hidden><option value="dou">斗筆</option><option value="mao">茅龍</option><option value="chang">長鋒羊毫</option><option value="yang">羊毫</option><option value="jian" selected>兼毫</option><option value="lang">狼毫</option><option value="shu">鼠鬚</option><option value="zi">紫毫</option></select></div><div class="card"><h3>建議設定</h3><div class="row"><button id="penPre" type="button">套用 S Pen 建議值</button><button id="penFit" type="button">依我的筆壓微調</button></div><p id="penStat"></p></div><div class="card"><h3>紙</h3><div class="row"><select id="paper" aria-label="紙張"><option value="xuan">宣紙（微暈染）</option><option value="maobian">毛邊紙（紙紋飛白）</option><option value="plain">平滑（無紙紋）</option></select></div></div><div class="card"><h3>筆觸</h3><label>筆徑<input id="size" type="range" min="6" max="60" value="26"><output>26</output></label><label>粗細<input id="thick" type="range" min="60" max="170" value="115"><output>115</output></label><label>筆鋒<input id="tip" type="range" min="1" max="35" value="8"><output>8</output></label><label>出鋒<input id="tail" type="range" min="30" max="220" value="100"><output>100</output></label><p>筆徑：整體大小｜粗細：最重壓時的最大寬度｜筆鋒：越小越尖｜出鋒：快速提筆時鋒尾的長度</p></div><div class="card"><h3>壓力</h3><label>壓感<input id="pr" type="range" min="0" max="100" value="80"><output>80</output></label><label>力道<input id="gam" type="range" min="40" max="250" value="110"><output>110</output></label><p>力道：數值越大，要壓得越重才會變粗。</p></div><div class="card"><h3>平滑</h3><label>平滑<input id="smooth" type="range" min="0" max="100" step="5" value="35" aria-describedby="smDesc"><output>35</output></label><canvas id="smPrev" aria-hidden="true"></canvas><p id="smDesc"></p></div></div>
   <div class="hubS" data-t="hold"><div class="card"><h3>握筆角度</h3><p id="tiltStat" style="margin:0 0 8px">傾斜感應：尚未偵測到（目前用下方設定的虛擬握筆角度）</p><div class="row"><select id="grip" aria-label="握筆角度"><option value="90">中鋒（筆桿垂直 90°）</option><option value="75">微斜（75°）</option><option value="60">斜握（60°）</option><option value="45">側鋒（45°）</option></select><select id="hand" aria-label="慣用手"><option value="r">右手</option><option value="l">左手</option></select></div><label>側鋒<input id="side" type="range" min="0" max="100" value="70"><output>70</output></label><p>側鋒：順著筆桿方向走是中鋒，線條圓勁；橫著筆桿走是側鋒，筆畫變寬、筆腹那側漸乾飛白。設 0 則永遠是中鋒。</p><div class="row"><select id="angOn" aria-label="角度提示"><option value="on">角度提示：顯示</option><option value="off">角度提示：關閉</option></select></div></div><div class="card"><h3>3D 毛筆</h3><div class="row"><select id="b3mode" aria-label="3D 毛筆"><option value="both">3D 筆：懸浮＋書寫時顯示</option><option value="hover">3D 筆：只在懸浮時顯示</option><option value="off">3D 筆：關閉</option></select></div><label>筆透明<input id="b3op" type="range" min="20" max="100" value="85"><output>85</output></label><label>懸浮高<input id="hovH" type="range" min="0" max="40" value="12"><output>12</output></label></div><div class="card"><h3>校正</h3><div class="row"><button id="penCal" type="button">校正筆位置（筆尖・壓力・懸浮）</button></div><p id="calStat">尚未校正</p></div></div>
   <div class="hubS" data-t="ink"><div class="card"><h3>墨感</h3><label>墨量<input id="load" type="range" min="20" max="100" value="85"><output>85</output></label><label>濕潤<input id="wet" type="range" min="0" max="100" value="60"><output>60</output></label><label>耗墨<input id="cons" type="range" min="30" max="250" value="100"><output>100</output></label><p>墨量越少、寫得越快，越容易飛白｜濕潤：越高墨色越飽滿、暈染越多｜耗墨：寫多少就乾</p></div><div class="card"><h3>蘸墨</h3><div class="row"><select id="reload" aria-label="蘸墨"><option value="char">每字自動蘸墨</option><option value="stroke">每筆自動蘸墨</option><option value="manual">手動蘸墨（點墨量條）</option></select><button id="dipBtn" type="button">蘸墨</button></div></div></div>
   <div class="hubS" data-t="work"><div class="card"><h3>作品</h3><div class="row"><button id="replay" type="button">▷ 回放筆順</button><button id="save" type="button">匯出圖片…</button></div></div><div class="card"><h3>測試與對照</h3><div class="row"><button id="openSmp" type="button">筆跡對照範例</button><button id="openPT" type="button">S Pen 壓力測試</button></div></div></div>
@@ -379,7 +384,7 @@ const P=()=>({size:+$('size').value,pr:$('pr').value/100,gam:+$('gam').value/100
 const PRE=IS_IPAD?{size:30,pr:90,gam:62,tip:8,thick:115,tail:100,smooth:70,side:70}:{size:30,pr:85,gam:85,tip:8,thick:115,tail:100,smooth:45,side:70};
 const PRK=IS_IPAD?.6:.8;   // 範例筆畫的壓力換算成此裝置的一般力道
 function setCfg(k,v,save){const e=$(k);if(!e)return;e.value=v;const o=e.nextElementSibling;if(o&&o.tagName==='OUTPUT')o.value=v;try{save?localStorage.setItem('lt_cfg_'+k,v):localStorage.removeItem('lt_cfg_'+k)}catch(_){}}
-function penStat(){const e=$('penStat');if(!e)return;const L={size:'筆徑',pr:'壓感',gam:'力道',tip:'筆鋒',thick:'粗細',tail:'出鋒',smooth:'平滑',side:'側鋒'},d=Object.keys(PRE).filter(k=>+$(k).value!==PRE[k]).map(k=>L[k]),m=psMed();
+function penStat(){const e=$('penStat');if(!e)return;const L={size:'筆徑',pr:'壓感',gam:'力道',tip:'筆鋒',thick:'粗細',tail:'出鋒',smooth:'平滑',side:'側鋒'},pb=preB(),d=Object.keys(L).filter(k=>+$(k).value!==pb[k]).map(k=>L[k]),m=psMed();
  e.textContent=(d.length?`已自訂：${d.join('、')}`:`目前使用 ${PEN} 建議值`)+(PST.nop?'・這支筆沒有壓感，改用書寫速度模擬輕重':m?`・你的平均筆壓 ${m.toFixed(2)}`:'・多寫幾個字後，可依你的筆壓微調')}
 // 筆壓統計：只記實際書寫的取樣（校正後 0..1，分 50 格）
 const PST={h:new Array(50).fill(0),n:0,nop:false,v:null,c:0,sp:0};try{const o=JSON.parse(localStorage.getItem('lt_pst')||'null');if(o&&o.h&&o.h.length===50){PST.h=o.h;PST.nop=!!o.nop;PST.n=o.h.reduce((a,b)=>a+b,0)}}catch(_){}
@@ -404,7 +409,8 @@ function dip(){inkLevel=P().load;saveInk()}
 // ---- brush ----（v10 像素墨韻引擎：每筆自有「深度／著墨／停留」三層緩衝，依紙纖維上色；墨分濃淡・飛白・暈・出鋒）
 // 需先有 CD、rng、mkSmooth、smLevel、feed、ink；內部輔助名稱不外漏
 const{BR,INK,newSim,simStep,simTail,runStroke,inkTable,paperMap}=(()=>{
-const BR={jian:{n:44,lag:.55,spread:1,stiff:.55,cap:1,hair:1},lang:{n:34,lag:.38,spread:.82,stiff:.85,cap:.85,hair:1.15},yang:{n:58,lag:.72,spread:1.22,stiff:.28,cap:1.3,hair:.8}};
+const BR={jian:{n:44,lag:.55,spread:1,stiff:.55,cap:1,hair:1},lang:{n:34,lag:.38,spread:.82,stiff:.85,cap:.85,hair:1.15},yang:{n:58,lag:.72,spread:1.22,stiff:.28,cap:1.3,hair:.8},
+ shu:{n:30,lag:.32,spread:.76,stiff:.95,cap:.88,hair:1.18},zi:{n:24,lag:.26,spread:.64,stiff:1,cap:.72,hair:1.05},chang:{n:62,lag:.82,spread:1.06,stiff:.18,cap:1.7,hair:.82},dou:{n:70,lag:.6,spread:1.3,stiff:.5,cap:1.3,hair:1.22},mao:{n:22,lag:.48,spread:1.08,stiff:.8,cap:.66,hair:1.7}};
 const INK='#15100c',TS=128,TSH=7,HN=256,HR=128;
 // 可拼接的數值雜訊（cx×cy 格，雙線性）
 function tileNoise(r,w,h,cx,cy,amp,out){const l=new Float32Array(cx*cy);for(let i=0;i<l.length;i++)l[i]=r()-.5;
@@ -597,7 +603,7 @@ function renderSample(def,c,ink0,cell,alt){const ang=alt?[tiltAmt(alt,true),virt
  runStroke(g,{v:2,c,seed:4242,ink0,r:synthStroke(def).map(q=>[q[0],q[1],q[2]*PRK,q[3],...ang])},undefined,cell);return cv}
 function openSamples(){closeSheet();const pn=$('samples');pn.classList.add('show');renderSamples()}
 function renderSamples(){const host=$('smpGrid'),mode=$('smpMode').value,base=P(),cell=Math.round(110*(window.devicePixelRatio||1));
- const cols=mode==='brush'?[['狼毫',{brush:'lang'},base.load],['兼毫',{brush:'jian'},base.load],['羊毫',{brush:'yang'},base.load]]
+ const cols=mode==='brush'?[['狼毫',{brush:'lang'},base.load],['兼毫',{brush:'jian'},base.load],['羊毫',{brush:'yang'},base.load],...(/jian|lang|yang/.test(base.brush)?[]:[[rkOf().n,{},base.load]])]
   :mode==='ink'?[['飽墨 95%',{},.95],['半乾 50%',{},.5],['枯墨 20%',{},.2]]
   :mode==='ang'?[['直立 90°',{},base.load,1.57],['自然 55°',{},base.load,.96],['斜握 35°',{},base.load,.61]]
   :mode==='tip'?[['尖鋒',{tip:.02},base.load],['目前',{},base.load],['禿鋒',{tip:.3},base.load]]
@@ -766,17 +772,17 @@ function yanGL(){if(YAN.gl||YAN.no>2)return YAN.gl;const cv=document.createEleme
  const pr=f=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,'#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[g.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;precision highp int;\n'+YG_COM+f]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);g.attachShader(p,h)}g.bindAttribLocation(p,0,'p');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){if(!g.isContextLost())console.warn('yan',g.getProgramInfoLog(p),...g.getAttachedShaders(p).map(s=>g.getShaderInfoLog(s)));return null}return p};
  const A=pr(YG_BAKE),B=pr(YG_DRAW);if(!A||!B){YAN.no=9;return null}
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();YAN.gl=null;YAN.key='';YAN.no++;drawYan()});cv.addEventListener('webglcontextrestored',()=>drawYan());
- return YAN.gl={g,cv,A,B,tx:null}}
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();YAN.gl=null;YAN.key='';YAN.no++;drawYan();rackDraw()});cv.addEventListener('webglcontextrestored',()=>{drawYan();rackDraw()});
+ return YAN.gl={g,cv,A,B,pr,tx:null}}
 function yanTex(g,w,h,lin){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);const f=lin?g.LINEAR:g.NEAREST;g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,f);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,f);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);if(w)g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);return t}
-function yanBake(){const G=yanGL(),c=YAN.el,k=c.width+'x'+c.height;if(!G)return null;if(YAN.key===k)return G;const{g,cv}=G,w=cv.width=c.width,h=cv.height=c.height;
+function yanBake(){const G=yanGL(),c=YAN.el,k=c.width+'x'+c.height;if(!G)return null;if(YAN.key===k)return G;const{g,cv}=G,w=c.width,h=c.height;
  if(G.tx)G.tx.forEach(t=>g.deleteTexture(t));if(G.fb)g.deleteFramebuffer(G.fb);G.fb=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,G.fb);
  G.tx=[0,1,2].map(i=>{const t=yanTex(g,w,h);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0+i,g.TEXTURE_2D,t,0);return t});G.tx.push(yanTex(g,0,0,true));
  g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1,g.COLOR_ATTACHMENT2]);g.viewport(0,0,w,h);g.disable(g.BLEND);g.useProgram(G.A);g.uniform2f(g.getUniformLocation(G.A,'R'),w,h);g.drawArrays(g.TRIANGLES,0,3);g.bindFramebuffer(g.FRAMEBUFFER,null);
  YAN.key=k;YAN.fd=true;return G}
 function drawYan(){const c=YAN.el;if(!c||!YAN.w)return;const g=YAN.g,w=c.width,h=c.height,now=performance.now();YAN.rip=YAN.rip.filter(r=>now-r.t<1500).slice(-8);
  const G=yanBake();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);if(!G||G.g.isContextLost()){yanFlat(g,w/YAN.w)}
- else{const q=G.g,U=n=>q.getUniformLocation(G.B,n);q.viewport(0,0,w,h);q.useProgram(G.B);G.tx.forEach((t,i)=>{q.activeTexture(q.TEXTURE0+i);q.bindTexture(q.TEXTURE_2D,t);q.uniform1i(U(['T0','T1','T2','TF'][i]),i)});
+ else{const q=G.g,U=n=>q.getUniformLocation(G.B,n);if(G.cv.width!==w||G.cv.height!==h){G.cv.width=w;G.cv.height=h}q.viewport(0,0,w,h);q.useProgram(G.B);G.tx.forEach((t,i)=>{q.activeTexture(q.TEXTURE0+i);q.bindTexture(q.TEXTURE_2D,t);q.uniform1i(U(['T0','T1','T2','TF'][i]),i)});
   if(YAN.fd||!YAN.film){q.texImage2D(q.TEXTURE_2D,0,q.RGBA8,q.RGBA,q.UNSIGNED_BYTE,yanFilm());YAN.fd=false}
   q.uniform2f(U('R'),w,h);const a=new Float32Array(32);YAN.rip.forEach((r,i)=>{const[u,v]=yanP(r.x,r.y,.183);a.set([u,v,(now-r.t)/1000,r.a||.5],i*4)});q.uniform4fv(U('rp'),a);q.uniform1i(U('nr'),YAN.rip.length);q.drawArrays(q.TRIANGLES,0,3);g.drawImage(G.cv,0,0)}
  if(YAN.rip.length){cancelAnimationFrame(YAN.anim);YAN.anim=requestAnimationFrame(drawYan)}}
@@ -790,6 +796,101 @@ function yanDry(){YAN.ft=0;if(YAN.fa<=0)return;if(!YAN.down){YAN.fa-=.25;const f
 function yanFlat(g,k){g.setTransform(k,0,0,k,0,0);const ring=(o,z)=>{g.beginPath();for(let i=0;i<72;i++){const a=i/36*Math.PI,c=Math.cos(a),s=Math.sin(a);let r=1;for(let n=0;n<8;n++)r-=yanSd(c*r,s*r)-o;const[x,y]=yanXY(c*r,s*r,z);i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()},lg=(a,b)=>{const q=g.createLinearGradient(0,0,YAN.w*.3,YAN.h);q.addColorStop(0,a);q.addColorStop(1,b);return q};
  ring(.18,.1);g.fillStyle=lg('#8a4426','#3d1a0e');g.fill();ring(.01,.12);g.fillStyle='#120807';g.fill();ring(-.005,.29);g.fillStyle=lg('#8d7476','#4b3a3c');g.fill();ring(-.085,.21);g.fillStyle=lg('#5d4a4d','#76626a');g.fill();
  g.save();g.clip();g.beginPath();for(let i=0;i<=20;i++){const v=-.8+i*.08,t=v/.65,[x,y]=yanXY(-.47+.27*t*t-.05,v,.183);i?g.lineTo(x,y):g.moveTo(x,y)}g.lineTo(-9,YAN.h);g.lineTo(-9,0);g.closePath();g.fillStyle='#08070a';g.fill();g.restore()}
+// ---- 筆架：八支經典筆，由大而柔到小而剛。p 是這支筆的建議設定（壓感、力道、平滑跟著你的筆，不跟毛筆） ----
+const RK=[
+{k:'dou',n:'斗筆',t:'豬鬃兼羊毫',f:'筆頭裝在斗形筆座裡，個頭大、蓄墨多。鬃毫粗硬，拖快了會露出一絲絲飛白。',u:['榜書','匾額','大字'],m:[60,95,30,75],p:{size:50,tip:16,thick:128,tail:80,wet:55,cons:85,load:95}},
+{k:'mao',n:'茅龍',t:'白茅草',f:'明代陳獻章在新會用茅草紮成。草莖粗硬、鋒不齊，乾澀蒼勁，天生飛白。',u:['行草','大字','寫意'],m:[80,35,15,100],p:{size:36,tip:22,thick:112,tail:70,wet:25,cons:165,load:80}},
+{k:'chang',n:'長鋒',t:'長鋒羊毫',f:'毫特別長，蓄墨最久，一筆可以連寫好幾字。軟而難控，線條纏綿起伏。',u:['草書','行草','篆書'],m:[15,100,45,35],p:{size:32,tip:7,thick:112,tail:150,wet:72,cons:60,load:100}},
+{k:'yang',n:'羊毫',t:'山羊毛',f:'柔軟、吸墨飽滿，筆畫圓厚豐潤。輕重全靠手，最練腕力。',u:['隸書','篆書','顏體楷書'],m:[25,85,40,30],p:{size:34,tip:10,thick:124,tail:95,wet:70,cons:80,load:90}},
+{k:'jian',n:'兼毫',t:'七紫三羊',f:'紫毫作心、羊毫裹外，剛柔適中，各種字體都合用。初學臨帖從這支開始。',u:['楷書','行書','臨帖入門'],m:[55,60,65,45],p:{size:30,tip:8,thick:115,tail:100,wet:60,cons:100,load:85}},
+{k:'lang',n:'狼毫',t:'黃鼠狼尾毛',f:'彈性好，提按反應快，鋒利爽健。寫行書轉折分明。',u:['行書','行草','楷書'],m:[80,50,80,50],p:{size:28,tip:5,thick:115,tail:115,wet:52,cons:105,load:85}},
+{k:'shu',n:'鼠鬚',t:'硬毫・細鋒',f:'相傳王羲之用鼠鬚筆、蠶繭紙寫《蘭亭序》。勁健挺拔，鋒尖細銳，牽絲清楚。臨這本帖最對味。',u:['蘭亭序','行書','小行楷'],m:[90,40,92,50],p:{size:26,tip:3,thick:112,tail:135,wet:48,cons:105,load:82}},
+{k:'zi',n:'紫毫',t:'野兔背毛',f:'最硬最尖的毫，「尖如錐兮利如刀」。蓄墨少，筆畫細勁。',u:['小楷','瘦金體','抄經'],m:[100,25,100,40],p:{size:17,tip:2,thick:100,tail:120,wet:42,cons:120,load:80}}];
+const RKX={a:0,v:0,sel:4,t:0,raf:0,ls:null,ready:false},rkOf=()=>RK.find(r=>r.k===$('brush').value)||RK[4];
+// 目前這支筆在此裝置上的建議值
+function preB(){return Object.assign({},PRE,rkOf().p)}
+const YG_RACK=`uniform vec2 R;uniform float K;uniform vec4 br[8];uniform vec2 sp;out vec4 o;   // br: x, 擺角, 選取, –；sp: 間距, 半寬
+const vec4 G[8]=vec4[8](vec4(62,5.2,46,11.5),vec4(92,5.6,42,8.),vec4(94,3.8,54,5.8),vec4(106,4.2,37,6.6),vec4(110,3.9,33,5.5),vec4(112,3.6,31,5.),vec4(112,3.3,28,4.4),vec4(118,2.7,20,3.2));   // 桿長、桿半徑、毫長、毫半徑
+const vec3 HR[8]=vec3[8](vec3(.42,.32,.20),vec3(.31,.19,.065),vec3(.47,.42,.34),vec3(.45,.395,.31),vec3(.44,.35,.23),vec3(.31,.135,.040),vec3(.085,.056,.040),vec3(.034,.019,.023));
+float sg(vec2 q){ // 筆架外形（SDF，像素）
+ float ax=abs(q.x),hw=sp.y,w=hw+10.,yb=29.-8.*pow(min(ax/w,1.),6.);float d=max(abs(q.y-yb)-6.5,ax-w);
+ d=min(d,max(abs(ax-hw)-4.2,abs(q.y-128.)-100.));
+ vec2 c=vec2(hw-4.-ax,q.y-35.);if(c.x>-1.&&c.y>-1.){vec2 e=max(c,0.)/vec2(sp.x*.46,24.);float a=sqrt(e.x)+sqrt(e.y);d=min(d,(a-1.)*11.);}
+ d=min(d,max(abs(q.y-229.)-5.,ax-hw-15.));float f=max(abs(q.y-237.)-4.5,abs(ax-hw-2.)-13.+max(0.,q.y-236.)*.5);return min(d,f);}
+float wz(vec2 q){return 4.5*qr(-sg(q)/4.5);}
+float seg(int k){return 18.+G[k].x+7.;}                                                // 毫根位置
+float prof(int k,float s){vec4 g=G[k];float a=18.,b=a+g.x,c=b+7.,e=c+g.z;if(s<12.||s>e)return 0.;
+ if(s<a)return g.y*(.55+.45*smoothstep(0.,.35,(s-12.)/6.))*(s<14.?.8:1.);
+ if(s<b){float t=(s-a)/g.x;return k==0?mix(g.y,g.w*.92,smoothstep(.45,1.,t))+.5*sin(t*22.)*step(t,.45):g.y*(1.-.06*t);}
+ if(s<c)return mix(g.y,g.w*(k==0?.95:.90),k==0?1.:smoothstep(0.,.9,(s-b)/7.));
+ float t=(s-c)/g.z;return g.w*(k==1?.95*pow(1.-t,.32):(.90+.42*t*(1.-t)*(1.-t)*2.2)*pow(1.-t,k==7||k==6?.86:.70));}
+vec3 lit(vec3 al,vec3 n,float sp1,float gl,float ao){const vec3 L=vec3(-.50,-.42,.757);float d=max(dot(n,L),0.);vec3 h=normalize(L+vec3(0,0,1));return al*(d*2.3+.55)*ao+vec3(1.,.96,.9)*pow(max(dot(n,h),0.),gl)*sp1*ao;}
+vec3 wood(vec2 q,bool vert){vec2 p=vert?q.yx:q;float w=fbm(vec2(p.x*.022+3.,p.y*.33+fbm(q*.05)*3.));return mix(vec3(.026,.0055,.0028),vec3(.118,.026,.0095),smoothstep(.15,.8,w));}
+float cloth(vec2 q){return ns(q*.9)*.5+ns(q*vec2(.35,2.3))*.5;}
+void main(){vec2 q=vec2(gl_FragCoord.x-.5*R.x,R.y-gl_FragCoord.y)/K;float px=1./K;
+ // 背牆：炭灰，上方一盞柔光
+ float v=exp(-dot((q-vec2(-20.,70.))*vec2(.0052,.0085),(q-vec2(-20.,70.))*vec2(.0052,.0085)));vec3 c=mix(vec3(.0068,.0072,.0086),vec3(.044,.043,.045),v)*(.965+.07*cloth(q*2.));
+ float tb=smoothstep(238.,243.,q.y);c=mix(c,vec3(.010,.0095,.0105)+vec3(.02)*exp(-abs(q.x)*.008)*exp(-(q.y-241.)*.10),tb);
+ float sh=smoothstep(-5.,7.,sg(q-vec2(9.,8.)));sh=mix(sh,1.,tb);
+ for(int i=0;i<8;i++){vec2 d=(q-vec2(br[i].x,118.))*vec2(1./30.,1./92.);c+=vec3(.085,.060,.026)*br[i].z*exp(-dot(d,d));}
+ int m=int(clamp(floor((q.x)/sp.x+4.),0.,7.));
+ for(int i=max(0,m-2);i<=min(7,m+1);i++){vec4 b=br[i];float z=1.+.09*b.z;vec2 of=vec2(11.,9.)*(1.+1.1*b.z),d=(q-of-vec2(b.x,33.))/z;float cs=cos(b.y),sn=sin(b.y);d=vec2(cs*d.x+sn*d.y,-sn*d.x+cs*d.y);float r=prof(i,clamp(d.y,14.,seg(i)+G[i].z*.93)),s=4.+4.*b.z;
+  float e=smoothstep(-s,s,abs(d.x)-r)+smoothstep(0.,8.,d.y-seg(i)-G[i].z)+smoothstep(0.,6.,12.-d.y);sh=min(sh,mix(1.,min(e,1.),.92));}
+ c*=mix(.30,1.,sh);
+ // 紅木筆架
+ float d=sg(q),a=smoothstep(.5*px,-.5*px,d);if(a>0.){float e=.6;vec3 n=normalize(vec3(wz(q-vec2(e,0))-wz(q+vec2(e,0)),wz(q-vec2(0,e))-wz(q+vec2(0,e)),2.*e*1.25));bool vt=abs(abs(q.x)-sp.y)<4.3&&q.y>37.&&q.y<224.;
+  float s2=1.;for(int i=max(0,m-2);i<=min(7,m+1);i++){vec2 g=q-vec2(6.,5.)-vec2(br[i].x,33.);float r=prof(i,clamp(g.y,13.,seg(i)+G[i].z*.9));s2=min(s2,smoothstep(-3.,3.,abs(g.x)-r)+smoothstep(4.,-4.,g.y-12.)+smoothstep(-4.,4.,g.y-seg(i)-G[i].z));}
+  float ao=mix(.45,1.,clamp(s2,0.,1.));vec3 w=lit(wood(q,vt),n,.42,60.,ao)+vec3(.9,.8,.7)*.05*pow(max(n.y*-1.,0.),3.);c=mix(c,w,a);}
+ // 筆
+ for(int i=max(0,m-1);i<=min(7,m+1);i++){vec4 b=br[i];float z=1.+.09*b.z;vec2 p=(q-vec2(b.x,33.))/z;float cs=cos(b.y),sn=sin(b.y);p=vec2(cs*p.x+sn*p.y,-sn*p.x+cs*p.y);float x=p.x,s=p.y,dim=mix(.80,1.10,b.z);vec4 g=G[i];float aa=px/z;
+  // 掛鉤與紅繩
+  float pg=length(p-vec2(0.,-1.));if(pg<3.2){vec3 n=vec3(p-vec2(0.,-1.),sqrt(max(0.,9.-pg*pg)))/3.;c=mix(c,lit(vec3(.45,.36,.22),normalize(n),.6,40.,1.),smoothstep(3.,3.-aa*1.5,pg));}
+  if(s>-2.&&s<14.){float t=clamp((s+1.)/14.,0.,1.),lx=2.6*sin(t*3.1416);float l=min(abs(x-lx),abs(x+lx));c=mix(c,vec3(.30,.022,.014)*(.8+.5*sin(s*3.)),smoothstep(.85,.85-aa,l));}
+  float r=prof(i,s);if(r<=0.||abs(x)>r+1.)continue;float hs=seg(i),en=18.+g.x;float cv=smoothstep(r+aa*.5,r-aa*.5,abs(x));float u=clamp(x/r,-1.,1.),th=asin(u);float dr=(prof(i,s+.7)-prof(i,s-.7))/1.4;if(s<13.||s>hs+g.z-1.)dr=0.;vec3 n=normalize(vec3(u,-clamp(dr,-1.5,1.5),sqrt(max(.0,1.-u*u))+.02));vec3 w;
+  if(s>hs){ // 筆毫：細絲、聚鋒、毫色
+   float t=(s-hs)/g.z,cu=1.-.55*t;float f=ns(vec2(th*(13.+g.w*1.6)/cu,s*.05+float(i)*9.)),f2=ns(vec2(th*(31.+g.w*3.)/cu+5.,s*.09));vec3 h=HR[i];
+   if(i==4)h=mix(h,vec3(.045,.026,.031),smoothstep(.55,.86,t+.10*(f-.5)));                                  // 兼毫：外裹羊毫、紫毫作鋒
+   if(i==6)h=mix(h,vec3(.20,.15,.115),smoothstep(.60,1.,t)*.7);if(i==5)h*=mix(1.,.72,smoothstep(.6,1.,t));if(i==2||i==3)h=mix(h,vec3(.50,.40,.25),smoothstep(.72,1.,t)*.55);
+   h*=.62+.52*f+.26*f2;h*=mix(.42,1.,smoothstep(.0,.10,t));n=normalize(n+vec3((f-.5)*.75,0.,0.));w=lit(h,n,i==1?.02:.07,16.,1.);
+   if(i==1){float L1=1.-.34*ns(vec2(th*9.+2.,1.))-.16*ns(vec2(th*23.,4.));cv*=smoothstep(L1+.03,L1-.03,t)*(.55+.45*smoothstep(.2,.45,f2+.35*(1.-t)));}   // 茅草參差
+  }else if(s>en){w=i==1?lit(mix(vec3(.10,.035,.016),vec3(.19,.07,.03),step(.5,fract(s*.72))),n,.10,20.,1.):lit(i==2||i==3?vec3(.52,.47,.38):vec3(.020,.017,.017),n,.75,55.,1.);w*=mix(1.,.5,smoothstep(1.2,.0,s-en));}   // 角質筆斗／茅龍的纏線
+  else if(s<18.)w=lit(i==2||i==3||i==7?vec3(.50,.45,.36):vec3(.022,.018,.018),n,.7,50.,1.);
+  else{float t=(s-18.)/g.x;vec3 h;float sr=.45,gl=42.;
+   if(i==0){h=wood(vec2(s*2.,th*9.),false)*1.25;}
+   else if(i==1){h=mix(vec3(.24,.17,.075),vec3(.33,.25,.12),ns(vec2(s*.06,th*7.)));float nd=abs(fract(t*2.2+.15)-.5)*g.x/2.2;h*=1.-.5*smoothstep(1.4,.3,nd);sr=.14;gl=18.;}
+   else if(i==2){float sp0=fbm(vec2(th*1.9+4.,s*.13));h=mix(vec3(.46,.34,.165),vec3(.085,.030,.016),smoothstep(.50,.57,sp0)*smoothstep(.26,.36,t));h=mix(h,vec3(.42,.28,.12),.5*smoothstep(.58,.70,sp0));}   // 湘妃竹
+   else if(i==3){h=vec3(.50,.38,.19)*(.93+.1*ns(vec2(th*22.,s*.04)));float nd=abs(fract(t*2.6+.2)-.5)*g.x/2.6;h*=1.-.45*smoothstep(1.1,.2,nd);}
+   else if(i==4)h=wood(vec2(s*2.+40.,th*7.),false)*1.5;
+   else if(i==5){h=vec3(.008,.0075,.008);sr=.9;gl=90.;float bd=min(abs(t-.05),abs(t-.955))*g.x;h=mix(h,vec3(.62,.38,.10),smoothstep(1.5,1.2,bd));}   // 黑漆描金
+   else if(i==6){h=mix(vec3(.030,.013,.014),vec3(.070,.030,.030),ns(vec2(th*9.,s*.05)));float nd=abs(fract(t*2.3+.1)-.5)*g.x/2.3;h=mix(h,vec3(.17,.12,.09),.6*smoothstep(.9,.2,nd));}    // 紫竹
+   else{h=vec3(.62,.66,.68);float vn=fbm(vec2(th*2.4+1.,s*.16)),ln=min(min(abs(t-.06),abs(t-.94)),min(abs(t-.10),abs(t-.90)))*g.x;h=mix(h,vec3(.018,.045,.22),max(smoothstep(.05,.02,abs(vn-.47))*smoothstep(.30,.36,t),smoothstep(.8,.4,ln)));sr=.95;gl=110.;}   // 青花瓷
+   w=lit(h,n,sr,gl,1.);w*=mix(.55,1.,smoothstep(0.,3.,s-18.));}
+  w+=vec3(.20,.23,.30)*pow(max(u,0.),5.)*.16;c=mix(c,w*dim,cv);}
+ c+=vec3((h21(gl_FragCoord.xy)-.5)*.0012);o=vec4(tone(c*1.15),1.);}`;
+function rkGeo(){const c=$('rkCv'),W=c.clientWidth,H=c.clientHeight,k=H/250,w=W/k,sp=Math.min(56,(w-46)/8.4);return{c,W,H,k,w,sp,hw:sp*4+3}}
+function rackLay(){const{W,k,sp}=rkGeo();if(!W)return;[...$('rkBtns').children].forEach((b,i)=>{b.style.left=W/2+(i-4)*sp*k+'px';b.style.width=sp*k+'px'})}
+function rackDraw(){const{c,W,H,k,sp,hw}=rkGeo();if(!W)return;const d=Math.min(3,window.devicePixelRatio||1),pw=Math.round(W*d),ph=Math.round(H*d);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}
+ const g=c.getContext('2d'),A=RK.map((r,i)=>[(i-3.5)*sp,i===RKX.sel?RKX.a:0,i===RKX.sel?RKX.z:i===RKX.old?1-RKX.z:0]),G=yanGL();let ok=false;
+ if(G&&!G.g.isContextLost()){const q=G.g;if(!G.C&&!G.cx){G.C=G.pr(YG_RACK);G.cx=1}if(G.C){if(G.cv.width!==pw||G.cv.height!==ph){G.cv.width=pw;G.cv.height=ph}const U=n=>q.getUniformLocation(G.C,n);q.viewport(0,0,pw,ph);q.useProgram(G.C);q.uniform2f(U('R'),pw,ph);q.uniform1f(U('K'),k*d);q.uniform2f(U('sp'),sp,hw);q.uniform4fv(U('br'),new Float32Array(A.flatMap(a=>[...a,0])));q.drawArrays(q.TRIANGLES,0,3);g.setTransform(1,0,0,1,0,0);g.drawImage(G.cv,0,0);ok=true}}
+ g.setTransform(k*d,0,0,k*d,pw/2,0);if(!ok)rackFlat(g,A,sp,hw,H/k,W/k);
+ // 筆桿刻字
+ g.textAlign='center';g.textBaseline='middle';A.forEach(([x,a,z],i)=>{const h=[4.6,5,3.8,4.2,3.9,3.6,3.3,2.7][i],f=h*1.75;g.save();g.translate(x,33);g.scale(1+.09*z,1+.09*z);g.rotate(a);g.font=`600 ${f}px "Noto Serif TC","Songti TC",serif`;g.fillStyle=['#d9b36a','#4a2a12','#3a1c0c','#5b2f14','#d9b36a','#e0b862','#cfae78','#1c3a8a'][i];[...RK[i].n].forEach((s,j)=>g.fillText(s,-.2,(i?36:30)+j*f*1.12));g.restore()})}
+function rackFlat(g,A,sp,hw,H,W){g.fillStyle='#17181b';g.fillRect(-W/2,0,W,H);const wd=g.createLinearGradient(0,20,0,36);wd.addColorStop(0,'#8a4426');wd.addColorStop(1,'#3d1a0e');g.fillStyle=wd;g.fillRect(-hw-10,22,hw*2+20,13);g.fillStyle='#5a2817';for(const s of[-1,1])g.fillRect(s*hw-4,30,8,198);g.fillRect(-hw-15,224,hw*2+30,10);
+ const D=[[62,5.2,46,11.5,'#a8895f','#6b3420'],[92,5.6,42,8,'#8a6430','#a58550'],[94,3.8,54,5.8,'#eee6d6','#b08a55'],[106,4.2,37,6.6,'#ebe2d0','#c4a46a'],[110,3.9,33,5.5,'#cdb48a','#7a3a22'],[112,3.6,31,5,'#8f5426','#1a1716'],[112,3.3,28,4.4,'#5a4538','#3d2422'],[118,2.7,20,3.2,'#35272b','#c9d3da']];
+ A.forEach(([x,a,z],i)=>{const[hl,hr,ln,r,hc,cc]=D[i];g.save();g.translate(x,33);g.scale(1+.09*z,1+.09*z);g.rotate(a);const lg=(c,w)=>{const q=g.createLinearGradient(-w,0,w,0);q.addColorStop(0,c);q.addColorStop(.35,'#fff3');q.addColorStop(1,'#0009');g.fillStyle=c;g.fill();g.fillStyle=q;g.globalAlpha=.6;g.fill();g.globalAlpha=1};g.strokeStyle='#7a1710';g.beginPath();g.moveTo(0,0);g.lineTo(0,14);g.stroke();g.beginPath();g.rect(-hr,13,hr*2,hl+5);lg(cc,hr);g.beginPath();g.rect(-r*.85,18+hl,r*1.7,7);lg('#1c1918',r);const y=25+hl;g.beginPath();g.moveTo(-r*.9,y);g.quadraticCurveTo(-r*1.1,y+ln*.5,0,y+ln);g.quadraticCurveTo(r*1.1,y+ln*.5,r*.9,y);g.closePath();lg(hc,r);g.restore()})}
+// 選筆：被選的筆往前靠、輕輕晃幾下
+function rackAnim(){cancelAnimationFrame(RKX.raf);const t0=performance.now(),st=frRM?1:900;(function f(){const t=Math.min(1,(performance.now()-t0)/st),e=1-Math.pow(1-Math.min(1,t*3.2),3);RKX.z=e;RKX.a=t<1?.085*Math.exp(-3.6*t)*Math.sin(t*15):0;rackDraw();if(t<1&&$('rack').offsetParent)RKX.raf=requestAnimationFrame(f);else if(t<1){RKX.z=1;RKX.a=0}})()}
+function rackInfo(){const r=rkOf(),i=RK.indexOf(r);[...$('rkBtns').children].forEach((b,j)=>{b.classList.toggle('cur',j===i);b.setAttribute('aria-checked',j===i);b.tabIndex=j===i?0:-1});
+ $('rkN').textContent=r.n;$('rkT').textContent=r.t;$('rkF').textContent=r.f;$('rkU').textContent='適合：'+r.u.join('、');$('rkM').innerHTML=['彈性','蓄墨','鋒利','飛白'].map((n,j)=>`<span>${n}</span><i style="--v:${r.m[j]}%"></i>`).join('');clearTimeout(RKX.it);RKX.it=setTimeout(rackInk,frRM?0:60)}
+// 用真正的筆墨引擎試寫：橫、撇、捺（不是示意圖）
+function rackInk(){const c=$('rkInk'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const d=Math.min(3,window.devicePixelRatio||1);c.width=Math.round(w*d);c.height=Math.round(h*d);const g=c.getContext('2d'),W=Math.min(h*d*1.32,c.width/2.84),p=P(),y0=-.12+(c.height/W-.757)/2;g.fillStyle='#f3ead6';g.fillRect(0,0,c.width,c.height);
+ const n=c.width/W,D=[[1,-.03,0],[5,n*.5-.50,0],[7,n-1.03,0]];let v=p.load;D.forEach(([i,x],j)=>{runStroke(g,{v:2,c:p,seed:77+j,ink0:v,r:synthStroke(STROKES[i]).map(q=>[q[0]*.86+x+.07,q[1]*.62+y0+(i===1?.21:.18),q[2]*PRK,q[3]*(i===5?.62:1),0,0,0])},undefined,W);v*=.8})}
+function rackPick(i,quiet){const r=RK[i],o=RK.indexOf(rkOf());if(!r)return;RKX.old=o===i?-1:o;RKX.sel=i;$('brush').value=r.k;try{localStorage.setItem('lt_cfg_brush',r.k)}catch(_){}
+ for(const k in r.p)setCfg(k,r.p[k],true);inkLevel=r.p.load/100;saveInk();rackInfo();rackAnim();smPreview();penStat();if(!quiet){navigator.vibrate&&navigator.vibrate(8);toast('換上 '+r.n)}}
+function rackShow(){if(!$('rkCv').clientWidth)return;const i=RK.indexOf(rkOf());RKX.sel=i;RKX.old=-1;RKX.z=1;RKX.a=0;rackLay();rackDraw();rackInfo()}
+function rackInit(){const B=$('rkBtns');B.innerHTML=RK.map(r=>`<button type="button" role="radio" aria-label="${r.n}，${r.t}"><span>${r.n}</span></button>`).join('');B.addEventListener('click',e=>{const b=e.target.closest('button');if(b)rackPick([...B.children].indexOf(b))});
+ B.addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!s)return;e.preventDefault();const i=(RKX.sel+s+8)%8;rackPick(i);B.children[i].focus()});
+ for(const k of['size','tip','thick','tail','wet','cons','load','pr','gam','paper'])$(k).addEventListener('change',()=>{clearTimeout(RKX.it);RKX.it=setTimeout(rackInk,60)});addEventListener('resize',()=>{if($('rack').offsetParent)rackShow()})}
 function boxOff(){if(FR.on)return{x:FR.el.offsetLeft,y:FR.el.offsetTop};const a=$('app').getBoundingClientRect(),b=box.getBoundingClientRect();return{x:b.left-a.left,y:b.top-a.top}}
 function stageXY(e,hover){const r=(FR.on?$('frStage'):$('app')).getBoundingClientRect();const h=hover&&CAL.hover;return{x:(e.clientX-r.left+(h?CAL.hx:CAL.dx))*dpr,y:(e.clientY-r.top+(h?CAL.hy:CAL.dy))*dpr}}
 function yanLocal(e){const r=YAN.el.getBoundingClientRect();return{x:e.clientX-r.left+CAL.dx,y:e.clientY-r.top+CAL.dy}}
@@ -1143,12 +1244,12 @@ function leanAmt(alt){return lean01(alt)*+$('side').value/100}
 function tiltAmt(alt,real){if(real){const t=Math.max(0,Math.min(1,(.785-alt)/.4));return t*t*(3-2*t)*+$('side').value/100}return Math.max(0,Math.min(1,(Math.PI/2-alt)/(Math.PI/2-.55)))}
 const VS=`attribute vec3 p;attribute vec3 nrm;attribute vec3 a;uniform float W,H2,Z,sh;uniform vec3 L;varying vec3 vn;varying vec3 va;varying vec3 vp;
 void main(){vec3 w=p;if(sh>.5){w.xy-=L.xy/L.z*w.z;w.z=0.;}vp=w;vn=nrm;va=a;gl_Position=vec4(w.x/W*2.-1.,1.-w.y/H2*2.,sh>.5?.99:-w.z/Z,1.);}`;
-const FS=`precision highp float;varying vec3 vn;varying vec3 va;varying vec3 vp;uniform vec3 L,hair,ik;uniform float sh,wet,op;
+const FS=`precision highp float;varying vec3 vn;varying vec3 va;varying vec3 vp;uniform vec3 L,hair,ik;uniform vec4 han;uniform float sh,wet,op;
 void main(){if(sh>.5){gl_FragColor=vec4(0.,0.,0.,.2*op);return;}
  vec3 n=normalize(vn);float t=va.x,u=va.y,m=va.z;vec3 c;float spec=.15,gl=24.;
  if(m<.5){float s=sin(u*170.+t*7.)*.5+.5;c=hair*(.86+.14*s);float wl=.18+.62*wet;c=mix(ik,c,smoothstep(wl-.12,wl+.12,t));spec=.25*(1.-smoothstep(wl-.1,wl+.1,t))+.05;gl=40.;}
  else if(m<1.5){c=vec3(.09,.075,.06);spec=.55;gl=60.;}
- else{float k=fract(t*4.6);float node=smoothstep(.0,.03,k)*smoothstep(.1,.04,k);c=mix(vec3(.80,.68,.44),vec3(.55,.42,.24),node*.9);c*=.94+.06*sin(u*60.);spec=.35;gl=30.;}
+ else{float k=fract(t*4.6);float node=smoothstep(.0,.03,k)*smoothstep(.1,.04,k);c=han.rgb*(1.-.36*node*han.a);c*=.94+.06*sin(u*60.);spec=.35;gl=30.;}
  vec3 l=normalize(L);float d=max(dot(n,l),0.);vec3 h=normalize(l+vec3(0.,0.,1.));float sp=pow(max(dot(n,h),0.),gl)*spec;
  gl_FragColor=vec4(c*(.38+.72*d)+sp,op);}`;
 function b3Init(){const cv=$('b3d');if(!cv)return false;const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:true});if(!gl)return false;
@@ -1184,7 +1285,7 @@ function b3Draw(){B3.dirty=false;const gl=B3.gl;if(!gl)return;const cv=gl.canvas
  gl.bindBuffer(gl.ARRAY_BUFFER,B3.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
  const idx16=G.P.length/3<65535,ia=idx16?new Uint16Array(G.I):new Uint32Array(G.I);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,B3.ibuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ia,gl.DYNAMIC_DRAW);
  for(const [nm,off] of[['p',0],['nrm',12],['a',24]]){const l=gl.getAttribLocation(pr,nm);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,36,off)}
- const U=n=>gl.getUniformLocation(pr,n),hair={jian:[.80,.70,.52],lang:[.58,.40,.24],yang:[.94,.92,.86]}[c.brush]||[.8,.7,.52];
+ const U=n=>gl.getUniformLocation(pr,n),hair={lang:[.58,.40,.24],yang:[.94,.92,.86],chang:[.94,.92,.86],shu:[.36,.29,.25],zi:[.24,.18,.20],dou:[.74,.64,.50],mao:[.58,.45,.26]}[c.brush]||[.8,.7,.52],han={jian:[.46,.21,.13,.25],lang:[.13,.12,.12,0],shu:[.30,.18,.17,.9],zi:[.84,.88,.92,0],dou:[.42,.18,.11,.2],mao:[.62,.52,.34,.8],chang:[.70,.55,.33,.9]}[c.brush]||[.80,.68,.44,.9];gl.uniform4fv(U('han'),han);
  gl.uniform1f(U('W'),cv.width);gl.uniform1f(U('H2'),cv.height);gl.uniform1f(U('Z'),Math.max(cv.width,cv.height)*3);gl.uniform3f(U('L'),-.4,-.5,.9);gl.uniform3fv(U('hair'),hair);gl.uniform3fv(U('ik'),c.ink==='gold'?[.86,.62,.2]:[.05,.04,.035]);gl.uniform1f(U('wet'),Math.max(0,Math.min(1,pen.ink)));
  const op=+($('b3op')?$('b3op').value:85)/100;gl.uniform1f(U('op'),op);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  const type=idx16?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT;
@@ -1243,12 +1344,12 @@ $('inkm').onclick=()=>{dip();toast('蘸墨 '+Math.round(inkLevel*100)+'%')};$('d
 for(const k in PRE)$(k).value=PRE[k],$(k).nextElementSibling.value=PRE[k];
 ['brush','paper','side','angOn','reload','gam','load','size','pr','grip','hand','b3mode','b3op','hovH','tip','thick','tail','wet','cons','smooth'].forEach(k=>{const el=$(k),v=localStorage.getItem('lt_cfg_'+k);if(v!==null){el.value=v;if(el.nextElementSibling&&el.nextElementSibling.tagName==='OUTPUT')el.nextElementSibling.value=v}el.addEventListener('change',()=>{try{localStorage.setItem('lt_cfg_'+k,el.value)}catch(_){}})});
 {const o=localStorage.getItem('lt_cfg_smooth');const sv=o===null?PRE.smooth:(+o<=2?[0,35,80][+o]:+o);$('smooth').value=sv;$('smooth').nextElementSibling.value=sv;$('smooth').addEventListener('input',smPreview);}
-$('penPre').onclick=()=>{for(const k in PRE)setCfg(k,PRE[k]);smPreview();penStat();toast('已套用 '+PEN+' 建議值')};$('penFit').onclick=penFit;$('angOn').addEventListener('change',()=>{if($('angOn').value==='off')$('ang').classList.remove('show')});for(const k in PRE)$(k).addEventListener('change',penStat);penStat();
-smPreview();inkUI();yanInit();ptInit();exInit();frInit();penLabels();$('penCal').onclick=runCalib;if(CAL.pmax<1||CAL.dx||CAL.dy)$('calStat').textContent=`已校正：筆尖偏移 ${(+CAL.dx).toFixed(1)}, ${(+CAL.dy).toFixed(1)} px・懸浮 ${CAL.hover===false?'未偵測到':CAL.hover?'可用':'未測'}`;resize();if(!b3Init()){const s=$('tiltStat');if(s)s.textContent+='（此裝置不支援 WebGL，3D 筆停用）'}
+$('penPre').onclick=()=>{const pb=preB();for(const k in pb)setCfg(k,pb[k],pb[k]!==PRE[k]);smPreview();penStat();rackInk();toast('已套用 '+PEN+' 建議值')};$('penFit').onclick=penFit;$('angOn').addEventListener('change',()=>{if($('angOn').value==='off')$('ang').classList.remove('show')});for(const k in PRE)$(k).addEventListener('change',penStat);penStat();
+smPreview();inkUI();yanInit();rackInit();ptInit();exInit();frInit();penLabels();$('penCal').onclick=runCalib;if(CAL.pmax<1||CAL.dx||CAL.dy)$('calStat').textContent=`已校正：筆尖偏移 ${(+CAL.dx).toFixed(1)}, ${(+CAL.dy).toFixed(1)} px・懸浮 ${CAL.hover===false?'未偵測到':CAL.hover?'可用':'未測'}`;resize();if(!b3Init()){const s=$('tiltStat');if(s)s.textContent+='（此裝置不支援 WebGL，3D 筆停用）'}
 $('lineOn').onclick=e=>{const on=e.currentTarget.classList.toggle('on');e.currentTarget.textContent='線圖疊合：'+(on?'開':'關');drawBg()};
 const sheet=$('sheet'),scrim=$('scrim');
-$('hubNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('hubNav').children){const on=x===b;x.classList.toggle('on',on);on?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')}document.querySelectorAll('.hubS').forEach(x=>x.classList.toggle('on',x.dataset.t===b.dataset.t));$('hubBody').scrollTop=0;smPreview()});
-function openSheet(){sheet.classList.add('show');scrim.classList.add('show');smPreview()}
+$('hubNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('hubNav').children){const on=x===b;x.classList.toggle('on',on);on?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')}document.querySelectorAll('.hubS').forEach(x=>x.classList.toggle('on',x.dataset.t===b.dataset.t));$('hubBody').scrollTop=0;smPreview();rackShow()});
+function openSheet(){sheet.classList.add('show');scrim.classList.add('show');smPreview();rackShow()}
 function closeSheet(){sheet.classList.remove('show');scrim.classList.remove('show');$('adj').classList.contains('show')||0}
 $('openSheet').onclick=openSheet;$('sheetClose').onclick=closeSheet;scrim.onclick=closeSheet;
 sheet.querySelectorAll('input[type=range]').forEach(r=>{const o=r.nextElementSibling;r.addEventListener('input',()=>{o.value=r.value})});
