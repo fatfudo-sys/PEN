@@ -186,7 +186,7 @@ function resize(){const st=$('stage').getBoundingClientRect(),w=st.width,h=st.he
  box.style.width=box.style.height=S+'px';box.style.left=Math.round(L)+'px';box.style.top=Math.round(T)+'px';
  const yc=$('yan');if(yc){yc.style.width=yw+'px';yc.style.height=yh+'px';yc.style.right=m+'px';yc.style.top=m+'px';yc.width=Math.round(yw*dpr);yc.height=Math.round(yh*dpr);YAN.w=yw;YAN.h=yh;drawYan()}
  const b3=$('b3d');if(b3){b3.width=Math.round(w*dpr);b3.height=Math.round(h*dpr);b3Req&&b3Req()}
- for(const c of[bg,ink]){c.width=c.height=Math.round(S*dpr)}drawBg();redraw()}
+ const cw=Math.round(S*dpr);if(ink.width===cw&&bg.width===cw&&ink.height===cw){drawBg();return}for(const c of[bg,ink]){c.width=c.height=cw}drawBg();redraw()}
 function drawBg(){const g=bx,w=bg.width;g.setTransform(1,0,0,1,0,0);g.fillStyle='#f3ead6';g.fillRect(0,0,w,w);
  g.strokeStyle='#b3261e';g.lineWidth=3*dpr;g.strokeRect(1.5*dpr,1.5*dpr,w-3*dpr,w-3*dpr);
  g.lineWidth=1*dpr;g.setLineDash([6*dpr,6*dpr]);const t=$('grid').value;g.beginPath();
@@ -344,64 +344,147 @@ function smPreview(){const c=$('smPrev');if(!c)return;const r=c.getBoundingClien
  g.fillStyle='rgba(220,60,50,.9)';for(const q of R){g.beginPath();g.arc(q[0]*W,q[1]*W,1.2*d,0,7);g.fill()}
  $('smDesc').textContent=v===0?'0：不平滑，直接用原始取樣點（紅點）連線，轉彎會有折角。':v<=25?`${v}：只做曲線插值，忠實保留手部細微變化。`:v<=60?`${v}：曲線插值＋輕度去抖，兼顧流暢與筆意。`:`${v}：強力去抖，線條最圓順，但細小頓挫也會被抹平、略有跟手延遲。`}
 
-// ---- brush ----（v8 毛筆引擎：多毫模擬・筆尖拖曳・墨量／飛白・出鋒・暈染）
-const BR={jian:{n:44,lag:.55,spread:1,stiff:.55,cap:1},lang:{n:34,lag:.38,spread:.82,stiff:.85,cap:.85},yang:{n:58,lag:.72,spread:1.22,stiff:.28,cap:1.3}};
 const P=()=>({size:+$('size').value,pr:$('pr').value/100,gam:+$('gam').value/100,brush:$('brush').value,load:+$('load').value/100,paper:$('paper').value,tip:+$('tip').value/100,thick:+$('thick').value/100,cons:+$('cons').value/100,wet:+$('wet').value/100,tail:+$('tail').value/100});
 const CD={tip:.08,thick:1.15,cons:1,wet:.6,tail:1};
 function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 let inkLevel=+(localStorage.getItem('lt_inkL')||1);
 function inkUI(){if(typeof drawYan==='function'&&YAN.el)drawYan();const m=$('inkm');if(!m)return;const v=Math.max(0,Math.min(1,inkLevel));m.querySelector('i').style.height=(v*100)+'%';m.title='墨量 '+Math.round(v*100)+'%（點一下蘸墨）'}
-function dip(){inkLevel=P().load;inkUI()}
-// 紙紋（固定雜訊，讓飛白呈現絲狀而非隨機點）
-const GR=(()=>{const r=rng(7),n=64,a=new Float32Array(n*n);for(let i=0;i<n*n;i++)a[i]=r();return{n,a}})();
-function grain(x,y){const n=GR.n;return GR.a[((y|0)&(n-1))*n+((x|0)&(n-1))]}
-function newSim(c,seed,ink0,Wc){c=Object.assign({},CD,c);const b=BR[c.brush]||BR.jian,r=rng(seed),bs=[];
- for(let i=0;i<b.n;i++){bs.push({t:Math.pow(r(),1.5),s:r()*2-1,k:ink0*(.82+.18*r()),th:.06+r()*.55,on:true,x:null,y:null})}
- return{b,bs,r,c,H:null,D:null,vel:0,pp:0,hw:0,L:0,u:(Wc||ink.width)/600}}
-const INK='#15100c',BA=[.72,.8,.88,.94];
-function simStep(st,g,x,y,p,dt,tilt,az){const{b,c,u}=st,size=c.size*u*1.7;
- let pp=c.pr>0?(1-c.pr)*.55+c.pr*Math.pow(Math.max(0,Math.min(1,p)),c.gam):.55;
- if(!st.H){st.H={x,y};st.S={x,y};st.pp=pp;st.trav=0;st.D=null}
- if(!st.D){const ddx=x-st.S.x,ddy=y-st.S.y,dd=Math.hypot(ddx,ddy);st.pp=Math.max(st.pp,pp);
-  if(dd<Math.max(2*u,size*.12)){st.vel=0;return 1}
-  st.D={x:-ddx/dd,y:-ddy/dd};const hw0=size/2*(.1+.9*st.pp)*b.spread,L0=size*(.18+1.05*st.pp)*b.cap,N0={x:-st.D.y,y:st.D.x};
-  g.save();g.fillStyle=INK;g.globalAlpha=Math.min(.9,st.bs[0].k+.1);g.beginPath();g.ellipse(st.S.x+st.D.x*L0*.3,st.S.y+st.D.y*L0*.3,L0*.55+hw0*.3,hw0*.95,Math.atan2(st.D.y,st.D.x),0,7);g.fill();g.restore();
-  for(const q of st.bs){const lat=q.s*hw0*Math.pow(1-q.t*.85,.7);q.x=st.S.x+st.D.x*q.t*L0+N0.x*lat;q.y=st.S.y+st.D.y*q.t*L0+N0.y*lat}st.H={x:st.S.x,y:st.S.y}}
+function saveInk(){try{localStorage.setItem('lt_inkL',inkLevel)}catch(_){}inkUI()}
+function dip(){inkLevel=P().load;saveInk()}
+// ---- brush ----（v10 像素墨韻引擎：每筆自有「深度／著墨／停留」三層緩衝，依紙纖維上色；墨分濃淡・飛白・暈・出鋒）
+// 需先有 CD、rng、mkSmooth、smLevel、feed、ink；內部輔助名稱不外漏
+const{BR,INK,newSim,simStep,simTail,runStroke}=(()=>{
+const BR={jian:{n:44,lag:.55,spread:1,stiff:.55,cap:1,hair:1},lang:{n:34,lag:.38,spread:.82,stiff:.85,cap:.85,hair:1.15},yang:{n:58,lag:.72,spread:1.22,stiff:.28,cap:1.3,hair:.8}};
+const INK='#15100c',TS=128,TSH=7,HN=256,HR=128;
+// 可拼接的數值雜訊（cx×cy 格，雙線性）
+function tileNoise(r,w,h,cx,cy,amp,out){const l=new Float32Array(cx*cy);for(let i=0;i<l.length;i++)l[i]=r()-.5;
+ for(let y=0;y<h;y++){const v=y*cy/h,b=v|0,q=v-b,fy=q*q*(3-2*q),b1=(b+1)%cy;for(let x=0;x<w;x++){const u=x*cx/w,a=u|0,p=u-a,fx=p*p*(3-2*p),a1=(a+1)%cx,
+  t=l[b*cx+a]+(l[b*cx+a1]-l[b*cx+a])*fx,s=l[b1*cx+a]+(l[b1*cx+a1]-l[b1*cx+a])*fx;out[y*w+x]+=(t+(s-t)*fy)*amp}}}
+// 直方圖均化到 0..1：門檻＝著墨覆蓋率，濃淡過渡才會均勻
+function equalize(a){let lo=1e9,hi=-1e9;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v}const n=4096,k=(n-1)/(hi-lo||1),c=new Float32Array(n+1);for(const v of a)c[((v-lo)*k|0)+1]++;
+ for(let i=1;i<=n;i++)c[i]+=c[i-1]/1;for(let i=0;i<a.length;i++){const f=(a[i]-lo)*k,j=f|0;a[i]=(c[j]+(c[j+1]-c[j])*(f-j))/a.length}return a}
+// 毫束紋：橫向＝毫、縱向＝行筆距離
+const HAIR=(()=>{const r=rng(91),a=new Float32Array(HN*HR);tileNoise(r,HN,HR,9,8,1,a);tileNoise(r,HN,HR,31,13,1.1,a);tileNoise(r,HN,HR,83,22,1.25,a);tileNoise(r,HN,HR,128,40,.6,a);return equalize(a)})();
+// 紙紋高度圖（512²，texel=.5u）＋縮圖層；各紙首次使用時才產生
+const PAPERS={};
+function paperMap(kind){if(PAPERS[kind])return PAPERS[kind];const N=512,r=rng(kind==='maobian'?23:kind==='plain'?31:17),a=new Float32Array(N*N);
+ if(kind==='plain'){tileNoise(r,N,N,256,256,1,a);tileNoise(r,N,N,120,120,.6,a)}
+ else{const mb=kind==='maobian';tileNoise(r,N,N,mb?170:256,256,mb?.6:.6,a);tileNoise(r,N,N,mb?70:120,120,mb?.5:.45,a);tileNoise(r,N,N,26,26,.3,a);
+  for(let i=0,m=mb?5200:5600;i<m;i++){let x=r()*N,y=r()*N,t=mb?(r()-.5)*1.3:r()*6.283;const len=(mb?18:14)+r()*34,bend=(r()-.5)*.06,h=(r()-.42)*.62;
+   for(let j=0;j<len;j++){x+=Math.cos(t);y+=Math.sin(t);t+=bend;const X=x|0,Y=y|0,fx=x-X,fy=y-Y,e=h*Math.sin(3.14*j/len),i0=(Y&511)*N,i1=((Y+1)&511)*N,x0=X&511,x1=(X+1)&511;a[i0+x0]+=e*(1-fx)*(1-fy);a[i0+x1]+=e*fx*(1-fy);a[i1+x0]+=e*(1-fx)*fy;a[i1+x1]+=e*fx*fy}}
+  if(mb)for(let y=0;y<N;y++){const l=.09*Math.cos(y*6.2832*80/N);for(let x=0;x<N;x++)a[y*N+x]+=l}}   // 毛邊紙簾紋
+ const L=[{n:N,a:equalize(a)}];for(let n=N/2;n>=64;n/=2){const s=L[L.length-1].a,b=new Float32Array(n*n),m=n*2;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=2*y*m+2*x;b[y*n+x]=(s[i]+s[i+1]+s[i+m]+s[i+m+1])/4}L.push({n,a:b})}
+ for(const l of L)l.a=Uint8Array.from(l.a,v=>v*255.99);return PAPERS[kind]=L}
+paperMap('xuan');setTimeout(()=>paperMap('maobian'),900);setTimeout(()=>paperMap('plain'),1500);   // 預熱，免得落筆頓一下
+// 緩衝磚池：只配置筆畫經過處
+const POOL=[],SCR={c:null,g:null,w:0,h:0,im:null};
+function newTile(){const t=POOL.pop()||{E:new Float32Array(TS*TS),T:new Float32Array(TS*TS),P:new Uint8Array(TS*TS),A:new Uint8Array(TS*TS)};t.E.fill(-1e4);t.T.fill(0);t.P.fill(0);t.A.fill(0);t.x0=t.y0=TS;t.x1=t.y1=-1;return t}
+function freeTiles(st){for(const t of st.tiles.values())if(POOL.length<64)POOL.push(t);st.tiles.clear()}
+function newSim(c,seed,ink0,Wc){c=Object.assign({},CD,c);const b=BR[c.brush]||BR.jian,r=rng(seed),bs=[];r();r();
+ for(let i=0;i<b.n;i++)bs.push({k:ink0*(.86+.14*r()),d:.75+.5*r()});   // d：各束耗墨快慢不一
+ const u=(Wc||ink.width)/600,xu=c.paper==='xuan',mb=c.paper==='maobian';
+ return{b,bs,r,c,H:null,D:null,vel:0,pp:0,hw:0,L:0,u,tiles:new Map(),pf:new Float32Array(HN+1),po:new Float64Array(HN+2),bv:new Float32Array(b.n),fi:u<1.2?48:u>5?32:12,rl:new Int32Array(0),rr:null,h0:r()*HN|0,r0:r()*HR,trav:0,ms:0,fl:0,dw:0,wait:0,q:null,M:null,dirty:null,
+  halo:xu?(1.5+11*c.wet)*u:mb?(.4+1.8*c.wet)*u:0,m0:(xu?2.6:mb?1.4:.8)*u+1.5,mg:(xu?2.6+9.4*c.wet:mb?1.4+1.8*c.wet:.8)*u+1.5}}
+// 毫束剖面：著墨量（>1 全黑，<1 依紙紋露白）
+function profile(st,dry,hw){const{bs,b,pf,c}=st,n=bs.length,row=(st.r0+st.trav/7)%HR,r0=row|0,f=row-r0,a=r0*HN,z=((r0+1)%HR)*HN,amp=(.8+.12*(1-c.wet))*b.hair,B=st.bv;
+ for(let j=0;j<n;j++)B[j]=.3+2.05*Math.pow(bs[j].k*(1-dry),.85);
+ for(let i=0;i<=HN;i++){const p=i/HN*(n-1),j=Math.min(n-2,p|0),h=(i+st.h0)&(HN-1),e=Math.abs(i/HN*2-1);pf[i]=B[j]+(B[j+1]-B[j])*(p-j)-amp*(HAIR[a+h]*(1-f)+HAIR[z+h]*f)-.12*e*e*e*e}
+ const w=Math.round(HN/(2*hw)*.8);if(w>1){const o=st.po;let s=0;o[0]=0;for(let i=0;i<=HN;i++)o[i+1]=s+=pf[i];for(let i=0;i<=HN;i++){const l=Math.max(0,i-(w>>1)),q=Math.min(HN+1,l+w);pf[i]=(o[q]-o[l])/(q-l)}}for(let i=0;i<=HN;i++)pf[i]=(pf[i]+.6)*100}   // P 存成 8 位元：(著墨+.6)×100；小圖時平均成像素寬
+// 筆腹足跡一印：前緣扁圓、後拖尖尾；E 取最大（不留印痕）、P 取最大、T 累加
+function stamp(st,g,x,y,hw,D,M,ms,wetk,full){const cw=g.canvas.width,ch=g.canvas.height,mg=st.m0+(st.mg-st.m0)*Math.max(0,Math.min(1,(.55-st.vel)*3)),e1=hw*st.e1,e2=hw*(full===1?st.es*(1-.28*st.tl):st.ef),X=D.x,Y=D.y,Nx=-Y,Ny=X,pf=st.pf,HT=hw+mg,A0=-e1-mg,cut=.36*hw+.5,A1=full===3?hw+mg:full?e2+Math.min(mg,3*st.u):cut,egg=full===3?1e9:0,pc=full&&(full!==3||X*M.x+Y*M.y>-.86)?1e9:cut,ic=1/(A1);
+ const ex=(X>0?[A0*X,A1*X]:[A1*X,A0*X]),ey=(Y>0?[A0*Y,A1*Y]:[A1*Y,A0*Y]),ax=Math.abs(Nx)*HT,ay=Math.abs(Ny)*HT;
+ const x0=Math.max(0,Math.floor(x+ex[0]-ax)),x1=Math.min(cw-1,Math.ceil(x+ex[1]+ax)),y0=Math.max(0,Math.floor(y+ey[0]-ay)),y1=Math.min(ch-1,Math.ceil(y+ey[1]+ay));if(x1<x0||y1<y0)return;
+ if(st.rl.length<ch){st.rl=new Int32Array(ch).fill(1e9);st.rr=new Int32Array(ch).fill(-1)}const RL=st.rl,RR=st.rr,d=st.dirty;if(!d)st.dirty=[x0,y0,x1,y1];else{if(x0<d[0])d[0]=x0;if(y0<d[1])d[1]=y0;if(x1>d[2])d[2]=x1;if(y1>d[3])d[3]=y1}
+ const i1=1/(e1*e1),i2=1/(hw*hw),j1=i1*i1,j2=i2*i2,k2=1/e2,k6=1.5*hw/e2,la=(full===1?22:55)/(hw*hw),im=1/mg,nc=.6*hw*hw,cap=3*st.u+1.5,ia=1/A0,rr=st.e1*st.e1,pk=HN/2/hw,mx=-M.y,my=M.x,tm=ms*wetk;
+ for(let ty=y0>>TSH;ty<=y1>>TSH;ty++)for(let tx=x0>>TSH;tx<=x1>>TSH;tx++){const key=ty*1024+tx;let t=st.tiles.get(key);const ox=tx<<TSH,oy=ty<<TSH,ya=Math.max(y0,oy),yb=Math.min(y1,oy+TS-1),xa=Math.max(x0,ox),xb=Math.min(x1,ox+TS-1);
+  for(let py=ya;py<=yb;py++){const dy=py+.5-y;let l=xa,r=xb;   // 每列先求旋轉矩形範圍
+   const cv=dy*Ny,ca=dy*Y;if(Math.abs(Nx)>1e-3){let p=x+(-HT-cv)/Nx,q=x+(HT-cv)/Nx;if(p>q){const s=p;p=q;q=s}if(p>l)l=Math.ceil(p);if(q<r)r=Math.floor(q)}
+   if(Math.abs(X)>1e-3){let p=x+(A0-ca)/X,q=x+(A1-ca)/X;if(p>q){const s=p;p=q;q=s}if(p>l)l=Math.ceil(p);if(q<r)r=Math.floor(q)}
+   if(r<l)continue;if(!t){t=newTile();st.tiles.set(key,t)}if(l<RL[py])RL[py]=l;if(r>RR[py])RR[py]=r;if(l-ox<t.x0)t.x0=l-ox;if(r-ox>t.x1)t.x1=r-ox;if(py-oy<t.y0)t.y0=py-oy;if(py-oy>t.y1)t.y1=py-oy;const E=t.E,P=t.P,T=t.T;let i=((py-oy)<<TSH)+l-ox,dx=l+.5-x,a=dx*X+ca,v=dx*Nx+cv,m=(dx*mx+dy*my)*pk+HN/2,n=dx*my-dy*mx;const mdx=mx*pk;
+   for(let px=l;px<=r;px++,i++,a+=X,v+=Nx,m+=mdx,n+=my){let dep=cap;
+    if(E[i]>=cap);   // 已深入筆腹，免算距離
+    else if(a<egg){const s=a<0?1:rr,aa=a*a*s,vv=v*v,R=Math.sqrt(aa*i1+vv*i2);dep=(1-R)*R/(Math.sqrt(aa*s*j1+vv*j2)+1e-9)}
+    else{const t=a*k2,s=1-t*t,z=s>.004?Math.sqrt(Math.sqrt(s)):.25,w=s>0?hw*z*z*z:s*e2*.5,q=t>.8?1.2:k6*t/z;dep=(w-(v<0?-v:v))/Math.sqrt(1+q*q)}
+    if(dep<-mg)continue;if(dep>E[i])E[i]=dep>cap?cap:dep;let k=dep>0?tm:tm*(1+dep*im);if(a>0)k*=1-a*ic;else{const q=a*ia;k*=1-q*q*q}T[i]+=k;
+    if(a>pc&&P[i])continue;const c=pf[m<0?0:m>HN?HN:m|0]-la*(n*n<nc?n*n:nc);if(c>P[i])P[i]=c>255?255:c}}}}
+const EX=new Float32Array(512).map((_,i)=>1-Math.exp(-(i+.5)/64)),EB=Uint8Array.from(EX,v=>Math.round(v*255)),ST=Int16Array.from({length:2048},(_,t)=>Math.round(134*t/(t+240)));   // 濃度、積墨查表
+// 遮蓋力：濃墨近乎不透（描紅、格線、前一筆不透上來），濃淡改由墨色承擔；AB=遮蓋、AX=預乘墨色（紙色補償）
+const AB=new Float32Array(256),AX=[0,1,2].map(()=>new Float32Array(256));for(let i=0;i<256;i++){const a=i/255;let q=(a-.74)/.16;q=q<0?0:q>1?1:q;const b=AB[i]=a+(1-a)*.78*q*q*(3-2*q),lt=a<.8?(.8-a)*36:0;[[17,243],[12,234],[9,214]].forEach(([k,p],c)=>AX[c][i]=(k+lt)*a+p*(b-a)*.9+k*(b-a)*.1)}
+// 上色：alpha=f(深度,著墨,停留,紙紋)，三者只增不減，故只需補上「差額」墨色：不重複加深，也不動舊筆畫
+function shade(st,g,x0,y0,x1,y1,fin){const w=x1-x0+1,h=y1-y0+1,S=SCR;if(w<1||h<1)return;
+ if(!S.c){S.c=document.createElement('canvas');S.g=S.c.getContext('2d',{willReadFrequently:true})}if(S.w<w||S.h<h){S.w=S.c.width=Math.max(S.w,(w+63)&~63);S.h=S.c.height=Math.max(S.h,(h+63)&~63);S.im=S.g.createImageData(S.w,S.h);S.b=new Uint32Array(S.im.data.buffer)}
+ const{c,u,halo}=st,xu=c.paper==='xuan',mb=c.paper==='maobian',iu=1/u,wet=c.wet,L=paperMap(xu||mb?c.paper:'plain');let lv=0;while(lv<L.length-1&&.5*u*(1<<lv)<.6)lv++;
+ const pm=L[lv].a,N=L[lv].n,K=N-1,sc=2*iu/(1<<lv),cs=sc*.085,amp=xu?.36+.5*wet:mb?.5:.1,wan=xu?.8:mb?.55:.2,sf=1/Math.max(1.3*iu,xu?.5+.6*wet:mb?.3:.2),gi=xu?.2:mb?.15:.24,gs=1/gi,pg=xu?.5:mb?.66:.36,HC=.8,I8=1/255,sure=(.6*gi+HC*pg+.6)*100;   // sure：著墨超過此值必無露白
+ const th=fin?.006:.014,inn=2.2+amp*.6,out=-st.mg*iu,hr=halo*iu,hk=xu?430-200*wet:900,low=-amp*1.6-wan*.5-.6/sf,buf=S.b,sw=S.w;let any=false;
+ for(let py=y0;py<=y1;py++){let bi=(py-y0)*sw,xs=x0,xz=x1;if(!fin){xs=st.rl[py];xz=st.rr[py];st.rl[py]=1e9;st.rr[py]=-1;if(xz<xs){buf.fill(0,bi,bi+w);continue}buf.fill(0,bi,bi+xs-x0);buf.fill(0,bi+xz-x0+1,bi+w);bi+=xs-x0}const ty=py>>TSH,yy=py*sc,Yi=yy|0,fy=yy-Yi,r0=(Yi&K)*N,r1=((Yi+1)&K)*N,yc=py*cs,Yc=yc|0,gy=yc-Yc,c0=((Yc+37)&K)*N,c1=((Yc+38)&K)*N;
+  for(let px=xs;px<=xz;){const tx=px>>TSH,xe=Math.min(xz,(tx<<TSH)+TS-1),t=st.tiles.get(ty*1024+tx);if(!t){for(;px<=xe;px++)buf[bi++]=0;continue}
+   const E=t.E,P=t.P,T=t.T,A=t.A;let i=((py&(TS-1))<<TSH)+(px&(TS-1));
+   for(;px<=xe;px++,i++,bi++){buf[bi]=0;const e=E[i]*iu,a0=A[i];if(e<=out||a0>250||fin&&e>inn)continue;
+    const Ti=T[i],Pn=P[i],x=px*sc,X=x|0,q0=X&K;let a=0;
+    if(e>inn&&Pn>sure){const b=EB[11+(Pn*14+pm[r0+q0]*-.8>>4)+ST[Ti>2047?2047:Ti|0]];if(b-a0<4)continue;a=b*I8}   // 墨足的筆腹：免查紙紋（快）
+    else{const sat=Ti/(Ti+240),Rb=hr*Ti/(Ti+hk);if(e<low&&Rb*2.03+e<=0)continue;const Pi=Pn*.01-.6,f=x-X,q1=(X+1)&K,hp=I8*((pm[r0+q0]*(1-f)+pm[r0+q1]*f)*(1-fy)+(pm[r1+q0]*(1-f)+pm[r1+q1]*f)*fy);   // 紙高
+    let cv=(Pi+.1*sat-(hp<HC?hp:HC)*pg)*gs+.4;cv=cv<0?0:cv>1?1:cv;   // 紙高封頂：露白成絲，不成孤點
+    let ew=e,cf=0;if(e<inn){const X2=px*cs,U=X2|0,z=X2-U,u0=(U+11)&K,u1=(U+12)&K;cf=I8*((pm[c0+u0]*(1-z)+pm[c0+u1]*z)*(1-gy)+(pm[c1+u0]*(1-z)+pm[c1+u1]*z)*gy);ew=e+(.5-hp)*2*amp*(.2+1.1*cf)*(.5+.75*sat)+(cf-.5)*wan}   // 毛邊有疏有密：快處光、慢處毛
+    if(cv>0){let ce=ew*sf+.5;ce=ce<0?0:ce>1?1:ce;if(ce>0){const d=.9+1.37*(Pi<0?0:Pi)+2.1*sat+.2*(.5-hp);a=ce*cv*EX[d*64|0];
+      if(fin&&ew<2.4){const q=(ew-.75)/.65;a+=(1-a)*ce*cv*Math.exp(-q*q)*(xu?.25+.4*wet:mb?.3:.12)*(.3+sat)}}}   // 收筆後乾燥：墨緣稍深
+    if(hr>0&&ew<2){const R=Rb*(.3+1.1*cf)*(1.5-hp),dd=R+e;if(dd>0&&R>.3){let q=dd/(.4+R);q=q>1?1:q;let ha=q*(.1+.1*wet+.62*q*sat);if(fin){const z=(dd-.5)/.45;ha+=.12*sat*Math.exp(-z*z)}a+=(1-a)*ha*Math.max(0,Math.min(1,.35+Pi*.6))}}}  // 宣紙暈：隨停留推進的水線
+    if(a-a0*I8<th)continue;const a1=a*255+.5|0,b0=AB[a0],f=(AB[a1]-b0)/(1-b0),n=f*255+.5|0;if(n<1||a1<=a0)continue;A[i]=a1;any=true;
+    let R=(AX[0][a1]-AX[0][a0]*(1-f))/f,G=(AX[1][a1]-AX[1][a0]*(1-f))/f,B=(AX[2][a1]-AX[2][a0]*(1-f))/f;R=R<0?0:R>90?90:R;G=G<0?0:G>90?90:G;B=B<0?0:B>90?90:B;
+    buf[bi]=(n<<24|(B+.5|0)<<16|(G+.5|0)<<8|(R+.5|0))>>>0}}}
+ if(!any)return;S.g.putImageData(S.im,0,0,0,0,w,h);g.save();g.globalAlpha=1;g.imageSmoothingEnabled=false;g.drawImage(S.c,0,0,w,h,x0,y0,w,h);g.restore()}
+function flush(st,g){st.fl=0;const d=st.dirty;st.dirty=null;if(d)shade(st,g,d[0],d[1],d[2],d[3],false)}
+// 收乾：只掃各磚實際著墨的範圍，補墨緣與水線
+function dry(st,g){flush(st,g);const cw=g.canvas.width-1,ch=g.canvas.height-1;for(const [key,t] of st.tiles){const tx=(key%1024)<<TSH,ty=(key/1024|0)<<TSH;if(t.x1>=0)shade(st,g,tx+t.x0,ty+t.y0,Math.min(cw,tx+t.x1),Math.min(ch,ty+t.y1),true)}freeTiles(st)}
+// 自上一印補到現在位置；間距隨筆寬，包絡線平滑無鋸齒
+// full：1 起筆、2 整個筆腹（收筆、傾筆、急轉逆勢時尾端也要著紙）、0 省略已覆蓋的尾端
+function sweep(st,g,x,y,hw,D,ms,wetk,dr,force,full){const o=st.q;st.ms+=ms;hw=Math.max(hw,.35);if(!o){st.q={x,y,hw,D};profile(st,dr,Math.max(hw,1));stamp(st,g,x,y,hw,D,st.M||{x:-D.x,y:-D.y},st.ms,wetk,1);st.ms=0;return}
+ const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),turn=Math.abs(D.x*o.D.y-D.y*o.D.x)*Math.max(hw,o.hw),sp=Math.max(.7,Math.sqrt(Math.min(hw,o.hw)*st.e1*st.e1*Math.min(9,1+2*st.u)));
+ const lim=force===2&&st.ms<45?sp*.45:force?0:sp;if(d<lim&&turn<lim&&Math.abs(hw-o.hw)<lim*.5)return;const n=Math.max(1,Math.min(400,Math.ceil(Math.max(d,turn,Math.abs(hw-o.hw)*2)/sp-.02)));
+ if(d>.05*st.u){const a=Math.min(1,d/(1.5*st.u)),m=st.M||{x:dx/d,y:dy/d};let X=m.x+(dx/d-m.x)*a,Y=m.y+(dy/d-m.y)*a;const l=Math.hypot(X,Y);st.M=l>.05?{x:X/l,y:Y/l}:{x:dx/d,y:dy/d}}
+ const M=st.M||{x:-D.x,y:-D.y},grow=hw-o.hw>.1*d,early=grow&&st.trav*st.u<hw*.8;st.ef=early?st.e2+(1-st.e2)*Math.min(1,.35+st.trav*st.u/(hw*.55))*st.tl:st.e2;   // 傾筆時起筆尾鋒漸收，不留疙瘩
+ profile(st,dr,Math.max(hw,1));for(let i=1;i<=n;i++){const t=i/n;let X=o.D.x+(D.x-o.D.x)*t,Y=o.D.y+(D.y-o.D.y)*t;const l=Math.hypot(X,Y)||1;stamp(st,g,o.x+dx*t,o.y+dy*t,o.hw+(hw-o.hw)*t,{x:X/l,y:Y/l},M,st.ms/n,wetk,full&&i===n||early?2:grow||X*M.x+Y*M.y>-.985*l?3:0)}
+ st.ms=0;st.q={x,y,hw,D}}
+// 筆鋒微向左上（執筆自然斜勢）→ 起筆、轉折見方
+function lean(D,k){const X=D.x-.62*k,Y=D.y-.78*k,l=Math.hypot(X,Y);return l>.2?{x:X/l,y:Y/l}:D}
+function simStep(st,g,x,y,p,dt,tilt,az){const{b,c,u}=st,size=c.size*u*1.7,p0=Math.max(0,Math.min(1,p));
+ let pp=c.pr>0?(1-c.pr)*.55+c.pr*Math.pow(p0,c.gam):.55;st.tl=Math.min(1,Math.max(0,tilt||0)*1.7);if(!st.e1){st.e1=.66;st.e2=1.4*Math.sqrt(b.cap);st.es=st.e2}
+ if(!st.H){st.H={x,y};st.S={x,y};st.pp=pp;st.fp=p0}
+ if(!st.D){const ddx=x-st.S.x,ddy=y-st.S.y,dd=Math.hypot(ddx,ddy);st.pp=Math.max(st.pp,pp);st.fp=Math.max(st.fp,p0);
+  if(dd<Math.max(2*u,size*.12)){st.vel=0;st.wait+=Math.min(dt,400);return 1}
+  st.D={x:-ddx/dd,y:-ddy/dd};st.H={x:st.S.x,y:st.S.y};st.ms=1200*Math.log(1+st.wait/1200)}
  const dx=x-st.H.x,dy=y-st.H.y,d=Math.hypot(dx,dy),v=(st.lx==null?d:Math.hypot(x-st.lx,y-st.ly))/u/Math.max(.5,dt),kt=Math.min(4,Math.max(.03,dt/16));st.vel+=(v-st.vel)*(1-Math.pow(.75,kt));st.lx=x;st.ly=y;
- const sm=1-Math.pow(1-Math.min(.95,.5+st.vel*.25),kt),Hx=st.H.x+dx*sm,Hy=st.H.y+dy*sm;st.pp+=(pp-st.pp)*(1-Math.pow(.6,kt));pp=st.pp;
+ const sm=1-Math.pow(1-Math.min(.95,.5+st.vel*.25),kt),Hx=st.H.x+dx*sm,Hy=st.H.y+dy*sm;st.pp+=(pp-st.pp)*(1-Math.pow(.6,kt));st.fp+=(p0-st.fp)*(1-Math.pow(.6,kt));pp=st.pp;
  let hw=size/2*(c.tip+(1-c.tip)*pp)*b.spread*c.thick/(1+st.vel*.12*b.stiff),L=size*(.18+1.05*pp)*b.cap;
  if(tilt>0){hw*=1+tilt*1.2;L*=1+tilt*.4}
- if(d>.3*u){const tx=-dx/d,ty=-dy/d,k=Math.min(1,d/(L+1e-3))*(1-b.lag*.75);let nx=st.D.x+(tx-st.D.x)*k,ny=st.D.y+(ty-st.D.y)*k;const nl=Math.hypot(nx,ny)||1;st.D={x:nx/nl,y:ny/nl}}
+ if(d>.3*u){const tx=-dx/d,ty=-dy/d,k=Math.min(1,d/(L*.6+1e-3))*(1-b.lag*.75);let nx=st.D.x+(tx-st.D.x)*k,ny=st.D.y+(ty-st.D.y)*k;const nl=Math.hypot(nx,ny)||1;st.D={x:nx/nl,y:ny/nl};st.tn=(st.tn||0)*.8+.2*(st.B?1-(tx*st.B.x+ty*st.B.y):0);
+  const B=st.B||st.D,bx=B.x+(tx-B.x)*k,by=B.y+(ty-B.y)*k,bl=Math.hypot(bx,by)||1;st.B={x:bx/bl,y:by/bl}}
  if(tilt>.05&&az!=null){const lx=Math.cos(az),ly=Math.sin(az),w=tilt*.35;let nx=st.D.x+(lx-st.D.x)*w,ny=st.D.y+(ly-st.D.y)*w;const nl=Math.hypot(nx,ny)||1;st.D={x:nx/nl,y:ny/nl}}
- const D=st.D,N={x:-D.y,y:D.x},bw=Math.max(.7*u,hw*2/Math.sqrt(b.n)*1.7),paths=[new Path2D(),new Path2D(),new Path2D(),new Path2D()],used=[0,0,0,0];
- let ks=0,seg=Math.hypot(Hx-st.H.x,Hy-st.H.y);st.trav+=seg/u;
- const dry=Math.min(.7,st.vel*.09*(1.3-c.wet*.6));
- for(const q of st.bs){const lat=(q.s+(st.r()-.5)*.08)*hw*Math.pow(1-q.t*.8,.5),tx=Hx+D.x*q.t*L+N.x*lat,ty=Hy+D.y*q.t*L+N.y*lat;
-  const bf=1-Math.pow(1-(.45+.55*b.stiff),kt),nx=q.x===null?tx:q.x+(tx-q.x)*bf,ny=q.y===null?ty:q.y+(ty-q.y)*bf;
-  q.k=Math.max(0,q.k-seg/(size*120)*(.4+pp)*c.cons);const eff=q.k*(1-dry);
-  if(q.on&&eff<q.th*.45)q.on=false;else if(!q.on&&eff>q.th*.65)q.on=true;
-  let draw=q.on&&q.x!==null;if(draw&&c.paper!=='plain'&&eff<q.th*1.1&&grain(q.s*41+q.t*13,st.trav/(c.paper==='xuan'?60:35))>.62+eff*.6)draw=false;
-  if(draw){const bk=Math.min(3,Math.floor(Math.min(1,.35+q.k*1.6)*3.99));paths[bk].moveTo(q.x,q.y);paths[bk].lineTo(nx,ny);used[bk]++}
-  q.x=nx;q.y=ny;ks+=q.k}
- ks/=st.bs.length;
- g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle=INK;
- if(ks>.5-c.wet*.3&&seg>0){g.globalAlpha=Math.min(.45+.35*c.wet,ks*.85);g.lineWidth=hw*(.6+.35*c.wet)*Math.min(1,(ks-.2)*2);const ex=Hx+D.x*L*.25,ey=Hy+D.y*L*.25,sx=st.ce?st.ce.x:st.H.x+D.x*L*.25,sy=st.ce?st.ce.y:st.H.y+D.y*L*.25;g.beginPath();g.moveTo(sx,sy);g.lineTo(ex,ey);g.stroke();st.ce={x:ex,y:ey}}else st.ce=null;
- g.lineWidth=bw;for(let i=0;i<4;i++)if(used[i]){g.globalAlpha=BA[i];g.stroke(paths[i])}
- if(c.paper==='xuan'&&st.vel<.06&&ks>.6-c.wet*.3){const R=hw*1.7,gr=g.createRadialGradient(Hx,Hy,hw*.4,Hx,Hy,R);gr.addColorStop(0,`rgba(40,32,26,${(.025+.07*c.wet).toFixed(3)})`);gr.addColorStop(1,'rgba(40,32,26,0)');g.globalAlpha=Math.min(1,ks);g.fillStyle=gr;g.beginPath();g.arc(Hx,Hy,R,0,7);g.fill()}
- g.restore();st.H={x:Hx,y:Hy};st.hw=hw;st.L=L;return ks}
-function simTail(st,g){if(!st.H)return;const mv={x:-st.D.x,y:-st.D.y},v=st.vel,u=st.u;let p=st.pp,x=st.H.x,y=st.H.y;
- if(v>.5){const n=7,stepL=Math.min(v*7,30)*u*st.c.tail;for(let i=0;i<n;i++){p*=.58;x+=mv.x*stepL*(1-i/n);y+=mv.y*stepL*(1-i/n);simStep(st,g,x,y,p,8,0)}}   // 出鋒
- else{let k=0;for(const q of st.bs)k+=q.k;k/=st.bs.length;if(k>.2){g.save();g.fillStyle=INK;g.globalAlpha=Math.min(.9,k+.15);g.beginPath();g.ellipse(x+st.D.x*st.hw*.25,y+st.D.y*st.hw*.25,st.hw*.95,st.hw*.85,Math.atan2(st.D.y,st.D.x),0,7);g.fill();g.restore()}for(let i=0;i<4;i++){p*=.5;simStep(st,g,x,y,p,16,0)}}}                                                                     // 回鋒收筆
+ const seg=Math.hypot(Hx-st.H.x,Hy-st.H.y);st.trav+=seg/u;let ks=0;const use=seg/(size*300)*(.4+pp)*c.cons;
+ for(const q of st.bs){q.k=Math.max(0,q.k-use*q.d*Math.min(1,.12+1.7*q.k));ks+=q.k}ks/=st.bs.length;
+ const rp=Math.min(1,st.trav*u/(hw*1.4)),w=hw*1.2*(.8+.2*rp*rp*(3-2*rp))*(1-Math.min(.35,(st.tn||0)*(tilt||0)*.6))*Math.min(1,.5+st.fp*2.2+Math.max(0,c.tip-.08)*2);st.dry=Math.min(.72,Math.max(0,st.vel-.25)*.19*(1.3-c.wet*.6));
+ st.dw=st.dw*Math.exp(-seg/(w*.6+.1))+dt;const te=dt/(1+st.dw/1200);st.fl+=dt;const go=st.fl>=st.fi;let DL=st.B||st.D;if(tilt>.05&&az!=null){const q=Math.min(.42,tilt*.6),X=DL.x*(1-q)+Math.cos(az)*q,Y=DL.y*(1-q)+Math.sin(az)*q,l=Math.hypot(X,Y)||1;DL={x:X/l,y:Y/l}}DL=st.DL=lean(DL,.3*(1-Math.min(1,tilt||0)));sweep(st,g,Hx+DL.x*w*.12,Hy+DL.y*w*.12,w,DL,te,.25+.75*Math.min(1,ks*1.5),st.dry,go?2:0);if(go)flush(st,g);
+ st.H={x:Hx,y:Hy};st.hw=hw;st.L=L;return ks}
+function simTail(st,g){if(!st.H)return;const{c,u}=st;let k=0;for(const q of st.bs)k+=q.k;k/=st.bs.length;const wk=.25+.75*Math.min(1,k*1.5);
+ if(!st.D){st.D={x:-.55,y:-.835};st.ef=st.e2;const hw=c.size*u*.85*(c.tip+(1-c.tip)*st.pp)*st.b.spread*c.thick*1.1;st.hw=hw;st.L=hw;sweep(st,g,st.S.x-hw*.1,st.S.y-hw*.15,hw*.5,st.D,20,wk,0,true);sweep(st,g,st.S.x+hw*.3,st.S.y+hw*.45,hw,st.D,40+st.wait,wk,0,true,true)}   // 單點
+ else{const v=st.vel,q=st.q,M=st.M||{x:-st.D.x,y:-st.D.y},D=st.DL,x=st.lx,y=st.ly,w=q.hw,fast=v>.5||st.fp<.3,gx=x-q.x,gy=y-q.y;
+  if(fast){const len=Math.min(v*13,42)*u*c.tail+w*(.6+1.4*c.tail),n=Math.max(6,Math.ceil(len/Math.max(1,w*.25)));                // 出鋒：順勢提筆，漸收成尖
+   for(let i=1;i<=n;i++){const t=i/n,s=len*t;st.trav+=len/n/u;sweep(st,g,q.x+gx*Math.min(1,t*3)+M.x*s,q.y+gy*Math.min(1,t*3)+M.y*s,w*Math.pow(1-t,.85)*(1-.15*t),D,4,wk,Math.min(.8,st.dry+.25*t),true)}}
+  else{const F=lean(D,.9);sweep(st,g,x,y,w,D,14,wk,0,true);sweep(st,g,x+w*.2,y+w*.16,w*.84,F,10,wk,0,true);sweep(st,g,x+w*.05,y+w*.03,w*.9,F,8,wk,0,true)}}   // 回鋒收筆
+ dry(st,g)}
 function runStroke(g,s,upto,Wo){const W=Wo||ink.width,c=s.c,st=newSim(c,s.seed,s.ink0,W),R=s.r,n=upto??R.length;let pt=0;
- const sL=s.smS!=null?s.smS:smLevel(s.sm);if(sL>0){const sm=mkSmooth(Math.max(1,st.u*1.1),sL),fs={t:null};for(let i=0;i<n;i++){const q=R[i];feed(st,g,sm.push([q[0]*W,q[1]*W,q[2],q[3],q[4]||0,q.length>5?q[5]:0]),fs)}if(n===R.length){feed(st,g,sm.finish(),fs);simTail(st,g)}return st}
+ const sL=s.smS!=null?s.smS:smLevel(s.sm);if(sL>0){const sm=mkSmooth(Math.max(1,st.u*1.1),sL),fs={t:null};for(let i=0;i<n;i++){const q=R[i];feed(st,g,sm.push([q[0]*W,q[1]*W,q[2],q[3],q[4]||0,q.length>5?q[5]:0]),fs)}if(n===R.length){feed(st,g,sm.finish(),fs);simTail(st,g)}else dry(st,g);return st}
  for(let i=0;i<n;i++){const q=R[i];simStep(st,g,q[0]*W,q[1]*W,q[2],i?q[3]-pt:16,q[4]||0,q.length>5?q[5]:null);pt=q[3]}
- if(n===R.length)simTail(st,g);return st}
+ if(n===R.length)simTail(st,g);else dry(st,g);return st}
+return{BR,INK,newSim,simStep,simTail,runStroke}})();
 // 舊版筆跡相容
 function seg(g,a,b){const r1=a.w/2,r2=b.w/2,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/(Math.min(r1,r2)*0.35+0.5)));
  for(let i=1;i<=n;i++){const t=i/n;g.beginPath();g.arc(a.x+dx*t,a.y+dy*t,r1+(r2-r1)*t,0,7);g.fill()}}
 function drawStroke(g,s,upto,Wo){if(s.v===2){runStroke(g,s,upto,Wo);return}g.fillStyle='rgba(26,20,16,.92)';const W=Wo||ink.width,p=s.p.map(q=>({x:q[0]*W,y:q[1]*W,w:q[2]*W})),n=upto??p.length;
  if(n===1){g.beginPath();g.arc(p[0].x,p[0].y,p[0].w/2,0,7);g.fill();return}for(let i=1;i<n;i++)seg(g,p[i-1],p[i])}
-function redraw(){ix.clearRect(0,0,ink.width,ink.width);for(const s of strokes)drawStroke(ix,s)}
+function redraw(){SNAP.length=0;ix.clearRect(0,0,ink.width,ink.width);for(const s of strokes)drawStroke(ix,s)}
+const SNAP=[];   // 復原快照（最近 3 筆）
+function snap(){const s=SNAP.length>2?SNAP.shift():{c:document.createElement('canvas')},W=ink.width;if(s.c.width!==W||s.c.height!==W)s.c.width=s.c.height=W;const g=s.c.getContext('2d');g.clearRect(0,0,W,W);g.drawImage(ink,0,0);s.n=strokes.length;SNAP.push(s)}
+function unsnap(){const s=SNAP.pop();if(!s)return false;if(s.n!==strokes.length||s.c.width!==ink.width){SNAP.length=0;return false}ix.clearRect(0,0,ink.width,ink.width);ix.drawImage(s.c,0,0);return true}
 let sim=null,t0=0,lastRaw=null,SMO=null,SMS={t:null};
 function _unusedTilt(e){if(typeof e.altitudeAngle==='number'&&e.altitudeAngle>0&&e.altitudeAngle<1.45)return Math.min(1,(1.45-e.altitudeAngle)/1.0);
  const tx=e.tiltX||0,ty=e.tiltY||0,t=Math.hypot(tx,ty);return t>8?Math.min(1,(t-8)/50):0}
@@ -409,18 +492,18 @@ function add(e){const r=ink.getBoundingClientRect(),W=ink.width,x=(e.clientX-r.l
  let p=e.pointerType==='pen'?(e.pressure||0):e.pointerType==='touch'&&e.pressure>0&&e.pressure!==1?e.pressure:.5;
  if(e.pointerType==='pen'&&p===0)return;if(e.pointerType==='pen')p=Math.max(.01,calP(p));
  const t=e.timeStamp-t0;if(lastRaw&&Math.hypot(x-lastRaw[0],y-lastRaw[1])<.6*dpr&&Math.abs(p-lastRaw[2])<.03)return;
- const tf=tiltInfo(e),ti=tiltAmt(tf.alt),dt=lastRaw?t-lastRaw[3]:16;cur.r.push([+(x/W).toFixed(5),+(y/W).toFixed(5),+p.toFixed(3),Math.round(t),+ti.toFixed(2),+tf.az.toFixed(3)]);
- lastRaw=[x,y,p,t];if(SMO)feed(sim,ix,SMO.push([x,y,p,t,ti,tf.az]),SMS);else simStep(sim,ix,x,y,p,dt,ti,tf.az)}
+ const tf=tiltInfo(e),ti=tiltAmt(tf.alt),q=[+(x/W).toFixed(5),+(y/W).toFixed(5),+p.toFixed(3),Math.round(t),+ti.toFixed(2),+tf.az.toFixed(3)],dt=lastRaw?q[3]-lastRaw[3]:16;cur.r.push(q);
+ lastRaw=[x,y,p,q[3]];if(SMO)feed(sim,ix,SMO.push([q[0]*W,q[1]*W,q[2],q[3],q[4],q[5]]),SMS);else simStep(sim,ix,q[0]*W,q[1]*W,q[2],dt,q[4],q[5])}
 ink.addEventListener('pointerdown',e=>{
  if(penOnly&&e.pointerType!=='pen'&&e.pointerType!=='mouse')return;
  if(e.button===2||e.button===5){undo();return}           // S Pen 側鍵 = 復原
  e.preventDefault();ink.setPointerCapture(e.pointerId);const c=P();if($('reload').value==='stroke')inkLevel=c.load;
- const lv=Math.round(+($('smooth')?$('smooth').value:35))/100;cur={v:2,c,seed:(Math.random()*1e9)|0,ink0:+inkLevel.toFixed(3),r:[],smS:lv};sim=newSim(c,cur.seed,cur.ink0);SMO=lv>0?mkSmooth(Math.max(1,sim.u*1.1),lv):null;SMS={t:null};t0=e.timeStamp;lastRaw=null;add(e);b3Pointer(e,true)});
+ const lv=Math.round(+($('smooth')?$('smooth').value:35))/100;cur={v:2,c,seed:(Math.random()*1e9)|0,ink0:+inkLevel.toFixed(3),r:[],smS:lv};sim=newSim(c,cur.seed,cur.ink0);SMO=lv>0?mkSmooth(Math.max(1,sim.u*1.1),lv):null;SMS={t:null};t0=e.timeStamp;lastRaw=null;snap();add(e);b3Pointer(e,true)});
 ink.addEventListener('pointermove',e=>{if(!cur){if(e.pointerType==='pen'||e.pointerType==='mouse')b3Pointer(e,false);return}e.preventDefault();
  const list=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const c of(list.length?list:[e]))add(c);b3Pointer(e,true)});
 ink.addEventListener('pointerleave',e=>{if(cur)return;B3.pen.vis=false;b3Req()});ink.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')b3Pointer(e,false)});
 function end(){if(!cur)return;if(cur.r.length){if(SMO)feed(sim,ix,SMO.finish(),SMS);SMO=null;simTail(sim,ix);strokes.push(cur);
- let k=0;for(const q of sim.bs)k+=q.k;inkLevel=Math.max(0,k/sim.bs.length);try{localStorage.setItem('lt_inkL',inkLevel)}catch(_){}inkUI()}
+ let k=0;for(const q of sim.bs)k+=q.k;inkLevel=Math.max(0,k/sim.bs.length);saveInk();if(inkLevel<.06)toast('筆快乾了，請蘸墨')}
  cur=null;sim=null;store();strip()}
 ink.addEventListener('pointerup',e=>{end();if(e.pointerType==='pen'||e.pointerType==='mouse')b3Pointer(e,false)});ink.addEventListener('pointercancel',end);
 ink.addEventListener('contextmenu',e=>e.preventDefault());
@@ -660,7 +743,7 @@ function b3Pointer(e,contact){const pen=B3.pen,q=stageXY(e,!contact);pen.x=q.x;p
  if(contact&&sim&&sim.D){pen.contact=Math.max(.05,sim.pp);pen.D=sim.D;pen.L=sim.L;const bo=boxOff();pen.x=sim.H.x+bo.x*dpr;pen.y=sim.H.y+bo.y*dpr;let k=0;for(const q of sim.bs)k+=q.k;pen.ink=k/sim.bs.length}
  else{pen.contact=contact?.05:0;pen.ink=inkLevel;if(!contact)pen.D={x:Math.cos(pen.az),y:Math.sin(pen.az)}}b3Req()}
 
-function undo(){strokes.pop();redraw();store();strip()}
+function undo(){const s=strokes.pop();if(s&&s.ink0>inkLevel){inkLevel=s.ink0;saveInk()}if(!unsnap())redraw();store();strip()}
 // ---- UI ----
 function go(i){if((i+N)%N!==idx&&$('reload')&&$('reload').value==='char')dip();idx=(i+N)%N;load();drawBg();redraw();store();strip();
  $('ref').textContent=chars[idx];drawRef();renderGuide();$('info').innerHTML=`<b style="font-size:17px">${idx+1}</b> / ${N}<br>已練 ${done.size} 字`}
@@ -683,11 +766,14 @@ $('mode').onclick=e=>{tmode={fill:'outline',outline:'none',none:'fill'}[tmode];t
 $('guide').onclick=e=>{const on=$('gpanel').classList.toggle('show');e.currentTarget.classList.toggle('on',on);resize();renderGuide()};
 $('gpanel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('penOnly').onclick=e=>{penOnly=!penOnly;e.currentTarget.classList.toggle('on',penOnly);e.currentTarget.textContent=penOnly?'僅 '+PEN:'手指可畫'};
-$('undo').onclick=undo;$('clear').onclick=()=>{strokes=[];redraw();store();strip()};
+$('undo').onclick=undo;$('clear').onclick=()=>{strokes=[];redraw();store();strip();if($('reload').value==='char')dip()};
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{refImg[idx]=im;drawBg()};im.src=URL.createObjectURL(f);e.target.value=''};
+async function playStroke(g,s){const W=ink.width,R=s.r,st=newSim(s.c,s.seed,s.ink0,W),lv=s.smS!=null?s.smS:smLevel(s.sm),sm=mkSmooth(Math.max(1,st.u*1.1),lv),fs={t:null};
+ for(let i=0;i<R.length;i++){const q=R[i];feed(st,g,sm.push([q[0]*W,q[1]*W,q[2],q[3],q[4]||0,q.length>5?q[5]:0]),fs);if(i%2)await new Promise(r=>requestAnimationFrame(r))}
+ feed(st,g,sm.finish(),fs);simTail(st,g)}
 let playing=false;$('replay').onclick=async()=>{if(playing||!strokes.length)return;playing=true;closeSheet&&closeSheet();ix.clearRect(0,0,ink.width,ink.width);
- for(let si=0;si<strokes.length;si++){const s=strokes[si];if(s.v===2){const n=s.r.length;for(let k=1;k<=n;k+=2){ix.clearRect(0,0,ink.width,ink.width);for(let j=0;j<si;j++)drawStroke(ix,strokes[j]);runStroke(ix,s,k);await new Promise(r=>requestAnimationFrame(r))}}
+ for(const s of strokes.slice()){if(s.v===2)await playStroke(ix,s);else drawStroke(ix,s);
   await new Promise(r=>setTimeout(r,220))}redraw();playing=false};
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1);if((e.ctrlKey||e.metaKey)&&e.key==='z')undo()});
 addEventListener('resize',resize);
@@ -729,6 +815,6 @@ addEventListener('pointerdown',keepAwake,{once:false,passive:true});document.add
 if('ResizeObserver'in window){let rq=0;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(resize)}).observe($('stage'))}
 // 字解開關不再手動 resize（由 ResizeObserver 處理）
 
-load();resize();go(idx);
+if($('reload').value==='char')dip();resize();go(idx);
 })();
 </script></body></html>
