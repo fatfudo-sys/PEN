@@ -165,7 +165,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
 <div id="scrim"></div>
 <section id="samples" class="panel" aria-label="筆跡對照範例"><header><b>筆跡對照・永字八法</b><select id="smpMode" aria-label="對照方式"><option value="brush">比較筆毫</option><option value="ink">比較墨量</option><option value="tip">比較筆鋒</option><option value="ang">比較執筆角度</option><option value="cur">目前設定</option></select><button id="smpClose" type="button">關閉</button></header>
 <div class="smpBody"><div class="smpRefWrap"><span>原帖「永」：神龍本／向量本</span><div id="smpRef"></div></div><div id="smpGrid"></div>
-<p class="note">範例筆畫是以固定的軌跡、壓力和速度，套用你目前的設定畫出來的。調整設定後重新打開這頁，就能看到差異。</p></div></section>
+<p class="note">範例筆畫是以固定的軌跡、壓力、速度和約 58° 的筆桿斜度，套用你目前的設定畫出來的。調整設定後重新打開這頁，就能看到差異。</p></div></section>
 <section id="export" class="panel" aria-label="匯出圖片"><header><b>匯出筆跡圖片</b><button id="exShare" type="button">分享</button><button id="exSave" type="button" class="on">下載 PNG</button><button id="exClose" type="button">關閉</button></header>
 <div class="exBody"><div class="exOpts">
 <label>範圍<select id="exScope"><option value="char">目前這個字</option><option value="cmp">原帖對照（目前字）</option><option value="sheet">全篇（已練的字，依原帖行款）</option></select></label>
@@ -394,7 +394,7 @@ function smPreview(){const c=$('smPrev');if(!c)return;const r=c.getBoundingClien
  g.fillStyle='rgba(220,60,50,.9)';for(const q of R){g.beginPath();g.arc(q[0]*W,q[1]*W,1.2*d,0,7);g.fill()}
  $('smDesc').textContent=v===0?'0：不平滑，直接用原始取樣點（紅點）連線，轉彎會有折角。':v<=25?`${v}：只做曲線插值，忠實保留手部細微變化。`:v<=60?`${v}：曲線插值＋輕度去抖，兼顧流暢與筆意。`:`${v}：強力去抖，線條最圓順，但細小頓挫也會被抹平、略有跟手延遲。`}
 
-const P=()=>({size:+$('size').value,pr:$('pr').value/100,gam:+$('gam').value/100,brush:$('brush').value,load:+$('load').value/100,paper:$('paper').value,tip:+$('tip').value/100,thick:+$('thick').value/100,cons:+$('cons').value/100,wet:+$('wet').value/100,tail:+$('tail').value/100,np:1,...(PCA?{pc:PCA}:{})});
+const P=()=>({size:+$('size').value,pr:$('pr').value/100,gam:+$('gam').value/100,brush:$('brush').value,load:+$('load').value/100,paper:$('paper').value,tip:+$('tip').value/100,thick:+$('thick').value/100,cons:+$('cons').value/100,wet:+$('wet').value/100,tail:+$('tail').value/100,np:2,...(PCA?{pc:PCA}:{})});
 // ---- 各裝置筆的預設值 ----
 // 目標：一般力道≈字帖常見筆寬（格寬 600 時約 32），輕約 12–17、重約 48–52
 // Apple Pencil 在 Safari 的壓力＝force/最大值，一般寫字只有約 .24；S Pen 為線性滿刻度，一般約 .35（估計值，可用「依我的筆壓微調」修正）
@@ -566,7 +566,7 @@ function dry(st,g){flush(st,g);const cw=g.canvas.width-1,ch=g.canvas.height-1;fo
 // full：1 起筆、2 整個筆腹（收筆、傾筆、急轉逆勢時尾端也要著紙）、0 省略已覆蓋的尾端
 function sweep(st,g,x,y,hw,D,ms,wetk,dr,force,full){const o=st.q;st.ms+=ms;hw=Math.max(hw,.35);if(!o){st.q={x,y,hw,D};profile(st,dr,Math.max(hw,1));stamp(st,g,x,y,hw,D,st.M||{x:-D.x,y:-D.y},st.ms,wetk,1);st.ms=0;return}
  const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy),turn=Math.abs(D.x*o.D.y-D.y*o.D.x)*Math.max(hw,o.hw),sp=Math.max(.7,Math.sqrt(Math.min(hw,o.hw)*st.e1*st.e1*Math.min(9,1+2*st.u)));
- const lim=force===2&&st.ms<45?sp*.45:force?0:sp;if(d<lim&&turn<lim&&Math.abs(hw-o.hw)<lim*.5)return;const n=Math.max(1,Math.min(400,Math.ceil(Math.max(d,turn,Math.abs(hw-o.hw)*2)/sp-.02)));
+ const lim=force===2&&st.ms<45?sp*.45:force?0:sp;if(d<lim&&turn<lim&&Math.abs(hw-o.hw)<lim*.5)return;const n=Math.max(1,Math.min(400,Math.ceil(Math.max(d,turn,Math.abs(hw-o.hw)*2)/(st.nt===2?sp*1.7:sp)-.02)));
  if(d>.05*st.u&&!st.hold){const a=Math.min(1,d/(1.5*st.u)),m=st.M||{x:dx/d,y:dy/d};let X=m.x+(dx/d-m.x)*a,Y=m.y+(dy/d-m.y)*a;const l=Math.hypot(X,Y);st.M=l>.05?{x:X/l,y:Y/l}:{x:dx/d,y:dy/d};if(st.hf&&!st.hh){const o=st.MH;if(!o)st.MH={x:st.M.x,y:st.M.y};else{let t=Math.atan2(o.x*st.M.y-o.y*st.M.x,o.x*st.M.x+o.y*st.M.y);const q=t*Math.min(1,d/(.55*hw+st.u)),c=Math.cos(q),s=Math.sin(q);st.MH={x:o.x*c-o.y*s,y:o.x*s+o.y*c};t=(Math.abs(t)-.45)/1.1;t=t<0?0:t>1?1:t;st.qk=1-.7*t*t*(3-2*t)}}}
  const M=st.M||{x:-D.x,y:-D.y},grow=hw-o.hw>.1*d,early=grow&&st.trav*st.u<hw*.8;st.ef=early?st.e2+(1-st.e2)*Math.min(1,.35+st.trav*st.u/(hw*.55))*st.tl:st.e2;   // 傾筆時起筆尾鋒漸收，不留疙瘩
  profile(st,dr,Math.max(hw,1));for(let i=1;i<=n;i++){const t=i/n;let X=o.D.x+(D.x-o.D.x)*t,Y=o.D.y+(D.y-o.D.y)*t;const l=Math.hypot(X,Y)||1;stamp(st,g,o.x+dx*t,o.y+dy*t,o.hw+(hw-o.hw)*t,{x:X/l,y:Y/l},M,st.ms/n,wetk,st.nt?3:full&&i===n||early?2:grow||X*M.x+Y*M.y>-.985*l?3:0)}
@@ -574,6 +574,10 @@ function sweep(st,g,x,y,hw,D,ms,wetk,dr,force,full){const o=st.q;st.ms+=ms;hw=Ma
 // 筆尖方向 LV：預設左上（右手執筆自然斜勢）；有筆桿方位時改為「筆桿倒向的反側」→ 起筆、轉折、點都依實際執筆
 const LV0={x:-.62,y:-.78};
 function lean(D,k,V){V=V||LV0;const X=D.x+V.x*k,Y=D.y+V.y*k,l=Math.hypot(X,Y);return l>.2?{x:X/l,y:Y/l}:D}
+function slant(st,c){const t=Math.max(0,Math.min(1,((st.LV?st.ln:0)-.06)/.4));return t*t*(3-2*t)*Math.max(0,1-c.tip/.32)}
+/* 筆畫本體照走，只在筆尖方向多疊一個和筆頭相切的錐形；頭幾步筆尖順勢收回行筆線上，邊上不留缺口 */function head(st,w,seg,DL,sz){if(st.nb==null){st.nb=0;let k=slant(st,st.c);const m=st.LV?st.LV.x*st.D.x+st.LV.y*st.D.y:0,q=Math.max(0,Math.min(1,(.1-m)/.5)),r=1-Math.max(0,m);k*=(1-q*q*(3-2*q))*(1-.25*r*r);if(k<.02){st.nb=1;return DL}st.nk=k;{const X=st.LV.x+.35*st.D.x,Y=st.LV.y+.35*st.D.y,l=Math.hypot(X,Y)||1;st.V0={x:X/l,y:Y/l}}st.na=0;st.fw=0;st.ca=-9;st.eo=st.e2;st.e2=st.es=st.e2*(1-.6*Math.min(1,k*1.3))}
+ st.na+=seg;st.fw=Math.max(w,st.fw);if(st.na>Math.max(st.fw*1.9,sz)){st.nb=1;st.e2=st.eo;return DL}const V=st.V0,e=st.na/(w*.9),a=Math.min(1,st.nk*2.5)*Math.exp(-e*e),X=DL.x+(V.x-DL.x)*a,Y=DL.y+(V.y-DL.y)*a,l=Math.hypot(X,Y);return l>.2?{x:X/l,y:Y/l}:DL}
+function cone(st,g,x,y,w,D,wk,dr,all,go){const F=st.fw,s=Math.max(0,st.na/F-.6)/1.3;if(s>=1||!all&&!go&&st.na-st.ca<F*.6||!all&&st.na-st.ca<F*.27&&F<st.cw*1.12)return;st.ca=st.na;st.cw=F;const V=st.V0,S=st.S,e=(1-s)*(1-s)*F*(.6+2.4*st.nk),X=S.x+(st.H.x-S.x)*s+V.x*e,Y=S.y+(st.H.y-S.y)*s+V.y*e,d=Math.hypot(x-X,y-Y);if(d<w*.9)return;const o=[st.q,st.M,st.ms,st.MH,st.qk,st.ef,st.hold],M={x:(x-X)/d,y:(y-Y)/d};st.q=null;st.hold=1;st.nt=2;st.M=M;st.ms=0;const bm=o[1]||M;for(let i=0;i<=4;i++){const t=i/4,q=t*t,mx=M.x+(bm.x-M.x)*q,my=M.y+(bm.y-M.y)*q,ml=Math.hypot(mx,my);st.M=ml>.2?{x:mx/ml,y:my/ml}:M;sweep(st,g,X+(x-X)*t,Y+(y-Y)*t,Math.max(.35,w*t*(1.2-.2*t)),D,i?1:.3,wk,dr,true)}st.nt=0;[st.q,st.M,st.ms,st.MH,st.qk,st.ef,st.hold]=o}
 function simStep(st,g,x,y,p,dt,tilt,az,ln){const{b,c,u}=st,size=c.size*u*1.7,p0=Math.max(0,Math.min(1,p)),pf=pcv(p0,c);   // pf：經力道曲線的力度，提筆判斷才不受各家筆的壓力刻度影響
  let pp=c.pr>0?(1-c.pr)*.55+c.pr*pf:.55;st.tl=Math.min(1,Math.max(0,tilt||0)*1.7);if(!st.e1){st.e1=.66;st.e2=1.4*Math.sqrt(b.cap);st.es=st.e2}
  if(!st.H){st.H={x,y};st.S={x,y};st.pp=pp;st.fp=pf}
@@ -581,7 +585,7 @@ function simStep(st,g,x,y,p,dt,tilt,az,ln){const{b,c,u}=st,size=c.size*u*1.7,p0=
  if(!st.D){const ddx=x-st.S.x,ddy=y-st.S.y,dd=Math.hypot(ddx,ddy);st.pp=Math.max(st.pp,pp);st.fp=Math.max(st.fp,pf);
   if(dd<Math.max(2*u,size*.12)){st.vel=0;st.wait+=Math.min(dt,400);return 1}
   st.D={x:-ddx/dd,y:-ddy/dd};st.H={x:st.S.x,y:st.S.y};st.ms=1200*Math.log(1+st.wait/1200)}
- const dx=x-st.H.x,dy=y-st.H.y,d=Math.hypot(dx,dy),v=(st.lx==null?d:Math.hypot(x-st.lx,y-st.ly))/u/Math.max(.5,dt),kt=Math.min(4,Math.max(.03,dt/16));st.vel+=(v-st.vel)*(1-Math.pow(.75,kt));if(c.np){const m=(st.lx==null?d:Math.hypot(x-st.lx,y-st.ly))/u;st.rs=(st.rs||0)*Math.exp(-m/7)+(m<.045*dt?dt:0)}st.lx=x;st.ly=y;
+ const dx=x-st.H.x,dy=y-st.H.y,d=Math.hypot(dx,dy),v=(st.lx==null?d:Math.hypot(x-st.lx,y-st.ly))/u/Math.max(.5,dt),kt=Math.min(4,Math.max(.03,dt/16));st.vel+=(v-st.vel)*(1-Math.pow(.75,kt));if(c.np===1){const m=(st.lx==null?d:Math.hypot(x-st.lx,y-st.ly))/u;st.rs=(st.rs||0)*Math.exp(-m/7)+(m<.045*dt?dt:0)}st.lx=x;st.ly=y;
  const sm=1-Math.pow(1-Math.min(.95,.5+st.vel*.25),kt),Hx=st.H.x+dx*sm,Hy=st.H.y+dy*sm;st.pp+=(pp-st.pp)*(1-Math.pow(.6,kt));st.fp+=(pf-st.fp)*(1-Math.pow(.6,kt));pp=st.pp;
  let hw=size/2*(c.tip+(1-c.tip)*pp)*b.spread*c.thick/(1+st.vel*.12*b.stiff),L=size*(.18+1.05*pp)*b.cap;
  if(tilt>0){hw*=1+tilt*1.2;L*=1+tilt*.4}
@@ -592,22 +596,24 @@ function simStep(st,g,x,y,p,dt,tilt,az,ln){const{b,c,u}=st,size=c.size*u*1.7,p0=
  if(st.LV&&st.B){const cr=st.B.x*st.LV.y-st.B.y*st.LV.x,t=st.ln*cr*Math.abs(cr);st.sf+=(t-st.sf)*Math.min(1,seg/(size*.45))}/* sf：側鋒量，正負＝筆腹在行筆的哪一側 */let ks=0;const use=seg/(size*300)*(.4+pp)*c.cons;
  for(const q of st.bs){q.k=Math.max(0,q.k-use*q.d*Math.min(1,.12+1.7*q.k));ks+=q.k}ks/=st.bs.length;
  const rp=Math.min(1,st.trav*u/(hw*1.4)),w=hw*1.2*(.8+.2*rp*rp*(3-2*rp))*(1-Math.min(.35,(st.tn||0)*(tilt||0)*.6))*Math.min(1,.5+st.fp*2.2+Math.max(0,c.tip-.08)*2)*(1+.42*Math.abs(st.sf)-.07*(st.ln-Math.abs(st.sf)));st.dry=Math.min(.72,Math.max(0,st.vel-.25)*.19*(1.3-c.wet*.6));
- st.dw=st.dw*Math.exp(-seg/(w*.6+.1))+dt;const te=dt/(1+st.dw/1200);st.fl+=dt;const go=st.fl>=st.fi;let DL=st.B||st.D;if(!st.LV&&tilt>.05&&az!=null){const q=Math.min(.42,tilt*.6),X=DL.x*(1-q)+Math.cos(az)*q,Y=DL.y*(1-q)+Math.sin(az)*q,l=Math.hypot(X,Y)||1;DL={x:X/l,y:Y/l}}DL=st.DL=st.LV?lean(DL,Math.min(.75,.3+.25*st.ln+.3*(tilt||0))+.55*Math.min(1,st.ln*3)*Math.exp(-st.trav*u/(w*.9)),st.LV):lean(DL,.3*(1-Math.min(1,tilt||0)));let W=w,ox=DL.x*w*.12,oy=DL.y*w*.12;
- if(c.np&&st.en!==1){const V=st.LV||LV0,kw=Math.max(0,Math.min(1,(300-st.wait)/200))*Math.max(0,1-c.tip/.3);   // 落筆後停得久（藏鋒）或選禿筆：不出尖
+ st.dw=st.dw*Math.exp(-seg/(w*.6+.1))+dt;const te=dt/(1+st.dw/1200);st.fl+=dt;const go=st.fl>=st.fi;let DL=st.B||st.D;if(!st.LV&&tilt>.05&&az!=null){const q=Math.min(.42,tilt*.6),X=DL.x*(1-q)+Math.cos(az)*q,Y=DL.y*(1-q)+Math.sin(az)*q,l=Math.hypot(X,Y)||1;DL={x:X/l,y:Y/l}}DL=st.DL=st.LV?lean(DL,Math.min(.75,.3+.25*st.ln+.3*(tilt||0))+.55*Math.min(1,st.ln*3)*Math.exp(-st.trav*u/(w*.9)),st.LV):lean(DL,.3*(1-Math.min(1,tilt||0)));if(c.np===2&&st.nb!==1)DL=st.DL=head(st,w,seg,DL,size*.6);let W=w,ox=DL.x*w*.12,oy=DL.y*w*.12;
+ if(c.np===1&&st.en!==1){const V=st.LV||LV0,kw=Math.max(0,Math.min(1,(300-st.wait)/200))*Math.max(0,1-c.tip/.3);   // 落筆後停得久（藏鋒）或選禿筆：不出尖
   if(st.en==null){st.en=0;st.kw=kw;if(kw>.08){st.nt=1;const m=st.D,q=Math.max(0,.4-.6*(V.x*m.x+V.y*m.y>0?0:1));st.bk=w*.34*kw*(V.x*m.x+V.y*m.y>-.2?1:0);st.M={x:-m.x,y:-m.y};sweep(st,g,st.S.x+V.x*st.bk,st.S.y+V.y*st.bk,.35,DL,1,.25+.75*Math.min(1,ks*1.5),st.dry,0)}}
   if(st.kw>.08){const f=seg/(Math.max(w,.4*size*b.spread*c.thick)*3.3*st.kw);st.eg=(st.eg||0)+f;st.en=Math.min(1,st.en+f+(st.vel<.12?dt/260:0));const e=1-st.en;W=Math.max(.35,w*st.en*(.66+st.en*(1.02-.68*st.en)));ox=ox*st.en+V.x*st.bk*e*e;oy=oy*st.en+V.y*st.bk*e*e;(st.ep=st.ep||[]).push(Hx,Hy,seg);st.fw=Math.max(w,(st.fw||0)-seg*.4);if(st.en>=1){st.nt=0;if(st.eg>=1)st.ep=null}}else st.en=1}
- else if(c.np&&st.ep){st.ep.push(Hx,Hy,seg);st.fw=Math.max(w,(st.fw||0)-seg*.4);st.eg+=seg/(Math.max(w,.4*size*b.spread*c.thick)*3.3*st.kw);if(st.eg>=1)st.ep=null}   // 停頓只讓粗細先長滿；走得夠遠才不必重新鋪
- if(c.np){st.wm=Math.max(W,(st.wm||0)-seg*.4);if(seg>0){const o=st.nd,X=(Hx-st.H.x)/seg,Y=(Hy-st.H.y)/seg,a=1-Math.exp(-seg/((o&&o.x*X+o.y*Y<.5*Math.hypot(o.x,o.y)?.08:.7)*w+2*u));st.nd=o?{x:o.x+(X-o.x)*a,y:o.y+(Y-o.y)*a}:{x:X,y:Y}}}   // wm：剛才的粗細，nd：行筆方向（不受停筆時的抖動影響）
+ else if(c.np===1&&st.ep){st.ep.push(Hx,Hy,seg);st.fw=Math.max(w,(st.fw||0)-seg*.4);st.eg+=seg/(Math.max(w,.4*size*b.spread*c.thick)*3.3*st.kw);if(st.eg>=1)st.ep=null}   // 停頓只讓粗細先長滿；走得夠遠才不必重新鋪
+ if(c.np===1){st.wm=Math.max(W,(st.wm||0)-seg*.4);if(seg>0){const o=st.nd,X=(Hx-st.H.x)/seg,Y=(Hy-st.H.y)/seg,a=1-Math.exp(-seg/((o&&o.x*X+o.y*Y<.5*Math.hypot(o.x,o.y)?.08:.7)*w+2*u));st.nd=o?{x:o.x+(X-o.x)*a,y:o.y+(Y-o.y)*a}:{x:X,y:Y}}}   // wm：剛才的粗細，nd：行筆方向（不受停筆時的抖動影響）
+ if(st.nb===0){st.H={x:Hx,y:Hy};cone(st,g,Hx+ox,Hy+oy,w,DL,.25+.75*Math.min(1,ks*1.5),st.dry,0,go)}
  sweep(st,g,Hx+ox,Hy+oy,W,DL,te,.25+.75*Math.min(1,ks*1.5),st.dry,go?2:0);if(go)flush(st,g);
  st.H={x:Hx,y:Hy};st.hw=hw;st.L=L;return ks}
 function simTail(st,g){if(!st.H)return;const{c,u}=st;let k=0;for(const q of st.bs)k+=q.k;k/=st.bs.length;const wk=.25+.75*Math.min(1,k*1.5);
- if(!st.D){const V=st.LV;st.D=V||{x:-.55,y:-.835};st.ef=st.e2;const hw=c.size*u*.85*(c.tip+(1-c.tip)*st.pp)*st.b.spread*c.thick*1.1;st.hw=hw;st.L=hw;const kq=c.np?Math.max(0,Math.min(1,(300-st.wait)/200))*Math.max(0,1-c.tip/.3):0;if(kq>.08){const q=V||LV0,l=hw*2.4*kq;st.nt=1;st.M={x:-q.x,y:-q.y};for(let i=0;i<=8;i++){const t=i/8,e=1-t;sweep(st,g,st.S.x+q.x*(l*e-hw*.1*t)-q.y*l*.12*e*t*2,st.S.y+q.y*(l*e-hw*.1*t)+q.x*l*.12*e*t*2,Math.max(.35,hw*.95*t*(.66+t*(1.02-.68*t))),st.D,3,wk,0,true)}st.nt=0}else sweep(st,g,st.S.x+hw*(V?V.x*.18:-.1),st.S.y+hw*(V?V.y*.18:-.15),hw*.5,st.D,20,wk,0,true);sweep(st,g,st.S.x+hw*(V?-V.x*.54:.3),st.S.y+hw*(V?-V.y*.54:.45),hw,st.D,40+st.wait,wk,0,true,true)}   // 單點
- else{if(c.np&&st.ep){const E=st.ep,B=st.LV||LV0,Q=st.bk||0,F=st.fw,V={x:B.x,y:B.y},l=F*2*(1-st.en)*st.kw;let T=0,a=0,t0=0,x0=st.S.x,y0=st.S.y;for(let i=2;i<E.length;i+=3)T+=E[i];
+ if(!st.D){const V=st.LV;st.D=V||{x:-.55,y:-.835};st.ef=st.e2;const hw=c.size*u*.85*(c.tip+(1-c.tip)*st.pp)*st.b.spread*c.thick*1.1;st.hw=hw;st.L=hw;const kq=c.np===1?Math.max(0,Math.min(1,(300-st.wait)/200))*Math.max(0,1-c.tip/.3):0,ks=c.np===2?slant(st,c):0;if(ks>.02){st.e2=st.es=st.e2*(1-.6*Math.min(1,ks*1.3));st.V0=V;st.nk=ks*.8;st.fw=hw*.94;st.na=0;cone(st,g,st.S.x-V.x*hw*.54,st.S.y-V.y*hw*.54,hw,st.D,wk,0,1)}if(kq>.08){const q=V||LV0,l=hw*2.4*kq;st.nt=1;st.M={x:-q.x,y:-q.y};for(let i=0;i<=8;i++){const t=i/8,e=1-t;sweep(st,g,st.S.x+q.x*(l*e-hw*.1*t)-q.y*l*.12*e*t*2,st.S.y+q.y*(l*e-hw*.1*t)+q.x*l*.12*e*t*2,Math.max(.35,hw*.95*t*(.66+t*(1.02-.68*t))),st.D,3,wk,0,true)}st.nt=0}else sweep(st,g,st.S.x+hw*(V?V.x*.18:-.1),st.S.y+hw*(V?V.y*.18:-.15),hw*.5,st.D,20,wk,0,true);sweep(st,g,st.S.x+hw*(V?-V.x*.54:.3),st.S.y+hw*(V?-V.y*.54:.45),hw,st.D,40+st.wait,wk,0,true,true)}   // 單點
+ else{if(c.np===1&&st.ep){const E=st.ep,B=st.LV||LV0,Q=st.bk||0,F=st.fw,V={x:B.x,y:B.y},l=F*2*(1-st.en)*st.kw;let T=0,a=0,t0=0,x0=st.S.x,y0=st.S.y;for(let i=2;i<E.length;i+=3)T+=E[i];
    for(let i=0;i<E.length;i+=3){const X=x0-E[i],Y=y0-E[i+1],d=Math.hypot(X,Y);if(d>=.5*F&&d>0){V.x=X/d;V.y=Y/d;break}}   // 尖端沿起筆的方向往回延伸，才不會和已寫下的尖分叉
    st.nt=1;st.q=null;st.M={x:-V.x,y:-V.y};sweep(st,g,x0+V.x*l+B.x*Q,y0+V.y*l+B.y*Q,.35,st.DL,1,wk,st.dry,0);
    for(let i=0;i<E.length;i+=3){a+=E[i+2];const t=T>0?a/T:1;if(t<.12&&i+3<E.length)continue;const n=Math.max(1,Math.min(8,Math.ceil(l*(t-t0)/(.3*F+.1))));
     for(let j=1;j<=n;j++){const k=j/n,z=t0+(t-t0)*k;sweep(st,g,x0+(E[i]-x0)*k+V.x*l*(1-z)+B.x*Q*(1-z)*(1-z),y0+(E[i+1]-y0)*k+V.y*l*(1-z)+B.y*Q*(1-z)*(1-z),Math.max(.35,F*z*(.66+z*(1.02-.68*z))),st.DL,3,wk,st.dry,true)}t0=t;x0=E[i];y0=E[i+1]}st.nt=0;st.wm=F}
-  const v=st.vel,q=st.q,M=st.M||{x:-st.D.x,y:-st.D.y},D=st.DL,x=st.lx,y=st.ly,w=c.np&&c.tip<.3?Math.max(q.hw,st.wm||0):q.hw,rq=c.np&&c.tip<.3?Math.max(0,Math.min(1,(160-(st.rs||0))/70)):0,np=rq>.12?rq:0,fast=c.np&&c.tip<.3?np>0:v>.5||st.fp<.3,gx=x-q.x,gy=y-q.y;
+  if(c.np===2&&st.nb===0){st.e2=st.eo;const q=st.q;cone(st,g,q.x,q.y,q.hw,st.DL,wk,st.dry,1)}
+  const v=st.vel,q=st.q,M=st.M||{x:-st.D.x,y:-st.D.y},D=st.DL,x=st.lx,y=st.ly,w=c.np===1&&c.tip<.3?Math.max(q.hw,st.wm||0):q.hw,rq=c.np===1&&c.tip<.3?Math.max(0,Math.min(1,(160-(st.rs||0))/70)):0,np=rq>.12?rq:0,fast=c.np===1&&c.tip<.3?np>0:v>.5||st.fp<.3,gx=x-q.x,gy=y-q.y;
   if(fast){const len=Math.min(v*13,42)*u*c.tail+w*(np?(.6+2.2*c.tail)*(.5+.5*np):.6+1.4*c.tail),n=Math.max(np?10:6,Math.ceil(len/Math.max(1,w*(np?.16:.25))));if(np){st.nt=1;if(st.nd){const l=Math.hypot(st.nd.x,st.nd.y)||1;M.x=st.nd.x/l;M.y=st.nd.y/l}}                // 出鋒：順勢提筆，漸收成尖
    for(let i=1;i<=n;i++){const t=i/n,s=len*t;st.trav+=len/n/u;sweep(st,g,q.x+gx*Math.min(1,t*3)+M.x*s,q.y+gy*Math.min(1,t*3)+M.y*s,np?w*(1-t)*(.66+(1-t)*(1.02-.68*(1-t))):w*Math.pow(1-t,.85)*(1-.15*t),D,4,wk,Math.min(.8,st.dry+(np?.08:.25)*t),true)}}
   else{const V=st.LV,F=lean(D,.9,V);st.hold=!!V;st.hh=true;sweep(st,g,x,y,w,D,14,wk,0,true);sweep(st,g,x+w*(V?-V.x*.25:.2),y+w*(V?-V.y*.25:.16),w*.84,F,10,wk,0,true);sweep(st,g,x+w*.05,y+w*.03,w*.9,F,8,wk,0,true)}}   // 回鋒收筆
@@ -670,8 +676,8 @@ const STROKES=[
  {n:'啄・短撇',path:BZ([.64,.30],[.56,.44],[.36,.56]),pr:t=>lerp(.92,.2,t),dur:120,slow:false},
  {n:'磔・捺',path:t=>t<.78?BZ([.22,.22],[.38,.48],[.62,.64])(t/.78):[lerp(.62,.88,(t-.78)/.22),lerp(.64,.70,(t-.78)/.22)],pr:t=>t<.78?lerp(.18,.95,sm(t/.78)):lerp(.95,.08,(t-.78)/.22),dur:500,slow:false}];
 function synthStroke(def){const N=Math.max(8,Math.round(def.dur/8)),r=[];for(let i=0;i<=N;i++){const t=i/N,[x,y]=def.path(t);r.push([x,y,def.pr(t),i*def.dur/N,0])}
- if(def.slow){const l=r[r.length-1];let p=l[2],tt=l[3];for(let i=0;i<12;i++){p*=.95;tt+=18;r.push([l[0]+(i%2)*.0008,l[1]+.0006*i,p,tt,0])}}return r}
-function renderSample(def,c,ink0,cell,alt){const ang=alt?[tiltAmt(alt,true),virtTilt().az,leanAmt(alt)]:[0,0,0];const cv=document.createElement('canvas');cv.width=cv.height=cell;const g=cv.getContext('2d');
+ if(def.slow){const l=r[r.length-1];let p=l[2],tt=l[3];for(let i=0;i<7;i++){p*=.9;tt+=18;r.push([l[0]+(i%2)*.0008,l[1]+.0006*i,p,tt,0])}}return r}
+function renderSample(def,c,ink0,cell,alt){const ang=alt?[tiltAmt(alt,true),virtTilt().az,leanAmt(alt)]:[0,virtTilt().az,leanAmt(1.012)];const cv=document.createElement('canvas');cv.width=cv.height=cell;const g=cv.getContext('2d');
  runStroke(g,{v:2,c,seed:4242,ink0,r:synthStroke(def).map(q=>[q[0],q[1],q[2]*PRK,q[3],...ang])},undefined,cell);return cv}
 function openSamples(){closeSheet();const pn=$('samples');pn.classList.add('show');renderSamples()}
 function renderSamples(){const host=$('smpGrid'),mode=$('smpMode').value,base=P(),cell=Math.round(110*(window.devicePixelRatio||1));
