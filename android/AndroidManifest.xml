@@ -13,6 +13,7 @@
         android:hardwareAccelerated="true"
         android:largeHeap="true"
         android:resizeableActivity="true"
+        android:enableOnBackInvokedCallback="true"
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"

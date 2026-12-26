@@ -3,3 +3,4 @@ android/build/
 *.keystore
 *.apk
 *.idsig
+*.aab

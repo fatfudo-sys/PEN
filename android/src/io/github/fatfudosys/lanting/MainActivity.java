@@ -1,5 +1,6 @@
 package io.github.fatfudosys.lanting;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -24,6 +25,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -46,6 +49,17 @@ public final class MainActivity extends Activity {
         files = new FileSaver(this);
         fastDisplay();
         load();
+        if (Build.VERSION.SDK_INT >= 33) Back.on(this);
+    }
+
+    /** Android 13 起的返回方式（以 Android 16 為目標後，舊的 onBackPressed 不再被呼叫）。 */
+    @TargetApi(33)
+    private static final class Back {
+        static void on(final MainActivity a) {
+            a.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, new OnBackInvokedCallback() {
+                @Override public void onBackInvoked() { a.back(); }
+            });
+        }
     }
 
     private void load() {
@@ -118,7 +132,10 @@ public final class MainActivity extends Activity {
     }
 
     @SuppressWarnings("deprecation")
-    @Override public void onBackPressed() {
+    @Override public void onBackPressed() { back(); }
+
+    /** 先讓網頁關掉開著的選單或回上一層；沒有可關的才離開。 */
+    private void back() {
         web.evaluateJavascript("window.__appBack?__appBack():false", new ValueCallback<String>() {
             @Override public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); }
         });

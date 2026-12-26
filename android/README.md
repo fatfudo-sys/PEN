@@ -40,8 +40,8 @@ App 用「蘭亭練習帖」當名稱和 logo，不使用網頁版的 logo。`bu
 ## 建立
 
 ```bash
-android/build.sh 金鑰檔.jks 金鑰密碼檔 輸出.apk
+android/build.sh 金鑰檔.jks 金鑰密碼檔 輸出資料夾
 ```
 
-需要的 Ubuntu 套件寫在 `build.sh` 開頭。金鑰不在版本庫裡，請自行保管：換了金鑰就不能直接覆蓋安裝舊版。
-更新版本時，要把 `build.sh` 裡的 `code` 加 1。
+會產生自己安裝用的 `.apk` 和上架用的 `.aab`。需要的工具寫在 `build.sh` 開頭。金鑰不在版本庫裡，請自行保管。
+更新版本時，要把 `build.sh` 裡的 `code` 加 1。Google Play 的文案、圖片和表單填法在 `play/`。
