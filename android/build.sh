@@ -7,7 +7,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); root=$(dirname "$here")
 ks=${1:?請指定金鑰檔}; pw=${2:?請指定金鑰密碼檔}; out=${3:-$here/build/out}
-code=4; name=1.1.2; min=29; target=36
+code=5; name=1.1.3; min=29; target=36
 b=$here/build; w=$b/work; sdk=${LANTING_SDK:-$b/sdk}; rm -rf "$w"; mkdir -p "$w/cls" "$w/gen" "$w/assets" "$w/dex" "$w/base" "$sdk" "$out"
 
 get() { # 檔名 sha1 解壓到
