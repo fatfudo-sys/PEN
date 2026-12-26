@@ -13,7 +13,7 @@ import java.io.OutputStream;
 
 /** 把網頁產生的圖片寫進「圖片」或「下載」資料夾（MediaStore，不需要儲存權限）。 */
 final class FileSaver {
-    static final String DIR = "蘭亭臨帖";
+    static final String DIR = "蘭亭練習帖";
 
     static final class Item { Uri uri; OutputStream out; String mime; boolean image, bad; }
 
