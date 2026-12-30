@@ -1,4 +1,4 @@
-package io.github.fatfudosys.lanting;
+package com.fatfudo.lanting;
 
 /**
  * 把筆的取樣排成一串數字交給網頁。純 Java，不碰 Android 類別，方便單獨測試。

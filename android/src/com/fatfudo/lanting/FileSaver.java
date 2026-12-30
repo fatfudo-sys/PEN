@@ -1,4 +1,4 @@
-package io.github.fatfudosys.lanting;
+package com.fatfudo.lanting;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;

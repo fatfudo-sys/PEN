@@ -1,9 +1,9 @@
-package io.github.fatfudosys.lanting;
+package com.fatfudo.lanting;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** 執行：javac -d out PenStream.java PenStreamTest.java && java -cp out io.github.fatfudosys.lanting.PenStreamTest */
+/** 執行：javac -d out PenStream.java PenStreamTest.java && java -cp out com.fatfudo.lanting.PenStreamTest */
 public final class PenStreamTest {
     static int bad;
     static void ok(String n, boolean v) { if (!v) bad++; System.out.println((v ? "ok   " : "FAIL ") + n); }

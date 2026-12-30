@@ -1,4 +1,4 @@
-package io.github.fatfudosys.lanting;
+package com.fatfudo.lanting;
 
 import android.annotation.TargetApi;
 import android.app.Activity;

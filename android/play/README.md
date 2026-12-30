@@ -87,4 +87,4 @@ The interface is in Traditional Chinese. Hover needs a compatible device and pen
 ## 發布檔
 
 `../build.sh` 會產生 `.aab`（上傳到 Play）和 `.apk`（自己安裝測試）。每次上傳都要把 `build.sh` 裡的 `code` 加 1。
-套件名稱 `io.github.fatfudosys.lanting` 第一次上傳後就不能再改。
+套件名稱 `com.fatfudo.lanting` 第一次上傳後就不能再改。
