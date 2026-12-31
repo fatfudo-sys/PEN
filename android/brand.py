@@ -9,6 +9,10 @@ s = open(src, encoding='utf-8').read()
 s, n = re.subn(r'<title>蘭亭序 S Pen 臨帖</title>', f'<title>{NAME}</title>', s)
 assert n == 1, n
 
+# App 不連網路：拿掉網頁版的地圖連結
+s, n = re.subn(r'<!--near-->.*?<!--/near-->', '', s, flags=re.S)
+assert n == 1, n
+
 # 左上角、自由寫、設定頁各一個，都要和 logo.svg 相同
 paths = re.findall(r'<path d="[^"]+"/>', open(logo, encoding='utf-8').read())
 assert len(paths) == len(NAME)
